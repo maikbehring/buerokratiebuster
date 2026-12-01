@@ -147,6 +147,39 @@ test("erlaubt Same-Origin-JSON ohne Key bis zur Key-Prüfung", async () => {
   assert.equal(response.status, 401);
 });
 
+test("akzeptiert große Prompts bis 300.000 Zeichen", async () => {
+  const response = await fetch(`${base}/api/chat`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Origin: base,
+      "Sec-Fetch-Site": "same-origin",
+    },
+    body: JSON.stringify({
+      model: "Kolibri-1",
+      messages: [{ role: "user", content: "x".repeat(250_000) }],
+    }),
+  });
+  // Validierung bestanden; es fehlt nur der Key.
+  assert.equal(response.status, 401);
+});
+
+test("lehnt Prompts über 300.000 Zeichen ab", async () => {
+  const response = await fetch(`${base}/api/chat`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Origin: base,
+      "Sec-Fetch-Site": "same-origin",
+    },
+    body: JSON.stringify({
+      model: "Kolibri-1",
+      messages: [{ role: "user", content: "x".repeat(310_000) }],
+    }),
+  });
+  assert.equal(response.status, 400);
+});
+
 test("lehnt fremden Host-Header ab", async () => {
   const status = await new Promise((resolve, reject) => {
     const req = request(

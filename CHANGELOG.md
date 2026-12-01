@@ -4,6 +4,9 @@
 
 ### Neu
 
+- Chat-Budget von 80.000 auf 300.000 Zeichen erhöht (Body-Limit 1,5 MB),
+  damit Akten-PDFs bis ca. 300.000 Zeichen in einem Lauf funktionieren.
+  Das UI prüft Auftrag plus PDF-Text vor dem Upload gegen diese Grenze.
 - `pdf.mjs`: PDF-Text-Extraktion ohne Dependencies – Flate, ASCII85, LZW,
   RunLength, Objekt-Streams, Seitenbäume mit Vererbung, WinAnsi/MacRoman und
   ToUnicode-CMaps. Verschlüsselte Dateien und Scans ohne Textebene werden offen

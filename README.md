@@ -132,7 +132,7 @@ Key per Header `x-mittwald-key: sk-...` oder aus `MITTWALD_API_KEY`.
 
 Response: Server-Sent-Events-Stream im OpenAI-Format, inklusive `usage` am Ende. Fehler kommen als JSON mit `{ "error": { "message": "…" } }` und passendem HTTP-Status.
 
-Der Proxy erlaubt nur die drei Modell-IDs, begrenzt die Body-Größe, setzt ein Timeout von 240 Sekunden und begrenzt Anfragen auf 120 pro Minute und IP.
+Der Proxy erlaubt nur die drei Modell-IDs, begrenzt die Body-Größe auf 1,5 MB und den Gesamtprompt auf 300.000 Zeichen, setzt ein Timeout von 240 Sekunden und begrenzt Anfragen auf 120 pro Minute und IP.
 
 ### `POST /api/pdf`
 
@@ -153,7 +153,8 @@ Nimmt die PDF als rohen Body (`Content-Type: application/pdf`, max. 5 MB) und li
 - **Erkannt:** Flate, ASCII85 und LZW, Objekt-Streams (PDF 1.5+), Seitenbäume, WinAnsi und MacRoman sowie ToUnicode-CMaps (Umlaute über `ä`/`ß` hinaus).
 - **Meldet offen:** verschlüsselte Dateien (`ENCRYPTED`), Scans ohne Textebene (`NO_TEXT`), gekürzte Texte und Seiten ohne Text.
 - **Nicht erkannt:** OCR von Scans, CID-Schriften ohne ToUnicode. Das steht so in `notes` bzw. als Fehler – geraten wird nicht.
-- **Grenzen:** 5 MB, 200 Seiten, 400.000 Zeichen, 10 Anfragen pro Minute und IP. Gleiche Origin-/Host-Prüfung wie `/api/chat`.
+- **Grenzen:** 5 MB, 200 Seiten, 400.000 Zeichen Extraktion, 10 Anfragen pro Minute und IP. Gleiche Origin-/Host-Prüfung wie `/api/chat`.
+- **Chat-Budget:** Der Chat-Proxy nimmt bis 300.000 Zeichen Gesamtprompt an. Das entspricht grob 75.000 Input-Token pro Modell. Größere PDFs müssen geteilt werden; die UI prüft das vor dem Lauf.
 - **Im UI:** In der Arena „Eigene Aufgabe“ aktivieren, dann *PDF wählen*. Der erkannte Text wird der Aufgabe beim Lauf als Ausgangstext angehängt. Er wird nur im Browser gehalten, nicht gespeichert und protokolliert.
 
 `POST /api/chat` akzeptiert nur `Content-Type: application/json` und prüft `Origin`, `Sec-Fetch-Site` und `Host` gegen die Allowlist. Der Static-Server liefert keine versteckten Pfadkomponenten (`.git`, `.env`, `.well-known`) und keine Symlink-Ziele außerhalb von `ROOT` aus.

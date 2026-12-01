@@ -67,6 +67,9 @@ const ALLOWED_MODELS = new Set([
 
 const MAX_TOKENS = { off: 4096, low: 8192, high: 16384 };
 
+const CHAT_MAX_CHARS = 300_000;
+const CHAT_MAX_BYTES = 1_500_000;
+
 const PDF_MAX_BYTES = 5 * 1024 * 1024;
 const PDF_MAX_RATE = 10;
 
@@ -190,7 +193,7 @@ function sendText(res, status, text) {
   res.end(text);
 }
 
-function readBody(req, limit = 600_000) {
+function readBody(req, limit = CHAT_MAX_BYTES) {
   return new Promise((resolve, reject) => {
     let size = 0;
     const chunks = [];
@@ -291,7 +294,7 @@ function validMessages(messages) {
     if (typeof message.content !== "string") return false;
     total += message.content.length;
   }
-  return total > 0 && total <= 80_000;
+  return total > 0 && total <= CHAT_MAX_CHARS;
 }
 
 function extractUpstreamError(text, status) {
@@ -332,7 +335,7 @@ async function handleChat(req, res) {
     return sendJson(res, 400, { error: { message: "Unbekanntes Modell. Erlaubt sind die drei Modelle aus dem Vergleich." } });
   }
   if (!validMessages(payload?.messages)) {
-    return sendJson(res, 400, { error: { message: "Ungültige Nachrichten. Erwartet wird ein kurzer System-/User-Dialog." } });
+    return sendJson(res, 400, { error: { message: "Ungültige Nachrichten. Erwartet wird ein System-/User-Dialog mit max. 300.000 Zeichen." } });
   }
 
   const effort = ["off", "low", "high"].includes(payload?.effort) ? payload.effort : "low";
