@@ -109,7 +109,7 @@ test("lehnt text/plain am Chat-Endpunkt ab", async () => {
 
 test("lehnt fremde Origins und cross-site Requests ab", async () => {
   const body = JSON.stringify({
-    model: "Kolibri-1",
+    model: "Kolibri-1.1",
     messages: [{ role: "user", content: "Test" }],
   });
   const evilOrigin = await fetch(`${base}/api/chat`, {
@@ -140,7 +140,7 @@ test("erlaubt Same-Origin-JSON ohne Key bis zur Key-Prüfung", async () => {
       "Sec-Fetch-Site": "same-origin",
     },
     body: JSON.stringify({
-      model: "Kolibri-1",
+      model: "Kolibri-1.1",
       messages: [{ role: "user", content: "Test" }],
     }),
   });
@@ -156,7 +156,7 @@ test("akzeptiert große Prompts bis 300.000 Zeichen", async () => {
       "Sec-Fetch-Site": "same-origin",
     },
     body: JSON.stringify({
-      model: "Kolibri-1",
+      model: "Kolibri-1.1",
       messages: [{ role: "user", content: "x".repeat(250_000) }],
     }),
   });
@@ -173,7 +173,7 @@ test("lehnt Prompts über 300.000 Zeichen ab", async () => {
       "Sec-Fetch-Site": "same-origin",
     },
     body: JSON.stringify({
-      model: "Kolibri-1",
+      model: "Kolibri-1.1",
       messages: [{ role: "user", content: "x".repeat(310_000) }],
     }),
   });

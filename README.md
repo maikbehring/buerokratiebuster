@@ -6,7 +6,7 @@ Ein offener Modellvergleich für deutsche Behördentexte. Drei Modelle von **mit
 
 | Modell | Hersteller | Kontext | Status |
 |---|---|---|---|
-| Kolibri 1 | Aleph Alpha | 1.048.576 Token | Testphase |
+| Kolibri 1.1 | Aleph Alpha | 1.048.576 Token (nativ 262.144) | Testphase |
 | DeepSeek V4.1 Flash | DeepSeek | 1.048.576 Token | Testphase |
 | Qwen3.8 27B | Alibaba | 256.000 Token | Stable |
 
@@ -76,13 +76,15 @@ PORT=4174 node server.mjs
 
 Die Denktiefe wird pro Modell korrekt übersetzt:
 
-| UI | Qwen3.8 | DeepSeek V4.1 | Kolibri 1 |
+| UI | Qwen3.8 | DeepSeek V4.1 | Kolibri 1.1 |
 |---|---|---|---|
-| Schnell | `enable_thinking: false` | `reasoning_effort: "none"` | `enable_thinking: false` |
+| Schnell | `enable_thinking: false` | `reasoning_effort: "none"` | `reasoning_effort: "none"` |
 | Ausgewogen | `reasoning_effort: "low"` | `reasoning_effort: "low"` | `reasoning_effort: "low"` |
 | Gründlich | `reasoning_effort: "xhigh"` | `reasoning_effort: "high"` | `reasoning_effort: "high"` |
 
-Alle Modelle bekommen denselben System-Prompt, dieselbe Temperatur (0,7), dasselbe `top_p` (0,95) und dasselbe Token-Budget je Stufe (4.096 / 8.192 / 16.384).
+Alle Modelle bekommen denselben System-Prompt, dieselbe Temperatur (0,7) und dasselbe `top_p` (0,95). Das Token-Budget ist je Stufe 4.096 / 8.192 / 16.384 – mit einer Ausnahme: **Kolibri 1.1 braucht mit Denken mindestens 32.768 Token**, sonst bleibt die sichtbare Antwort leer, weil das Budget während des Denkens aufgebraucht wird. Der Proxy setzt dort 4.096 / 32.768 / 32.768.
+
+> Kolibri 1.1 empfiehlt selbst Temperatur 1,0 und `top_p` 0,99. Für den Vergleich bleibt es bei den einheitlichen Werten; wer Produktionsqualität messen will, sollte die Hersteller-Defaults separat testen.
 
 ---
 
@@ -119,7 +121,7 @@ Request:
 
 ```json
 {
-  "model": "Kolibri-1",
+  "model": "Kolibri-1.1",
   "effort": "low",
   "messages": [
     { "role": "system", "content": "…" },
@@ -186,7 +188,7 @@ Maximal 100 Punkte. Ohne Bewertung gibt es keinen Gesamtwert.
 
 - **Keine Studie.** Zwölf Aufgaben, ein Lauf, ein Bewerter sind eine Stichprobe. Für belastbare Aussagen: drei Wiederholungen pro Aufgabe, randomisierte Reihenfolge, zwei blinde Bewerter.
 - **Keine Rechtsberatung.** Alle Fälle sind erfunden; die Rechtsprüfung ersetzt keine Fachaufsicht.
-- **Testphase.** Kolibri 1 und DeepSeek V4.1 Flash können von mittwald kurzfristig verändert oder abgeschaltet werden.
+- **Testphase.** Kolibri 1.1 und DeepSeek V4.1 Flash können von mittwald kurzfristig verändert oder abgeschaltet werden.
 - **Parameterkompromiss.** Temperatur 0,7 ist ein Fairness-Kompromiss; Kolibri empfiehlt 1,0. Für einen Produktivvergleich sollte man die Hersteller-Defaults separat testen.
 - **Kein Batch-Modus.** Die Website vergleicht eine Aufgabe pro Lauf. Ein Kurztest über vier Aufgaben ist manuell; ein automatischer Serienlauf ist Phase 2.
 
@@ -206,7 +208,7 @@ Maximal 100 Punkte. Ohne Bewertung gibt es keinen Gesamtwert.
 ## Quellen
 
 - [mittwald AI Hosting – Verfügbare Modelle](https://developer.mittwald.de/de/docs/v2/platform/aihosting/models/)
-- [Kolibri-1](https://developer.mittwald.de/de/docs/v2/platform/aihosting/models/kolibri-1/)
+- [Kolibri-1.1](https://developer.mittwald.de/de/docs/v2/platform/aihosting/models/kolibri-1-1/)
 - [DeepSeek-V4.1-Flash-1017](https://developer.mittwald.de/de/docs/v2/platform/aihosting/models/deepseek-v4-1-flash-1017/)
 - [Qwen3.8-27B-NVFP4](https://developer.mittwald.de/de/docs/v2/platform/aihosting/models/qwen3-8-27b-nvfp4/)
 - [AI Hosting – Produktseite](https://www.mittwald.de/mstudio/ai-hosting)

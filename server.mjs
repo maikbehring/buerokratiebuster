@@ -62,10 +62,17 @@ if (!IS_LOOPBACK_BIND && ALLOWED_HOSTS.size === 0) {
 const ALLOWED_MODELS = new Set([
   "Qwen3.8-27B-NVFP4",
   "DeepSeek-V4.1-Flash-1017",
-  "Kolibri-1",
+  "Kolibri-1.1",
 ]);
 
 const MAX_TOKENS = { off: 4096, low: 8192, high: 16384 };
+
+// Kolibri-1.1 denkt vor jeder Antwort. Laut mittwald-Doku muss max_tokens
+// mit Denken mindestens 32.768 betragen, sonst ist content leer
+// (finish_reason "length", Denken wird trotzdem berechnet).
+const MODEL_MAX_TOKENS = {
+  "Kolibri-1.1": { off: 4096, low: 32768, high: 32768 },
+};
 
 const CHAT_MAX_CHARS = 300_000;
 const CHAT_MAX_BYTES = 1_500_000;
@@ -84,8 +91,8 @@ const EFFORT = {
     low: { reasoning_effort: "low" },
     high: { reasoning_effort: "high" },
   },
-  "Kolibri-1": {
-    off: { enable_thinking: false },
+  "Kolibri-1.1": {
+    off: { reasoning_effort: "none" },
     low: { reasoning_effort: "low" },
     high: { reasoning_effort: "high" },
   },
@@ -354,7 +361,7 @@ async function handleChat(req, res) {
     messages: payload.messages.map((message) => ({ role: message.role, content: message.content })),
     temperature: 0.7,
     top_p: 0.95,
-    max_tokens: MAX_TOKENS[effort],
+    max_tokens: (MODEL_MAX_TOKENS[model] || MAX_TOKENS)[effort],
     stream: true,
     stream_options: { include_usage: true },
     chat_template_kwargs: EFFORT[model][effort],
