@@ -13,15 +13,50 @@
 
 import { createServer } from "node:http";
 import { createReadStream } from "node:fs";
-import { stat } from "node:fs/promises";
+import { realpath, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const ROOT_REAL = await realpath(ROOT);
 const PORT = Number(process.env.PORT || 4173);
 const HOST = process.env.HOST || "127.0.0.1";
 const BASE_URL = (process.env.MITTWALD_BASE_URL || "https://llm.aihosting.mittwald.de/v1").replace(/\/+$/, "");
 const ENV_KEY = (process.env.MITTWALD_API_KEY || "").trim();
+
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
+const IS_LOOPBACK_BIND = LOOPBACK_HOSTS.has(HOST.toLowerCase());
+
+function normalizeHost(value) {
+  return String(value || "").trim().toLowerCase().replace(/\.$/, "");
+}
+
+const ALLOWED_HOSTS = new Set(
+  (process.env.ALLOWED_HOSTS || "")
+    .split(",")
+    .map((entry) => normalizeHost(entry))
+    .filter(Boolean)
+);
+
+if (IS_LOOPBACK_BIND) {
+  for (const host of ["127.0.0.1", "localhost", "[::1]"]) {
+    ALLOWED_HOSTS.add(host);
+    ALLOWED_HOSTS.add(`${host}:${PORT}`);
+  }
+} else {
+  for (const host of [...ALLOWED_HOSTS]) {
+    if (!host.includes(":") || host.endsWith("]")) ALLOWED_HOSTS.add(`${host}:${PORT}`);
+  }
+}
+
+if (!IS_LOOPBACK_BIND && ALLOWED_HOSTS.size === 0) {
+  console.error(
+    "Start verweigert: HOST ist nicht Loopback, aber ALLOWED_HOSTS ist leer. " +
+    "Setze z. B. ALLOWED_HOSTS=example.com:4173 oder binde an 127.0.0.1."
+  );
+  process.exit(1);
+}
+
 
 const ALLOWED_MODELS = new Set([
   "Qwen3.8-27B-NVFP4",
@@ -78,6 +113,51 @@ function securityHeaders(res) {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "same-origin");
   res.setHeader("X-Frame-Options", "SAMEORIGIN");
+}
+
+function isInside(root, target) {
+  const relative = path.relative(root, target);
+  return relative === "" || (
+    relative !== ".." &&
+    !relative.startsWith(`..${path.sep}`) &&
+    !path.isAbsolute(relative)
+  );
+}
+
+function isAllowedHost(hostHeader) {
+  const host = normalizeHost(hostHeader);
+  return host.length > 0 && ALLOWED_HOSTS.has(host);
+}
+
+function isAllowedOrigin(originHeader, hostHeader) {
+  const origin = String(originHeader || "").trim();
+  if (!origin) return true;
+  if (origin === "null") return false;
+  let parsed;
+  try {
+    parsed = new URL(origin);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
+  return normalizeHost(parsed.host) === normalizeHost(hostHeader) && isAllowedHost(parsed.host);
+}
+
+function isAllowedApiRequest(req) {
+  const host = req.headers.host || "";
+  if (!isAllowedHost(host)) return false;
+  if (!isAllowedOrigin(req.headers.origin, host)) return false;
+  const site = String(req.headers["sec-fetch-site"] || "").toLowerCase();
+  if (site && site !== "same-origin" && site !== "none") return false;
+  return true;
+}
+
+function isJsonContentType(req) {
+  const contentType = String(req.headers["content-type"] || "")
+    .split(";")[0]
+    .trim()
+    .toLowerCase();
+  return contentType === "application/json";
 }
 
 function sendJson(res, status, payload) {
@@ -279,17 +359,30 @@ async function handleStatic(req, res, pathname) {
   if (decoded.includes("\0")) return sendText(res, 400, "Ungültiger Pfad.");
   if (decoded === "/") decoded = "/index.html";
 
+  const relativePath = decoded.replace(/^\/+/, "");
+  const segments = relativePath.split(/[\\/]+/);
+  if (segments.some((segment) => segment.startsWith("."))) {
+    return sendText(res, 404, "Nicht gefunden.");
+  }
+
   const resolved = path.resolve(ROOT, `.${decoded}`);
-  if (resolved !== ROOT && !resolved.startsWith(`${ROOT}${path.sep}`)) {
+  if (!isInside(ROOT, resolved)) {
     return sendText(res, 403, "Zugriff verweigert.");
   }
-  if (path.basename(resolved).startsWith(".")) {
+
+  let real;
+  try {
+    real = await realpath(resolved);
+  } catch {
     return sendText(res, 404, "Nicht gefunden.");
+  }
+  if (!isInside(ROOT_REAL, real)) {
+    return sendText(res, 403, "Zugriff verweigert.");
   }
 
   let info;
   try {
-    info = await stat(resolved);
+    info = await stat(real);
   } catch {
     return sendText(res, 404, "Nicht gefunden.");
   }
@@ -298,13 +391,13 @@ async function handleStatic(req, res, pathname) {
     return handleStatic(req, res, `${decoded.replace(/\/+$/, "")}/index.html`);
   }
 
-  const ext = path.extname(resolved).toLowerCase();
+  const ext = path.extname(real).toLowerCase();
   const type = MIME[ext] || "application/octet-stream";
   securityHeaders(res);
   res.writeHead(200, {
     "Content-Type": type,
     "Content-Length": info.size,
-    "Cache-Control": ext === ".html" ? "no-cache" : "no-cache",
+    "Cache-Control": "no-cache",
   });
 
   if (req.method === "HEAD") {
@@ -312,7 +405,7 @@ async function handleStatic(req, res, pathname) {
     return;
   }
 
-  const stream = createReadStream(resolved);
+  const stream = createReadStream(real);
   stream.on("error", () => {
     if (!res.writableEnded) res.destroy();
   });
@@ -325,6 +418,9 @@ const server = createServer(async (req, res) => {
     const { pathname } = url;
 
     if (pathname === "/api/health") {
+      if (!isAllowedHost(req.headers.host || "")) {
+        return sendJson(res, 403, { error: { message: "Host nicht erlaubt." } });
+      }
       return sendJson(res, 200, {
         ok: true,
         configured: Boolean(ENV_KEY),
@@ -337,6 +433,12 @@ const server = createServer(async (req, res) => {
       if (req.method !== "POST") {
         res.setHeader("Allow", "POST");
         return sendJson(res, 405, { error: { message: "Nur POST ist erlaubt." } });
+      }
+      if (!isAllowedApiRequest(req)) {
+        return sendJson(res, 403, { error: { message: "Origin oder Host nicht erlaubt." } });
+      }
+      if (!isJsonContentType(req)) {
+        return sendJson(res, 415, { error: { message: "Content-Type muss application/json sein." } });
       }
       return handleChat(req, res);
     }
@@ -366,6 +468,10 @@ server.listen(PORT, HOST, () => {
   console.log("  BürokratieBuster");
   console.log(`  → ${url}`);
   console.log(`  API-Key: ${ENV_KEY ? "aus MITTWALD_API_KEY" : "nicht gesetzt (im Browser hinterlegen)"}`);
+  console.log(`  Hosts: ${[...ALLOWED_HOSTS].join(", ")}`);
+  if (!IS_LOOPBACK_BIND) {
+    console.warn("  WARNUNG: Nicht-Loopback-Bindung. Nur mit TLS, Auth und ALLOWED_HOSTS betreiben.");
+  }
   console.log("");
 });
 

@@ -374,7 +374,7 @@ Methodik
 1. **Kein Key im Frontend-Bundle.** Der Key wird erst zur Laufzeit eingegeben oder aus der Umgebung gelesen.
 2. **CORS und Streaming.** Der Browser spricht nur mit dem eigenen Origin; der Proxy reicht den SSE-Stream durch.
 3. **Allowlist.** Nur die drei Modell-IDs sind erlaubt.
-4. **Schutz.** Body-Limit, Timeout, Rate-Limit, keine Logs von Inhalten.
+4. **Schutz.** Body-Limit, Timeout, Rate-Limit, keine Logs von Inhalten. `POST /api/chat` akzeptiert nur JSON und prüft `Origin`, `Sec-Fetch-Site` und `Host`; der Static-Server blockiert versteckte Pfadkomponenten und Symlink-Ziele außerhalb von `ROOT`.
 
 ### 7.3 API-Vertrag
 

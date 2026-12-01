@@ -43,6 +43,16 @@ MITTWALD_API_KEY=sk-... node server.mjs
 
 Dann ist der Live-Modus sofort aktiv; im Browser muss nichts eingetragen werden. Der Key wird nicht geloggt und nicht gespeichert.
 
+### Nur Loopback oder explizite Hosts
+
+Der Server bindet standardmäßig an `127.0.0.1`. Ein Start an ein anderes Interface wird verweigert, solange keine `ALLOWED_HOSTS` gesetzt sind:
+
+```bash
+HOST=0.0.0.0 ALLOWED_HOSTS=example.com:4173 node server.mjs
+```
+
+Das ist eine bewusste Hürde, kein Freifahrtschein: Für eine öffentliche Instanz braucht es zusätzlich TLS, Authentifizierung, Missbrauchsschutz und eine Datenschutzerklärung. Ohne diese Maßnahmen bleibt der Proxy ein offener Zugang zum Modell-Kontingent.
+
 Anderer Port:
 
 ```bash
@@ -122,6 +132,8 @@ Key per Header `x-mittwald-key: sk-...` oder aus `MITTWALD_API_KEY`.
 Response: Server-Sent-Events-Stream im OpenAI-Format, inklusive `usage` am Ende. Fehler kommen als JSON mit `{ "error": { "message": "…" } }` und passendem HTTP-Status.
 
 Der Proxy erlaubt nur die drei Modell-IDs, begrenzt die Body-Größe, setzt ein Timeout von 240 Sekunden und begrenzt Anfragen auf 120 pro Minute und IP.
+
+`POST /api/chat` akzeptiert nur `Content-Type: application/json` und prüft `Origin`, `Sec-Fetch-Site` und `Host` gegen die Allowlist. Der Static-Server liefert keine versteckten Pfadkomponenten (`.git`, `.env`, `.well-known`) und keine Symlink-Ziele außerhalb von `ROOT` aus.
 
 ---
 
