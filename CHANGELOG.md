@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased – Dokumenten-Chat
+
+### Neu
+
+- Im Chat lässt sich ein Bescheid als PDF anhängen (max. 5 MB, 250.000
+  Zeichen). Der erkannte Text wird als Kontext mitgeschickt; Antworten beziehen
+  sich ausschließlich auf das Dokument.
+- Schnellfragen zu Fristen, einfacher Erklärung, fehlenden Unterlagen und
+  nächsten Schritten; Textvorschau und Entfernen.
+- Der Dokumenttext wird als reine Daten behandelt; Anweisungen darin werden
+  nicht befolgt. Der Verlauf bleibt im Browser.
+
 ## Unreleased – Chat mit drei Rollen
 
 ### Neu

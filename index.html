@@ -256,7 +256,7 @@
         <p class="eyebrow"><span class="num">04</span> Der Chat</p>
         <div class="section-title-row">
           <h2>Drei Stimmen.<br><span class="serif-em">Ein Gespräch.</span></h2>
-          <p class="section-intro">Chatte mit den drei Modellen – jede Rolle mit eigenem Ton: Amtsdeutsch aus Espelkamp, ein erfahrener Senior und ein schneller Junior aus Hangzhou. Die Rollen sind fiktiv, keine offiziellen Kanäle.</p>
+          <p class="section-intro">Chatte mit den drei Modellen – jede Rolle mit eigenem Ton: Amtsdeutsch aus Espelkamp, ein erfahrener Senior und ein schneller Junior aus Hangzhou. Bescheid als PDF anhängen und dazu fragen. Die Rollen sind fiktiv, keine offiziellen Kanäle.</p>
         </div>
       </div>
 
@@ -271,6 +271,29 @@
             </div>
             <button class="btn btn-quiet" id="chatClear" type="button">Verlauf löschen</button>
           </div>
+          <div class="chat-doc" id="chatDocBar">
+            <input type="file" id="chatDocInput" accept="application/pdf,.pdf" hidden>
+            <button class="btn btn-ghost btn-sm" id="chatDocBtn" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-pdf"/></svg>
+              Bescheid als PDF anhängen
+            </button>
+            <div class="chat-doc-info" id="chatDocInfo" hidden>
+              <span class="chat-doc-name" id="chatDocName"></span>
+              <span class="chat-doc-meta" id="chatDocMeta"></span>
+              <button class="btn btn-quiet" id="chatDocRemove" type="button">Entfernen</button>
+            </div>
+            <p class="chat-doc-status" id="chatDocStatus" role="status" hidden></p>
+            <details class="chat-doc-preview" id="chatDocPreviewWrap" hidden>
+              <summary>Erkannten Text anzeigen</summary>
+              <pre class="chat-doc-text" id="chatDocPreview"></pre>
+            </details>
+          </div>
+          <div class="chat-quick" id="chatQuick" hidden>
+            <button type="button" data-chat-quick="Welche Fristen stehen im Dokument?">Fristen</button>
+            <button type="button" data-chat-quick="Erkläre das Dokument in einfacher Sprache.">Einfach erklärt</button>
+            <button type="button" data-chat-quick="Welche Unterlagen fehlen noch?">Fehlende Unterlagen</button>
+            <button type="button" data-chat-quick="Was muss ich als Nächstes tun?">Nächste Schritte</button>
+          </div>
           <div class="chat-log" id="chatLog" aria-live="polite"></div>
           <form class="chat-form" id="chatForm">
             <label class="chat-input-label" for="chatInput">Ihre Nachricht</label>
@@ -278,7 +301,7 @@
             <button class="btn btn-primary" id="chatSend" type="submit">Senden</button>
             <button class="btn btn-ghost" id="chatStop" type="button" hidden>Stopp</button>
           </form>
-          <p class="hint chat-hint">Fiktive Simulation auf Basis öffentlicher Informationen – kein offizieller Kanal der Stadt Espelkamp, keine Rechtsberatung. Im Live-Modus gehen Nachrichten an mittwald AI Hosting; der Verlauf bleibt im Browser.</p>
+          <p class="hint chat-hint">Fiktive Simulation auf Basis öffentlicher Informationen – kein offizieller Kanal der Stadt Espelkamp, keine Rechtsberatung. Im Live-Modus gehen Nachrichten und angehängte PDF-Texte an mittwald AI Hosting; der Verlauf bleibt im Browser.</p>
         </div>
       </div>
     </section>
