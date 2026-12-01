@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BürokratieBuster – Qwen, DeepSeek und Kolibri im Behörden-Test</title>
+  <meta name="description" content="Drei mittwald-Modelle im Vergleich an deutschen Behördentexten: Bescheide, Widersprüche, Aktenvermerke. Mit Testkatalog, Arena und nachvollziehbarem Bewertungsraster.">
+  <meta name="theme-color" content="#f3eee3">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23b23b2e'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' fill='%23f8f3e8' text-anchor='middle'%3EBB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 5H7a2 2 0 0 0-2 2v9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 12h9m-3 0v3m-3-3v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z" fill="currentColor"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v6m0-9.2v.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.4M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <a class="skip" href="#main">Zum Inhalt springen</a>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="BürokratieBuster Startseite">
+      <span class="brand-mark">BB</span>
+      <span class="brand-text">Bürokratie<em>Buster</em><small>Modellvergleich für Amtsdeutsch</small></span>
+    </a>
+    <nav class="nav" aria-label="Hauptnavigation">
+      <a href="#kandidaten">Modelle</a>
+      <a href="#katalog">Testkatalog</a>
+      <a href="#arena">Arena</a>
+      <a href="#ergebnis">Ergebnis</a>
+      <a href="#methodik">Methodik</a>
+    </nav>
+    <div class="topbar-actions">
+      <span class="status-pill" id="modePill"><i></i><span>Demo</span></span>
+      <button class="btn btn-ghost btn-sm" id="openSettings" type="button" aria-label="API-Key hinterlegen" title="API-Key hinterlegen">
+        <svg class="icon" aria-hidden="true"><use href="#i-key"/></svg>
+        <span>API-Key</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="signal"></span> Modellvergleich · Stand Dezember 2026</p>
+          <h1>Drei Modelle.<br>Ein Amt.<br><span class="serif-em">Welches schreibt Deutsch?</span></h1>
+          <p class="lead">Qwen, DeepSeek und Kolibri treten an echten Behördenaufgaben an: Bescheide erklären, Widersprüche formulieren, Fristen prüfen. Nicht nach Gefühl, sondern nach einem offenen Raster.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#arena">
+              Benchmark starten
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+            </a>
+            <a class="btn btn-quiet" href="#katalog">Erst die Aufgaben ansehen</a>
+          </div>
+          <dl class="hero-meta">
+            <div><dt>12</dt><dd>Aufgaben</dd></div>
+            <div><dt>3</dt><dd>Modelle</dd></div>
+            <div><dt>6</dt><dd>Dimensionen</dd></div>
+            <div><dt>0</dt><dd>erfundene Aktenzeichen</dd></div>
+          </dl>
+        </div>
+
+        <div class="hero-visual" aria-label="Fiktiver Bescheid als Illustration">
+          <figure class="akte">
+            <div class="akte-head">
+              <span class="akte-brand">Jobcenter Musterstadt</span>
+              <span class="akte-az">Az. 12345BG/2026</span>
+            </div>
+            <p class="akte-kicker">Bescheid über Bürgergeld</p>
+            <p class="akte-amount">967,00&nbsp;€<span> / Monat</span></p>
+            <div class="akte-rule"></div>
+            <div class="akte-row"><span>Bewilligt</span><b>01.12.2026 – 30.11.2027</b></div>
+            <div class="akte-row"><span>Widerspruch</span><b class="mark">14.12.2026</b></div>
+            <div class="akte-row"><span>Einkommensänderung</span><b>15.12.2026</b></div>
+            <div class="redacted" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <p class="akte-foot">Fiktiver Musterbescheid · keine echten Personendaten</p>
+            <div class="stamp" aria-hidden="true"><span>GEPRÜFT</span><small>3 Modelle</small></div>
+          </figure>
+          <div class="floating-note">
+            <span class="dot"></span>
+            <span><b>Frist erkannt?</b> 14.12.2026</span>
+          </div>
+          <div class="floating-note second">
+            <span class="mini-label">Lesbarkeit</span>
+            <span class="mini-bar"><i></i></span>
+            <span class="mini-value">B1</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Bescheide</span><span>·</span><span>Widersprüche</span><span>·</span><span>Aktenvermerke</span><span>·</span><span>Fristen</span><span>·</span><span>Rechtsbehelfsbelehrungen</span><span>·</span><span>einfache Sprache</span><span>·</span><span>Bescheide</span><span>·</span><span>Widersprüche</span><span>·</span><span>Aktenvermerke</span><span>·</span><span>Fristen</span><span>·</span><span>Rechtsbehelfsbelehrungen</span><span>·</span><span>einfache Sprache</span><span>·</span>
+      </div>
+    </div>
+
+    <section class="section" id="kandidaten">
+      <div class="section-head">
+        <p class="eyebrow"><span class="num">01</span> Die Kandidaten</p>
+        <div class="section-title-row">
+          <h2>Drei Charaktere,<br><span class="serif-em">drei Versprechen.</span></h2>
+          <p class="section-intro">Alle drei laufen über dieselbe OpenAI-kompatible API bei mittwald AI Hosting. Unterschiedlicher könnten die Profile kaum sein: ein German-first-Modell, ein Prüf-Riese und ein stabiles Arbeitstier.</p>
+        </div>
+      </div>
+      <div class="model-grid" id="modelGrid"></div>
+      <p class="source-note">Modellangaben laut mittwald Developer Portal, Stand Dezember 2026. Status „Testphase“ bedeutet: Das Modell kann kurzfristig abgeschaltet oder verändert werden.</p>
+    </section>
+
+    <section class="why">
+      <div class="why-panel">
+        <div class="why-lead">
+          <p class="eyebrow light"><span class="signal"></span> Warum ein eigener Test?</p>
+          <h2>Behördensprache ist ein <span class="serif-em">Sonderfall</span>.</h2>
+          <p>Ein Modell kann flüssig Deutsch schreiben und trotzdem an einem Bescheid scheitern. Denn hier zählt nicht nur Grammatik, sondern die Kette aus Fakt, Frist, Rechtsfolge und Adressat.</p>
+          <a class="text-link light" href="#methodik">Das Bewertungsraster ansehen <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="why-points">
+          <article>
+            <span class="why-num">01</span>
+            <h3>Normativ</h3>
+            <p>„Soll“ ist nicht „muss“. Ein Datum ist keine Empfehlung. Kleine sprachliche Weichmacher können rechtlich alles verändern.</p>
+          </article>
+          <article>
+            <span class="why-num">02</span>
+            <h3>Adressiert</h3>
+            <p>Ein Aktenvermerk für die Kollegin braucht einen anderen Ton als ein Bescheid an eine Bürgerin ohne Rechtskenntnisse.</p>
+          </article>
+          <article>
+            <span class="why-num">03</span>
+            <h3>Konsequent</h3>
+            <p>Eine erfundene Frist ist kein Stilfehler. Sie kostet Geld, Zeit oder den Anspruch. Deshalb wiegt Quellenbindung hier schwer.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="katalog">
+      <div class="section-head">
+        <p class="eyebrow"><span class="num">02</span> Der Testkatalog</p>
+        <div class="section-title-row">
+          <h2>Zwölf Aufgaben,<br><span class="serif-em">die wirklich wehtun.</span></h2>
+          <p class="section-intro">Jede Aufgabe hat einen geprüften Faktenkern, eine klare Ausgabeform und bekannte Fallstricke. Die Fälle sind erfunden, die Anforderungen an gute Verwaltungssprache sind es nicht.</p>
+        </div>
+      </div>
+      <div class="filter-row" id="filterRow" role="group" aria-label="Aufgaben nach Kategorie filtern"></div>
+      <div class="task-grid" id="taskGrid"></div>
+      <p class="source-note">Alle Personen, Behörden, Aktenzeichen und Beträge sind frei erfunden. Die Aufgaben ersetzen keine Rechtsberatung.</p>
+    </section>
+
+    <section class="arena" id="arena">
+      <div class="section-head light">
+        <p class="eyebrow light"><span class="num">03</span> Die Arena</p>
+        <div class="section-title-row">
+          <h2>Drei Antworten.<br><span class="serif-em">Ein Vergleich.</span></h2>
+          <p class="section-intro">Aufgabe wählen, alle drei Modelle gleichzeitig befragen und die Antworten nebeneinander lesen. Im Live-Modus laufen die Anfragen über den lokalen Proxy – der API-Key bleibt aus dem Browser-Code heraus.</p>
+        </div>
+      </div>
+
+      <div class="arena-shell">
+        <div class="arena-toolbar">
+          <label class="field">
+            <span class="field-label">Aufgabe</span>
+            <select id="taskSelect"></select>
+          </label>
+          <label class="field field-effort">
+            <span class="field-label">Denktiefe</span>
+            <select id="effortSelect">
+              <option value="off">Schnell – ohne Denken</option>
+              <option value="low" selected>Ausgewogen – niedrig</option>
+              <option value="high">Gründlich – hoch</option>
+            </select>
+          </label>
+          <label class="switch-field">
+            <input type="checkbox" id="customToggle">
+            <span class="switch-ui" aria-hidden="true"></span>
+            <span>Eigene Aufgabe</span>
+          </label>
+          <button class="btn btn-primary run" id="runBtn" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>
+            Alle drei fragen
+          </button>
+        </div>
+
+        <div class="custom-wrap" id="customWrap" hidden>
+          <label class="field">
+            <span class="field-label">Ihre eigene Aufgabe</span>
+            <textarea id="customPrompt" rows="4" placeholder="z. B. Formuliere aus diesem Bescheid einen Widerspruch …"></textarea>
+          </label>
+          <p class="hint">Die eigene Aufgabe ersetzt den Aufgabentext, nicht den System-Prompt. Für faire Vergleiche bleibt der System-Prompt für alle Modelle gleich.</p>
+        </div>
+
+        <div class="banner" id="demoBanner">
+          <span class="banner-tag">Demo</span>
+          <p><b>Redaktionelle Beispieltexte, keine Modellausgaben.</b> Für echte Antworten einen mittwald-API-Key hinterlegen. Die Demo zeigt die Oberfläche und die Auswertung – keine Messwerte.</p>
+          <button class="btn btn-ghost btn-sm" id="demoSettings" type="button">Live schalten</button>
+        </div>
+
+        <div class="arena-grid" id="arenaGrid" aria-live="polite"></div>
+
+        <div class="arena-foot">
+          <div class="key-state" id="keyState"><span class="dot"></span> Demo-Modus</div>
+          <div class="arena-actions">
+            <button class="btn btn-ghost btn-sm" id="exportBtn" type="button" disabled>
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+              Lauf exportieren
+            </button>
+            <button class="btn btn-ghost btn-sm" id="clearBtn" type="button">Antworten leeren</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ergebnis">
+      <div class="section-head">
+        <p class="eyebrow"><span class="num">04</span> Das Ergebnis</p>
+        <div class="section-title-row">
+          <h2>Kein Bauchgefühl.<br><span class="serif-em">Ein Raster.</span></h2>
+          <p class="section-intro">Das Erwartungsbild sagt, was die Modellprofile vermuten lassen. Die Messung entsteht erst, wenn Sie Antworten bewerten. Beides wird klar getrennt – keine Zahl ohne Daten.</p>
+        </div>
+      </div>
+
+      <div class="result-tabs" role="tablist" aria-label="Ergebnisansicht">
+        <button class="tab is-active" id="tabExpect" role="tab" aria-selected="true" aria-controls="expectView" type="button">Erwartungsbild</button>
+        <button class="tab" id="tabMeasure" role="tab" aria-selected="false" aria-controls="measureView" type="button">Ihre Messung <span class="tab-count" id="measureCount">0</span></button>
+      </div>
+
+      <div id="expectView" role="tabpanel" aria-labelledby="tabExpect">
+        <div class="expect-grid">
+          <div class="matrix-card">
+            <div class="matrix-head">
+              <span>Dimension</span>
+              <span class="m-kolibri">Kolibri</span>
+              <span class="m-deepseek">DeepSeek</span>
+              <span class="m-qwen">Qwen</span>
+            </div>
+            <div id="expectMatrix"></div>
+            <p class="matrix-note" id="expectNote"></p>
+          </div>
+          <aside class="expect-aside">
+            <p class="eyebrow"><span class="signal"></span> Vorläufiges Urteil</p>
+            <h3>Wer gewinnt – und wofür?</h3>
+            <p>Die Profile sind unterschiedlich genug für eine klare Arbeitsempfehlung. Sie ersetzt keine Messung, ist aber ein guter Startpunkt.</p>
+            <div class="verdict-list" id="verdictList"></div>
+          </aside>
+        </div>
+      </div>
+
+      <div id="measureView" role="tabpanel" aria-labelledby="tabMeasure" hidden>
+        <div id="measureContent"></div>
+      </div>
+    </section>
+
+    <section class="section method" id="methodik">
+      <div class="section-head">
+        <p class="eyebrow"><span class="num">05</span> Die Methodik</p>
+        <div class="section-title-row">
+          <h2>Wie wir <span class="serif-em">messen</span>.</h2>
+          <p class="section-intro">Sechs Dimensionen, feste Gewichte, einheitliche Parameter. Dazu automatische Messwerte, die zeigen, was ein Text tut – nicht, ob er stimmt.</p>
+        </div>
+      </div>
+
+      <div class="method-grid">
+        <div class="method-card">
+          <h3>Das Raster</h3>
+          <table class="rubric-table">
+            <thead><tr><th>Dimension</th><th>Gewicht</th><th>Was zählt</th></tr></thead>
+            <tbody id="rubricBody"></tbody>
+          </table>
+          <div class="formula">
+            <span>Gesamtwert (0–100)</span>
+            <code>Σ ((Ø Dimension − 1) × Gewicht) / 4</code>
+          </div>
+          <p class="hint">Jede Dimension wird mit 1–5 bewertet. Der Gesamtwert wird auf 0–100 skaliert. Automatische Kennzahlen fließen nicht in den Gesamtwert ein – sie sind Diagnose, keine Note.</p>
+        </div>
+
+        <div class="method-card">
+          <h3>Fairnessregeln</h3>
+          <ol class="rule-list">
+            <li><span>01</span><p>Gleicher System-Prompt, gleiche Aufgabe, gleiche Temperatur (0,7) und gleiches Token-Budget für alle drei.</p></li>
+            <li><span>02</span><p>Jede Antwort wird einzeln bewertet. Die Modellnamen sind dabei sichtbar; für publikationsfähige Läufe sollte ein blinder Zweitbewerter hinzukommen.</p></li>
+            <li><span>03</span><p>Rechtsgrundlagen werden nur geprüft, wenn sie im Fall sicher zuordenbar sind. Erfundene Paragrafen zählen als Fehler.</p></li>
+            <li><span>04</span><p>Ein Lauf ist eine Stichprobe. Für belastbare Aussagen: drei Wiederholungen pro Aufgabe und ein zweiter Bewerter.</p></li>
+          </ol>
+          <details class="limits">
+            <summary>Grenzen dieser Messung</summary>
+            <p>Die Stichprobe ist klein (12 Aufgaben). Die Modelle befinden sich teilweise in der Testphase. Die Bewertung ist subjektiv, auch mit Raster. Und: Ein guter Text ist kein Rechtsrat. Für Produktiventscheidungen braucht es Fachexpertise, Tests mit echten, anonymisierten Fällen und eine rechtliche Prüfung.</p>
+          </details>
+        </div>
+      </div>
+
+      <div class="repro">
+        <div>
+          <h3>Selbst nachprüfen</h3>
+          <p>Der Testkatalog liegt als JSON bereit. Wer mag, startet denselben Lauf per API und vergleicht die Rohantworten. Der Key gehört in die Umgebung, nicht in den Code.</p>
+          <div class="repro-actions">
+            <button class="btn btn-ghost btn-sm" id="downloadTasks" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+              Testkatalog als JSON
+            </button>
+            <a class="btn btn-ghost btn-sm" href="https://developer.mittwald.de/de/docs/v2/platform/aihosting/endpoints/" target="_blank" rel="noopener">API-Dokumentation</a>
+          </div>
+        </div>
+        <pre class="code-block"><code>curl https://llm.aihosting.mittwald.de/v1/chat/completions \
+  -H "Authorization: Bearer $MITTWALD_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "Kolibri-1",
+    "messages": [
+      {"role": "system", "content": "Du bist …"},
+      {"role": "user", "content": "Erkläre den Bescheid …"}
+    ],
+    "temperature": 0.7,
+    "max_tokens": 2048,
+    "chat_template_kwargs": {"reasoning_effort": "low"}
+  }'</code></pre>
+      </div>
+    </section>
+
+    <section class="closing">
+      <p class="eyebrow light"><span class="signal"></span> Die kurze Antwort</p>
+      <h2>Für deutsche Texte führt an Kolibri kein Weg vorbei. Für die Prüfung dahinter ist DeepSeek die stärkere Wahl.</h2>
+      <p>Wer beides braucht, kombiniert: Kolibri schreibt den Entwurf, DeepSeek prüft ihn gegen die Akte. Qwen bleibt die pragmatische Wahl, wenn Stabilität und Tempo wichtiger sind als die letzte sprachliche Nuance.</p>
+      <a class="btn btn-light" href="#arena">Jetzt selbst vergleichen <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-brand">
+      <span class="brand-mark small">BB</span>
+      <div>
+        <p class="footer-name">BürokratieBuster</p>
+        <p class="footer-sub">Ein offener Modellvergleich für deutsche Behördentexte.</p>
+      </div>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Quellen</h4>
+        <ul id="sourceList"></ul>
+      </div>
+      <div>
+        <h4>Gut zu wissen</h4>
+        <ul>
+          <li>Keine echten Personendaten</li>
+          <li>Keine Rechtsberatung</li>
+          <li>Kein Key im Quellcode</li>
+          <li>Keine Daten auf dem Server</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Gemacht mit</h4>
+        <ul>
+          <li>mittwald AI Hosting</li>
+          <li>Qwen, DeepSeek, Kolibri</li>
+          <li>Vanilla HTML, CSS, JS</li>
+          <li>Einem Fassungsvermögen für Paragrafen</li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-legal">Fiktive Fälle, echte Fragen. Alle Bescheide, Namen und Aktenzeichen sind erfunden. Diese Seite ersetzt keine Rechtsberatung. Modellstatus und -daten können sich ändern.</p>
+  </footer>
+
+  <dialog class="modal" id="taskDialog" aria-labelledby="taskDialogTitle">
+    <div class="modal-inner" id="taskDialogBody"></div>
+  </dialog>
+
+  <dialog class="modal modal-narrow" id="settingsDialog" aria-labelledby="settingsTitle">
+    <form method="dialog" class="modal-inner" id="settingsForm">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow"><span class="signal"></span> Live-Modus</p>
+          <h2 id="settingsTitle">API-Key hinterlegen</h2>
+        </div>
+        <button class="icon-btn" value="cancel" aria-label="Schließen" type="submit"><svg class="icon"><use href="#i-close"/></svg></button>
+      </div>
+      <p class="modal-lead">Der Key wird nur für diese Sitzung im Browser gehalten und an den lokalen Proxy gesendet. Er landet weder im Quellcode noch in der Datenbank.</p>
+      <label class="field">
+        <span class="field-label">mittwald API-Key</span>
+        <input type="password" id="apiKeyInput" autocomplete="off" spellcheck="false" placeholder="sk-…">
+      </label>
+      <div class="key-state-box" id="settingsState"><span class="dot"></span> Noch kein Key hinterlegt</div>
+      <details class="settings-details">
+        <summary>Wie starte ich den Proxy?</summary>
+        <p>Im Projektordner:</p>
+        <pre class="code-block small"><code>MITTWALD_API_KEY=sk-… node server.mjs</code></pre>
+        <p>Alternativ den Key hier eintragen. Der Proxy läuft standardmäßig auf <code>http://localhost:4173</code>.</p>
+      </details>
+      <div class="modal-actions">
+        <button class="btn btn-quiet" id="clearKey" type="button">Key löschen</button>
+        <button class="btn btn-primary" id="saveKey" type="button">Key speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal modal-narrow" id="ratingDialog" aria-labelledby="ratingTitle">
+    <form method="dialog" class="modal-inner" id="ratingForm">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow"><span class="signal"></span> Bewertung</p>
+          <h2 id="ratingTitle">Antwort bewerten</h2>
+        </div>
+        <button class="icon-btn" value="cancel" aria-label="Schließen" type="submit"><svg class="icon"><use href="#i-close"/></svg></button>
+      </div>
+      <p class="modal-lead" id="ratingMeta"></p>
+      <div class="rating-rows" id="ratingRows"></div>
+      <div class="modal-actions">
+        <button class="btn btn-quiet" id="deleteRating" type="button">Bewertung löschen</button>
+        <button class="btn btn-primary" id="saveRating" type="button">Bewertung speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

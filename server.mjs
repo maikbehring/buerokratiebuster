@@ -1,0 +1,382 @@
+#!/usr/bin/env node
+/**
+ * BürokratieBuster – lokaler Proxy und Static-Server.
+ *
+ * Start:
+ *   node server.mjs
+ *   MITTWALD_API_KEY=sk-... node server.mjs
+ *
+ * Der Key kann alternativ pro Anfrage über den Header x-mittwald-key
+ * kommen (dann hält ihn die Seite nur in sessionStorage). Der Server
+ * speichert und loggt keine Keys.
+ */
+
+import { createServer } from "node:http";
+import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const PORT = Number(process.env.PORT || 4173);
+const HOST = process.env.HOST || "127.0.0.1";
+const BASE_URL = (process.env.MITTWALD_BASE_URL || "https://llm.aihosting.mittwald.de/v1").replace(/\/+$/, "");
+const ENV_KEY = (process.env.MITTWALD_API_KEY || "").trim();
+
+const ALLOWED_MODELS = new Set([
+  "Qwen3.8-27B-NVFP4",
+  "DeepSeek-V4.1-Flash-1017",
+  "Kolibri-1",
+]);
+
+const MAX_TOKENS = { off: 4096, low: 8192, high: 16384 };
+
+const EFFORT = {
+  "Qwen3.8-27B-NVFP4": {
+    off: { enable_thinking: false },
+    low: { reasoning_effort: "low" },
+    high: { reasoning_effort: "xhigh" },
+  },
+  "DeepSeek-V4.1-Flash-1017": {
+    off: { reasoning_effort: "none" },
+    low: { reasoning_effort: "low" },
+    high: { reasoning_effort: "high" },
+  },
+  "Kolibri-1": {
+    off: { enable_thinking: false },
+    low: { reasoning_effort: "low" },
+    high: { reasoning_effort: "high" },
+  },
+};
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".ico": "image/x-icon",
+  ".md": "text/markdown; charset=utf-8",
+  ".woff2": "font/woff2",
+  ".txt": "text/plain; charset=utf-8",
+};
+
+const rate = new Map();
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, entry] of rate) {
+    if (entry.reset < now) rate.delete(ip);
+  }
+}, 60000).unref();
+
+function securityHeaders(res) {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "same-origin");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+}
+
+function sendJson(res, status, payload) {
+  if (res.writableEnded) return;
+  const body = JSON.stringify(payload);
+  securityHeaders(res);
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": Buffer.byteLength(body),
+    "Cache-Control": "no-store",
+  });
+  res.end(body);
+}
+
+function sendText(res, status, text) {
+  if (res.writableEnded) return;
+  securityHeaders(res);
+  res.writeHead(status, {
+    "Content-Type": "text/plain; charset=utf-8",
+    "Cache-Control": "no-store",
+  });
+  res.end(text);
+}
+
+function readBody(req, limit = 600_000) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on("data", (chunk) => {
+      size += chunk.length;
+      if (size > limit) {
+        const error = new Error("Anfrage zu groß.");
+        error.status = 413;
+        reject(error);
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    req.on("error", reject);
+  });
+}
+
+function validMessages(messages) {
+  if (!Array.isArray(messages) || messages.length < 1 || messages.length > 4) return false;
+  let total = 0;
+  for (const message of messages) {
+    if (!message || typeof message !== "object") return false;
+    if (!["system", "user", "assistant"].includes(message.role)) return false;
+    if (typeof message.content !== "string") return false;
+    total += message.content.length;
+  }
+  return total > 0 && total <= 80_000;
+}
+
+function extractUpstreamError(text, status) {
+  try {
+    const parsed = JSON.parse(text);
+    const message = parsed?.error?.message || parsed?.detail || parsed?.message;
+    if (typeof message === "string" && message.trim()) return message.trim();
+  } catch {
+    /* plain text */
+  }
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  return clean ? clean.slice(0, 500) : `Upstream-Fehler (HTTP ${status}).`;
+}
+
+async function handleChat(req, res) {
+  const ip = req.socket.remoteAddress || "local";
+  const now = Date.now();
+  const entry = rate.get(ip) || { count: 0, reset: now + 60_000 };
+  if (entry.reset < now) {
+    entry.count = 0;
+    entry.reset = now + 60_000;
+  }
+  entry.count += 1;
+  rate.set(ip, entry);
+  if (entry.count > 120) {
+    return sendJson(res, 429, { error: { message: "Zu viele Anfragen. Bitte eine Minute warten." } });
+  }
+
+  let payload;
+  try {
+    payload = JSON.parse(await readBody(req));
+  } catch (error) {
+    return sendJson(res, error.status || 400, { error: { message: error.status === 413 ? error.message : "Ungültiges JSON." } });
+  }
+
+  const model = payload?.model;
+  if (!ALLOWED_MODELS.has(model)) {
+    return sendJson(res, 400, { error: { message: "Unbekanntes Modell. Erlaubt sind die drei Modelle aus dem Vergleich." } });
+  }
+  if (!validMessages(payload?.messages)) {
+    return sendJson(res, 400, { error: { message: "Ungültige Nachrichten. Erwartet wird ein kurzer System-/User-Dialog." } });
+  }
+
+  const effort = ["off", "low", "high"].includes(payload?.effort) ? payload.effort : "low";
+  const headerKey = req.headers["x-mittwald-key"];
+  const userKey = (Array.isArray(headerKey) ? headerKey[0] : headerKey || "").trim();
+  const apiKey = userKey || ENV_KEY;
+
+  if (!apiKey) {
+    return sendJson(res, 401, {
+      error: { message: "Kein API-Key. Bitte im Browser hinterlegen oder MITTWALD_API_KEY setzen." },
+    });
+  }
+
+  const upstreamBody = {
+    model,
+    messages: payload.messages.map((message) => ({ role: message.role, content: message.content })),
+    temperature: 0.7,
+    top_p: 0.95,
+    max_tokens: MAX_TOKENS[effort],
+    stream: true,
+    stream_options: { include_usage: true },
+    chat_template_kwargs: EFFORT[model][effort],
+  };
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 240_000);
+
+  res.on("close", () => {
+    if (!res.writableEnded) controller.abort();
+  });
+
+  let upstream;
+  try {
+    upstream = await fetch(`${BASE_URL}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify(upstreamBody),
+      signal: controller.signal,
+    });
+  } catch (error) {
+    clearTimeout(timeout);
+    const message = error?.name === "AbortError"
+      ? "Die Anfrage an mittwald AI Hosting hat zu lange gedauert."
+      : `mittwald AI Hosting ist nicht erreichbar: ${error.message}`;
+    return sendJson(res, 504, { error: { message } });
+  }
+
+  if (!upstream.ok) {
+    clearTimeout(timeout);
+    const text = await upstream.text().catch(() => "");
+    const message = extractUpstreamError(text, upstream.status);
+    return sendJson(res, upstream.status, { error: { message, status: upstream.status } });
+  }
+
+  if (!upstream.body) {
+    clearTimeout(timeout);
+    return sendJson(res, 502, { error: { message: "Upstream hat keinen Stream geliefert." } });
+  }
+
+  securityHeaders(res);
+  res.writeHead(200, {
+    "Content-Type": "text/event-stream; charset=utf-8",
+    "Cache-Control": "no-cache, no-transform",
+    Connection: "keep-alive",
+    "X-Accel-Buffering": "no",
+  });
+  res.flushHeaders?.();
+
+  try {
+    const reader = upstream.body.getReader();
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (value) res.write(Buffer.from(value));
+    }
+    res.end();
+  } catch (error) {
+    if (!res.writableEnded) {
+      if (error?.name !== "AbortError") {
+        try {
+          res.write(`data: ${JSON.stringify({ error: { message: `Stream abgebrochen: ${error.message}` } })}\n\n`);
+        } catch {
+          /* Verbindung ist bereits weg. */
+        }
+      }
+      res.end();
+    }
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function handleStatic(req, res, pathname) {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    return sendText(res, 400, "Ungültiger Pfad.");
+  }
+
+  if (decoded.includes("\0")) return sendText(res, 400, "Ungültiger Pfad.");
+  if (decoded === "/") decoded = "/index.html";
+
+  const resolved = path.resolve(ROOT, `.${decoded}`);
+  if (resolved !== ROOT && !resolved.startsWith(`${ROOT}${path.sep}`)) {
+    return sendText(res, 403, "Zugriff verweigert.");
+  }
+  if (path.basename(resolved).startsWith(".")) {
+    return sendText(res, 404, "Nicht gefunden.");
+  }
+
+  let info;
+  try {
+    info = await stat(resolved);
+  } catch {
+    return sendText(res, 404, "Nicht gefunden.");
+  }
+
+  if (info.isDirectory()) {
+    return handleStatic(req, res, `${decoded.replace(/\/+$/, "")}/index.html`);
+  }
+
+  const ext = path.extname(resolved).toLowerCase();
+  const type = MIME[ext] || "application/octet-stream";
+  securityHeaders(res);
+  res.writeHead(200, {
+    "Content-Type": type,
+    "Content-Length": info.size,
+    "Cache-Control": ext === ".html" ? "no-cache" : "no-cache",
+  });
+
+  if (req.method === "HEAD") {
+    res.end();
+    return;
+  }
+
+  const stream = createReadStream(resolved);
+  stream.on("error", () => {
+    if (!res.writableEnded) res.destroy();
+  });
+  stream.pipe(res);
+}
+
+const server = createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
+    const { pathname } = url;
+
+    if (pathname === "/api/health") {
+      return sendJson(res, 200, {
+        ok: true,
+        configured: Boolean(ENV_KEY),
+        baseURL: BASE_URL,
+        models: [...ALLOWED_MODELS],
+      });
+    }
+
+    if (pathname === "/api/chat") {
+      if (req.method !== "POST") {
+        res.setHeader("Allow", "POST");
+        return sendJson(res, 405, { error: { message: "Nur POST ist erlaubt." } });
+      }
+      return handleChat(req, res);
+    }
+
+    if (pathname.startsWith("/api/")) {
+      return sendJson(res, 404, { error: { message: "Unbekannter API-Pfad." } });
+    }
+
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      res.setHeader("Allow", "GET, HEAD");
+      return sendText(res, 405, "Methode nicht erlaubt.");
+    }
+
+    return handleStatic(req, res, pathname);
+  } catch (error) {
+    console.error("Serverfehler:", error?.message || error);
+    if (!res.headersSent) {
+      return sendJson(res, 500, { error: { message: "Interner Serverfehler." } });
+    }
+    res.end();
+  }
+});
+
+server.listen(PORT, HOST, () => {
+  const url = `http://${HOST}:${PORT}`;
+  console.log("");
+  console.log("  BürokratieBuster");
+  console.log(`  → ${url}`);
+  console.log(`  API-Key: ${ENV_KEY ? "aus MITTWALD_API_KEY" : "nicht gesetzt (im Browser hinterlegen)"}`);
+  console.log("");
+});
+
+server.on("clientError", (error, socket) => {
+  if (!socket.writable) return;
+  socket.end("HTTP/1.1 400 Bad Request\r\n\r\n");
+});
+
+function shutdown() {
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(0), 1500).unref();
+}
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);

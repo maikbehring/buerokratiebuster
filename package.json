@@ -1,0 +1,13 @@
+{
+  "name": "buerokratiebuster",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Modellvergleich für deutsche Behördentexte mit mittwald AI Hosting",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

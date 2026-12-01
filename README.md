@@ -1,0 +1,178 @@
+# BürokratieBuster
+
+Ein offener Modellvergleich für deutsche Behördentexte. Drei Modelle von **mittwald AI Hosting** treten an zwölf Aufgaben aus dem Verwaltungsalltag an: Bescheide erklären, Widersprüche formulieren, Fristen extrahieren, Aktenvermerke schreiben.
+
+**Die Kandidaten**
+
+| Modell | Hersteller | Kontext | Status |
+|---|---|---|---|
+| Kolibri 1 | Aleph Alpha | 1.048.576 Token | Testphase |
+| DeepSeek V4.1 Flash | DeepSeek | 1.048.576 Token | Testphase |
+| Qwen3.8 27B | Alibaba | 256.000 Token | Stable |
+
+Die Seite läuft ohne Build, ohne Framework und ohne externe Fonts. Sie hat einen Demo-Modus mit redaktionellen Beispieltexten und einen Live-Modus, der die drei Modelle über einen kleinen lokalen Proxy befragt.
+
+![BürokratieBuster](preview.png)
+
+---
+
+## Schnellstart
+
+Voraussetzung: **Node.js 20+** (entwickelt mit Node 22).
+
+```bash
+cd BürokratieBuster
+node server.mjs
+```
+
+Dann öffnen: **http://127.0.0.1:4173**
+
+Der Demo-Modus funktioniert sofort. Für echte Antworten gibt es zwei Wege:
+
+### Variante A: Key im Browser hinterlegen
+
+1. Auf **API-Key** klicken.
+2. mittwald-API-Key eingeben.
+3. Speichern. Der Key liegt nur in `sessionStorage` dieser Sitzung und wird an den lokalen Proxy weitergereicht.
+
+### Variante B: Key über die Umgebung
+
+```bash
+MITTWALD_API_KEY=sk-... node server.mjs
+```
+
+Dann ist der Live-Modus sofort aktiv; im Browser muss nichts eingetragen werden. Der Key wird nicht geloggt und nicht gespeichert.
+
+Anderer Port:
+
+```bash
+PORT=4174 node server.mjs
+```
+
+---
+
+## So funktioniert die Seite
+
+1. **Testkatalog** – zwölf fiktive Fälle mit Ausgangstext, Auftrag, Prüfpunkten und bekannten Fallstricken.
+2. **Arena** – eine Aufgabe auswählen, Denktiefe setzen, alle drei Modelle parallel befragen. Die Antworten streamen live ein.
+3. **Bewerten** – jede Antwort über sechs Dimensionen (Fachlichkeit, Deutsch, Vollständigkeit, Struktur, Ton, Quellenbindung) mit 1–5 bewerten.
+4. **Ergebnis** – gewichteter Gesamtwert, Stärkeprofil als Radar, Vergleich je Aufgabe. Ohne Bewertungen bleibt der Bereich leer; es gibt keine erfundenen Messwerte.
+5. **Export** – Lauf als Markdown, Testkatalog als JSON.
+
+### Demo vs. Live
+
+- **Demo:** redaktionelle Beispieltexte für Aufgabe 01. Sie zeigen die Oberfläche, werden aber **nicht bewertet** und nicht als Messung ausgegeben.
+- **Live:** echte Anfragen an `https://llm.aihosting.mittwald.de/v1`. Antworten und Bewertungen bleiben im `localStorage` des Browsers.
+
+Die Denktiefe wird pro Modell korrekt übersetzt:
+
+| UI | Qwen3.8 | DeepSeek V4.1 | Kolibri 1 |
+|---|---|---|---|
+| Schnell | `enable_thinking: false` | `reasoning_effort: "none"` | `enable_thinking: false` |
+| Ausgewogen | `reasoning_effort: "low"` | `reasoning_effort: "low"` | `reasoning_effort: "low"` |
+| Gründlich | `reasoning_effort: "xhigh"` | `reasoning_effort: "high"` | `reasoning_effort: "high"` |
+
+Alle Modelle bekommen denselben System-Prompt, dieselbe Temperatur (0,7), dasselbe `top_p` (0,95) und dasselbe Token-Budget je Stufe (4.096 / 8.192 / 16.384).
+
+---
+
+## Dateien
+
+```
+BürokratieBuster/
+├── index.html          Oberfläche und Dialoge
+├── styles.css          komplettes Design, responsive
+├── data.js             Modelle, 12 Aufgaben, Raster, Demo-Texte
+├── app.js              Rendering, Streaming, Kennzahlen, Bewertung, Export
+├── server.mjs          Static-Server + API-Proxy (Node, ohne Dependencies)
+├── konzept.md          ausführliches Konzept und Testdesign
+├── prompt.md           Copy-Paste-Prompt zum Nachbauen + Bewertungs-Prompt
+└── README.md
+```
+
+---
+
+## API-Vertrag des Proxys
+
+### `GET /api/health`
+
+```json
+{ "ok": true, "configured": false, "baseURL": "https://llm.aihosting.mittwald.de/v1", "models": ["…"] }
+```
+
+`configured` sagt nur, ob ein Key in der Server-Umgebung liegt – nicht, ob er gültig ist.
+
+### `POST /api/chat`
+
+Request:
+
+```json
+{
+  "model": "Kolibri-1",
+  "effort": "low",
+  "messages": [
+    { "role": "system", "content": "…" },
+    { "role": "user", "content": "…" }
+  ]
+}
+```
+
+Key per Header `x-mittwald-key: sk-...` oder aus `MITTWALD_API_KEY`.
+
+Response: Server-Sent-Events-Stream im OpenAI-Format, inklusive `usage` am Ende. Fehler kommen als JSON mit `{ "error": { "message": "…" } }` und passendem HTTP-Status.
+
+Der Proxy erlaubt nur die drei Modell-IDs, begrenzt die Body-Größe, setzt ein Timeout von 240 Sekunden und begrenzt Anfragen auf 120 pro Minute und IP.
+
+---
+
+## Kennzahlen
+
+Die automatischen Werte sind **Diagnose, keine Note**:
+
+- **Wörter / Sätze** – einfache Zählung.
+- **Lesbarkeit** – Flesch-Amstad-Näherung (180 − Ø Satzlänge − 58,5 × Ø Silben pro Wort). Deutsche Silbenzählung ist genähert.
+- **Fakten** – wie viele der hinterlegten Prüfpunkte im Text vorkommen (String-Matching, kein Wahrheitsbeweis).
+- **Amtsdeutsch-Index** – Nominalisierungen und typische Floskeln pro 100 Wörter.
+- **Risiken** – bekannte Fallstricke aus dem Testkatalog, per Regex erkannt.
+- **Zeit / Token** – nur im Live-Modus; Token aus der API-Usage, sonst geschätzt.
+
+Der Gesamtwert entsteht ausschließlich aus den sechs manuellen Bewertungen:
+
+```
+Σ ((Ø Dimension − 1) × Gewicht) / 4
+```
+
+Maximal 100 Punkte. Ohne Bewertung gibt es keinen Gesamtwert.
+
+---
+
+## Grenzen
+
+- **Keine Studie.** Zwölf Aufgaben, ein Lauf, ein Bewerter sind eine Stichprobe. Für belastbare Aussagen: drei Wiederholungen pro Aufgabe, randomisierte Reihenfolge, zwei blinde Bewerter.
+- **Keine Rechtsberatung.** Alle Fälle sind erfunden; die Rechtsprüfung ersetzt keine Fachaufsicht.
+- **Testphase.** Kolibri 1 und DeepSeek V4.1 Flash können von mittwald kurzfristig verändert oder abgeschaltet werden.
+- **Parameterkompromiss.** Temperatur 0,7 ist ein Fairness-Kompromiss; Kolibri empfiehlt 1,0. Für einen Produktivvergleich sollte man die Hersteller-Defaults separat testen.
+- **Kein Batch-Modus.** Die Website vergleicht eine Aufgabe pro Lauf. Ein Kurztest über vier Aufgaben ist manuell; ein automatischer Serienlauf ist Phase 2.
+
+---
+
+## Datenschutz und Sicherheit
+
+- Alle Fälle, Namen, Aktenzeichen und Beträge sind **frei erfunden**.
+- Es gibt keine Datenbank, keine Analytics, keine externen Skripte.
+- Der Server speichert keine Prompts und keine Antworten. Antworten und Bewertungen bleiben im Browser.
+- Der API-Key wird nicht geloggt. Im Browser liegt er in `sessionStorage` und ist mit dem Schließen des Tabs weg.
+- Wer echte Fälle testet: personenbezogene Daten vorher entfernen, AV-Vertrag mit mittwald prüfen, § 203 und Landesdatenschutz beachten.
+- Die Seite ist ein Vergleichswerkzeug, kein produktives Fachverfahren.
+
+---
+
+## Quellen
+
+- [mittwald AI Hosting – Verfügbare Modelle](https://developer.mittwald.de/de/docs/v2/platform/aihosting/models/)
+- [Kolibri-1](https://developer.mittwald.de/de/docs/v2/platform/aihosting/models/kolibri-1/)
+- [DeepSeek-V4.1-Flash-1017](https://developer.mittwald.de/de/docs/v2/platform/aihosting/models/deepseek-v4-1-flash-1017/)
+- [Qwen3.8-27B-NVFP4](https://developer.mittwald.de/de/docs/v2/platform/aihosting/models/qwen3-8-27b-nvfp4/)
+- [AI Hosting – Produktseite](https://www.mittwald.de/mstudio/ai-hosting)
+
+Modellnamen und Marken gehören den jeweiligen Herstellern. Dieses Projekt ist eine unabhängige Vergleichsoberfläche und keine offizielle mittwald-Anwendung.
