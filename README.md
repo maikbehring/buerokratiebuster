@@ -87,7 +87,7 @@ Es baut mit `Dockerfile.deploy` über normales `docker build`, pusht in die Proj
 1. **Testkatalog** – zwölf fiktive Fälle mit Ausgangstext, Auftrag, Prüfpunkten und bekannten Fallstricken.
 2. **Arena** – eine Aufgabe auswählen, Denktiefe setzen, alle drei Modelle parallel befragen. Die Antworten streamen live ein.
 3. **Bewerten** – jede Antwort über sechs Dimensionen (Fachlichkeit, Deutsch, Vollständigkeit, Struktur, Ton, Quellenbindung) mit 1–5 bewerten.
-4. **Chat** – drei fiktive Rollen im Gespräch: Kolibri als Amtmann Dr. Klaus-Dieter Hoffmann im Bürgerbüro der Stadt Espelkamp (Amtsdeutsch, öffentlich zugängliche Kontakt- und Leistungsdaten), DeepSeek als Li Wei (Senior Developer) und Qwen als Chen Yu (Junior Developer). Mehrere Nachrichten, Streaming, Verlauf löschen; der Verlauf bleibt im Browser. Der Chat kennt Datum und Uhrzeit (Deutschland und Hangzhou). Bescheide lassen sich als PDF anhängen und dazu befragen (Fristen, einfache Erklärung, fehlende Unterlagen).
+4. **Chat** – drei fiktive Rollen im Gespräch: Kolibri als Amtmann Dr. Klaus-Dieter Hoffmann im Bürgerbüro der Stadt Espelkamp (Amtsdeutsch, öffentlich zugängliche Kontakt- und Leistungsdaten), DeepSeek als Li Wei (Senior Developer) und Qwen als Chen Yu (Junior Developer). Mehrere Nachrichten, Streaming, Verlauf löschen; der Verlauf bleibt im Browser. Der Chat kennt Datum und Uhrzeit (Deutschland und Hangzhou). Bescheide lassen sich als PDF anhängen – mit Textebene oder per OCR (GLM-OCR, bis 30 Seiten) – und dazu befragen (Fristen, einfache Erklärung, fehlende Unterlagen).
 5. **Ergebnis** – gewichteter Gesamtwert, Stärkeprofil als Radar, Vergleich je Aufgabe. Ohne Bewertungen bleibt der Bereich leer; es gibt keine erfundenen Messwerte.
 6. **Export** – Lauf als Markdown, Testkatalog als JSON.
 
@@ -176,10 +176,22 @@ Nimmt die PDF als rohen Body (`Content-Type: application/pdf`, max. 5 MB) und li
 
 - **Erkannt:** Flate, ASCII85 und LZW, Objekt-Streams (PDF 1.5+), Seitenbäume, WinAnsi und MacRoman sowie ToUnicode-CMaps (Umlaute über `ä`/`ß` hinaus).
 - **Meldet offen:** verschlüsselte Dateien (`ENCRYPTED`), Scans ohne Textebene (`NO_TEXT`), gekürzte Texte und Seiten ohne Text.
-- **Nicht erkannt:** OCR von Scans, CID-Schriften ohne ToUnicode. Das steht so in `notes` bzw. als Fehler – geraten wird nicht.
+- **Scans:** Ohne Textebene antwortet `/api/pdf` mit `NO_TEXT`; die UI versucht dann automatisch `/api/ocr`. CID-Schriften ohne ToUnicode bleiben eine Grenze.
 - **Grenzen:** 5 MB, 200 Seiten, 400.000 Zeichen Extraktion, 10 Anfragen pro Minute und IP. Gleiche Origin-/Host-Prüfung wie `/api/chat`.
 - **Chat-Budget:** Der Chat-Proxy nimmt bis 300.000 Zeichen Gesamtprompt an. Das entspricht grob 75.000 Input-Token pro Modell. Größere PDFs müssen geteilt werden; die UI prüft das vor dem Lauf.
 - **Im UI:** In der Arena „Eigene Aufgabe“ aktivieren, dann *PDF wählen*. Der erkannte Text wird der Aufgabe beim Lauf als Ausgangstext angehängt. Er wird nur im Browser gehalten, nicht gespeichert und protokolliert.
+
+### `POST /api/ocr` (GLM-OCR)
+
+Nimmt eine PDF als rohen Body (max. 5 MB, **max. 30 Seiten**) und liest sie über GLM-OCR – auch Scans ohne Textebene. Der mittwald-Dokumenten-Proxy rendert die Seiten intern; es wird nichts gespeichert.
+
+```json
+{ "ok": true, "model": "GLM-OCR", "pages": 2, "text": "…", "usage": { "total_tokens": 2918 } }
+```
+
+- Key per Header `x-mittwald-key` oder aus `MITTWALD_API_KEY`.
+- Rate-Limit 5/min, Timeout 240 s, gleiche Origin-/Host-Prüfung wie `/api/chat`.
+- **OCR ist eine Erkennung, kein Wahrheitsbeweis:** Der Text kann Buchstabenfehler enthalten. Die UI kennzeichnet OCR-Dokumente und lässt den erkannten Text prüfen.
 
 `POST /api/chat` akzeptiert nur `Content-Type: application/json` und prüft `Origin`, `Sec-Fetch-Site` und `Host` gegen die Allowlist. Der Static-Server liefert keine versteckten Pfadkomponenten (`.git`, `.env`, `.well-known`) und keine Symlink-Ziele außerhalb von `ROOT` aus.
 

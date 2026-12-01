@@ -16,7 +16,7 @@ import { createReadStream } from "node:fs";
 import { realpath, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { extractPdfText, PdfError } from "./pdf.mjs";
+import { extractPdfText, countPdfPages, PdfError } from "./pdf.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_REAL = await realpath(ROOT);
@@ -79,6 +79,8 @@ const CHAT_MAX_BYTES = 1_500_000;
 
 const PDF_MAX_BYTES = 5 * 1024 * 1024;
 const PDF_MAX_RATE = 10;
+const OCR_MAX_PAGES = 30;
+const OCR_MAX_RATE = 5;
 
 const EFFORT = {
   "Qwen3.8-27B-NVFP4": {
@@ -117,6 +119,7 @@ const MIME = {
 
 const rate = new Map();
 const pdfRate = new Map();
+const ocrRate = new Map();
 setInterval(() => {
   const now = Date.now();
   for (const [ip, entry] of rate) {
@@ -124,6 +127,9 @@ setInterval(() => {
   }
   for (const [ip, entry] of pdfRate) {
     if (entry.reset < now) pdfRate.delete(ip);
+  }
+  for (const [ip, entry] of ocrRate) {
+    if (entry.reset < now) ocrRate.delete(ip);
   }
 }, 60000).unref();
 
@@ -252,7 +258,7 @@ const PDF_ERRORS = {
   NOT_A_PDF: [400, "Das ist keine lesbare PDF-Datei."],
   ENCRYPTED: [400, "Die PDF ist verschlüsselt. Verschlüsselte Dateien werden nicht gelesen."],
   NO_PAGES: [422, "In der PDF wurden keine Seiten gefunden."],
-  NO_TEXT: [422, "Keine Textebene gefunden. Gescannte PDFs ohne Text kann der Parser nicht lesen; OCR folgt in Phase 2."],
+  NO_TEXT: [422, "Keine Textebene gefunden. Gescannte PDFs können über die OCR-Funktion gelesen werden."],
 };
 
 async function handlePdf(req, res, url) {
@@ -290,6 +296,119 @@ async function handlePdf(req, res, url) {
     console.error("PDF-Fehler:", error?.message || error);
     return sendJson(res, 500, { error: { message: "PDF konnte nicht verarbeitet werden." } });
   }
+}
+
+async function handleOcr(req, res) {
+  const ip = req.socket.remoteAddress || "local";
+  const now = Date.now();
+  const entry = ocrRate.get(ip) || { count: 0, reset: now + 60_000 };
+  if (entry.reset < now) {
+    entry.count = 0;
+    entry.reset = now + 60_000;
+  }
+  entry.count += 1;
+  ocrRate.set(ip, entry);
+  if (entry.count > OCR_MAX_RATE) {
+    return sendJson(res, 429, { error: { message: "Zu viele OCR-Anfragen. Bitte eine Minute warten." } });
+  }
+
+  const headerKey = req.headers["x-mittwald-key"];
+  const userKey = (Array.isArray(headerKey) ? headerKey[0] : headerKey || "").trim();
+  const apiKey = userKey || ENV_KEY;
+  if (!apiKey) {
+    return sendJson(res, 401, { error: { message: "Kein API-Key. Bitte im Browser hinterlegen oder MITTWALD_API_KEY setzen." } });
+  }
+
+  let raw;
+  try {
+    raw = await readBodyBuffer(req, PDF_MAX_BYTES);
+  } catch (error) {
+    return sendJson(res, error.status || 400, { error: { message: error.status === 413 ? error.message : "Ungültige Anfrage." } });
+  }
+
+  let pages;
+  try {
+    pages = await countPdfPages(raw);
+  } catch (error) {
+    if (error instanceof PdfError) {
+      const mapped = PDF_ERRORS[error.code] || [422, "Die PDF konnte nicht gelesen werden."];
+      return sendJson(res, mapped[0], { error: { message: mapped[1], code: error.code } });
+    }
+    return sendJson(res, 422, { error: { message: "Die PDF konnte nicht gelesen werden." } });
+  }
+
+  if (pages > OCR_MAX_PAGES) {
+    return sendJson(res, 422, {
+      error: {
+        message: `OCR unterstützt maximal ${OCR_MAX_PAGES} Seiten pro Anfrage. Bitte teilen Sie die Datei.`,
+        code: "TOO_MANY_PAGES",
+      },
+    });
+  }
+
+  const body = {
+    model: "GLM-OCR",
+    messages: [{
+      role: "user",
+      content: [
+        {
+          type: "image_url",
+          image_url: { url: `data:application/pdf;base64,${raw.toString("base64")}` },
+        },
+        {
+          type: "text",
+          text: "Extrahiere den gesamten Text aus diesem Dokument. Gib ausschließlich den erkannten Text zurück, ohne Kommentare. Behalte Absätze und die Lesereihenfolge bei.",
+        },
+      ],
+    }],
+    temperature: 0.1,
+    top_p: 1.0,
+    max_tokens: Math.min(4096 * pages, 65536),
+  };
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 240_000);
+  let upstream;
+  try {
+    upstream = await fetch(`${BASE_URL}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+  } catch (error) {
+    clearTimeout(timeout);
+    const message = error?.name === "AbortError"
+      ? "Die OCR-Anfrage an mittwald AI Hosting hat zu lange gedauert."
+      : `mittwald AI Hosting ist nicht erreichbar: ${error.message}`;
+    return sendJson(res, 504, { error: { message } });
+  }
+  clearTimeout(timeout);
+
+  if (!upstream.ok) {
+    const text = await upstream.text().catch(() => "");
+    return sendJson(res, upstream.status, { error: { message: extractUpstreamError(text, upstream.status) } });
+  }
+
+  const data = await upstream.json().catch(() => null);
+  const content = data?.choices?.[0]?.message?.content;
+  const text = Array.isArray(content)
+    ? content.map((part) => (typeof part?.text === "string" ? part.text : "")).join("")
+    : String(content || "");
+  if (!text.trim()) {
+    return sendJson(res, 502, { error: { message: "OCR hat keinen Text geliefert." } });
+  }
+
+  return sendJson(res, 200, {
+    ok: true,
+    model: "GLM-OCR",
+    pages,
+    text: text.trim(),
+    usage: data?.usage || null,
+  });
 }
 
 function validMessages(messages) {
@@ -545,6 +664,20 @@ const server = createServer(async (req, res) => {
         return sendJson(res, 415, { error: { message: "Content-Type muss application/pdf sein." } });
       }
       return handlePdf(req, res, url);
+    }
+
+    if (pathname === "/api/ocr") {
+      if (req.method !== "POST") {
+        res.setHeader("Allow", "POST");
+        return sendJson(res, 405, { error: { message: "Nur POST ist erlaubt." } });
+      }
+      if (!isAllowedApiRequest(req)) {
+        return sendJson(res, 403, { error: { message: "Origin oder Host nicht erlaubt." } });
+      }
+      if (!isPdfContentType(req)) {
+        return sendJson(res, 415, { error: { message: "Content-Type muss application/pdf sein." } });
+      }
+      return handleOcr(req, res);
     }
 
     if (pathname.startsWith("/api/")) {

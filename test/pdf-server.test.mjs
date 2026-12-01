@@ -132,3 +132,35 @@ test("erlaubt nur POST", async () => {
   const response = await fetch(`${base}/api/pdf`);
   assert.equal(response.status, 405);
 });
+
+test("OCR: nur POST und PDF-Content-Type", async () => {
+  const get = await fetch(`${base}/api/ocr`);
+  assert.equal(get.status, 405);
+
+  const wrongType = await fetch(`${base}/api/ocr`, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain" },
+    body: "x",
+  });
+  assert.equal(wrongType.status, 415);
+});
+
+test("OCR: lehnt fremde Origins ab", async () => {
+  const pdf = buildPdf({ pages: [["Hallo"]] });
+  const response = await fetch(`${base}/api/ocr`, {
+    method: "POST",
+    headers: { "Content-Type": "application/pdf", Origin: "https://evil.example" },
+    body: pdf,
+  });
+  assert.equal(response.status, 403);
+});
+
+test("OCR: verlangt einen API-Key", async () => {
+  const pdf = buildPdf({ pages: [["Hallo"]] });
+  const response = await fetch(`${base}/api/ocr`, {
+    method: "POST",
+    headers: { "Content-Type": "application/pdf" },
+    body: pdf,
+  });
+  assert.equal(response.status, 401);
+});

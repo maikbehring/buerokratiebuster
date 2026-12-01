@@ -1118,7 +1118,7 @@
     if (doc) {
       info.hidden = false;
       if (name) name.textContent = doc.name;
-      if (meta) meta.textContent = `${fmt(doc.chars)} Zeichen · ${doc.pages} Seite(n)`;
+      if (meta) meta.textContent = `${doc.ocr ? "OCR · " : ""}${fmt(doc.chars)} Zeichen · ${doc.pages} Seite(n)`;
       btn.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-pdf"/></svg> Anderes PDF`;
       if (previewWrap) previewWrap.hidden = false;
       if (preview) preview.textContent = `${doc.text.slice(0, 20000)}${doc.text.length > 20000 ? "\n…" : ""}`;
@@ -1150,13 +1150,9 @@
 
     try {
       if (!state.proxy) throw new Error("Der lokale Proxy ist nicht erreichbar. Bitte „node server.mjs“ starten.");
-      const response = await fetch(`/api/pdf?maxChars=${CHAT_DOC_MAX_CHARS}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/pdf" },
-        body: file,
+      const data = await extractPdfDocument(file, CHAT_DOC_MAX_CHARS, (stage) => {
+        if (stage === "ocr") setChatDocStatus("Keine Textebene – OCR läuft … (kann bis zu einer Minute dauern)");
       });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.error?.message || `HTTP ${response.status}`);
 
       const text = String(data.text || "").trim();
       if (!text) throw new Error("Die PDF enthält keinen lesbaren Text.");
@@ -1172,14 +1168,17 @@
         pages: Number(data.pages) || 0,
         chars: Number(data.chars) || text.length,
         notes,
+        ocr: Boolean(data.ocr),
       };
       renderChatDoc();
-      setChatDocStatus(notes.join(" "));
-      toast(`PDF geladen: ${state.chat.doc.pages} Seite(n).`);
+      const statusText = [data.ocr ? "OCR: Text aus dem Scan erkannt." : "", notes.join(" ")].filter(Boolean).join(" ");
+      setChatDocStatus(statusText);
+      toast(`PDF geladen${data.ocr ? " (OCR)" : ""}: ${state.chat.doc.pages} Seite(n).`);
     } catch (error) {
       state.chat.doc = null;
       renderChatDoc();
       setChatDocStatus(error.message, true);
+      if (error.status === 401) openSettings();
     } finally {
       state.chat.docBusy = false;
       if (btn) btn.disabled = false;
@@ -1814,7 +1813,7 @@
       const { text, pages, pageCount, chars, notes } = state.pdf;
       const list = notes.length ? `<ul>${notes.map((note) => `<li>${esc(note)}</li>`).join("")}</ul>` : "";
       setPdfStatus(
-        `<b>${esc(state.pdf.name)}</b> · ${pages} von ${pageCount} Seite(n) erkannt · ${fmt(chars)} Zeichen<br>` +
+        `<b>${esc(state.pdf.name)}</b> · ${state.pdf.ocr ? "OCR · " : ""}${pages} von ${pageCount} Seite(n) erkannt · ${fmt(chars)} Zeichen<br>` +
         `Der Text wird der Aufgabe als Ausgangstext angehängt – erst beim Lauf, nicht im Browser gespeichert.${list}`,
       );
       if (details && preview) {
@@ -1855,6 +1854,51 @@
     return data?.error?.message || data?.message || `PDF konnte nicht gelesen werden (HTTP ${status}).`;
   }
 
+  async function extractPdfDocument(file, maxChars, onStage) {
+    const response = await fetch(`/api/pdf?maxChars=${maxChars}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/pdf" },
+      body: file,
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok) return { ...data, ocr: false };
+
+    if (data?.error?.code !== "NO_TEXT") {
+      const error = new Error(data?.error?.message || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+
+    onStage?.("ocr");
+    const ocrResponse = await fetch("/api/ocr", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/pdf",
+        ...(state.key ? { "x-mittwald-key": state.key } : {}),
+      },
+      body: file,
+    });
+    const ocrData = await ocrResponse.json().catch(() => ({}));
+    if (!ocrResponse.ok) {
+      const error = new Error(ocrData?.error?.message || `OCR fehlgeschlagen (HTTP ${ocrResponse.status}).`);
+      error.status = ocrResponse.status;
+      throw error;
+    }
+
+    const text = String(ocrData.text || "").trim();
+    const truncated = text.length > maxChars;
+    return {
+      ok: true,
+      text: truncated ? `${text.slice(0, maxChars)}…` : text,
+      pages: Number(ocrData.pages) || 0,
+      pageCount: Number(ocrData.pages) || 0,
+      chars: truncated ? maxChars : text.length,
+      truncated,
+      notes: truncated ? [`OCR-Text bei ${Math.round(maxChars / 1000)}.000 Zeichen gekürzt.`] : [],
+      ocr: true,
+    };
+  }
+
   async function uploadPdf(file) {
     if (!file) return;
     if (file.size > PDF_MAX_BYTES) {
@@ -1876,13 +1920,9 @@
 
     try {
       if (!state.proxy) throw new Error("Der lokale Proxy ist nicht erreichbar. Bitte „node server.mjs“ starten.");
-      const response = await fetch("/api/pdf", {
-        method: "POST",
-        headers: { "Content-Type": "application/pdf" },
-        body: file,
+      const data = await extractPdfDocument(file, 400_000, (stage) => {
+        if (stage === "ocr") setPdfStatus("Keine Textebene – OCR läuft … (kann bis zu einer Minute dauern).");
       });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(pdfErrorMessage(data, response.status));
 
       const text = String(data.text || "").trim();
       if (!text) throw new Error("Die PDF enthält keinen lesbaren Text.");
@@ -1900,6 +1940,7 @@
         pageCount: Number(data.pageCount) || 0,
         chars: Number(data.chars) || text.length,
         notes: Array.isArray(data.notes) ? data.notes : [],
+        ocr: Boolean(data.ocr),
       };
       renderPdf();
       toast(`PDF gelesen: ${state.pdf.pages} Seite(n) mit Text.`);

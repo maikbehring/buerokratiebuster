@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extractPdfText, PdfError, __test } from "../pdf.mjs";
+import { extractPdfText, countPdfPages, PdfError, __test } from "../pdf.mjs";
 import { buildPdf } from "./pdf-builder.mjs";
 
 test("liest Text aus einer unkomprimierten PDF", async () => {
@@ -44,6 +44,11 @@ test("kürzt den Text am Zeichenlimit und meldet das offen", async () => {
   assert.equal(result.truncated, true);
   assert.ok(result.chars <= 900);
   assert.ok(result.notes.some((note) => /gekürzt/.test(note)));
+});
+
+test("zählt PDF-Seiten für die OCR-Grenze", async () => {
+  const pdf = buildPdf({ pages: [["Erste"], ["Zweite"], ["Dritte"]] });
+  assert.equal(await countPdfPages(pdf), 3);
 });
 
 test("verweigert Nicht-PDFs mit klarem Fehler", async () => {

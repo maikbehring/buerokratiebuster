@@ -1211,4 +1211,18 @@ export async function extractPdfText(buffer, options = {}) {
   };
 }
 
+/**
+ * Zählt die Seiten einer PDF, ohne Text zu extrahieren. Wird für die
+ * OCR-Obergrenze (30 Seiten pro GLM-OCR-Anfrage) gebraucht.
+ */
+export async function countPdfPages(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 8) throw new PdfError("NOT_A_PDF");
+  if (latin1(buffer.subarray(0, 1024)).indexOf("%PDF-") === -1) throw new PdfError("NOT_A_PDF");
+  const doc = await new PdfDocument(buffer).load();
+  if (doc.encrypted) throw new PdfError("ENCRYPTED");
+  const pages = await pageList(doc);
+  if (!pages.length) throw new PdfError("NO_PAGES");
+  return pages.length;
+}
+
 export const __test = { PdfError, parseValue, parseCMap, decodeString };

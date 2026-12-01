@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased – OCR für Scans
+
+### Neu
+
+- `POST /api/ocr`: GLM-OCR liest gescannte PDFs direkt (max. 5 MB, 30 Seiten).
+  Der mittwald-Dokumenten-Proxy rendert die Seiten intern; gespeichert wird nichts.
+  Key, Origin-/Host-Prüfung, eigenes Rate-Limit (5/min) und Timeout wie beim Rest.
+- PDF-Upload im Chat und in der Arena fällt bei `NO_TEXT` automatisch auf OCR
+  zurück. Dokumente werden mit „OCR“ gekennzeichnet; der erkannte Text ist
+  einsehbar und kann Fehler enthalten.
+- `countPdfPages` im PDF-Parser für die 30-Seiten-Grenze.
+- Tests für Seitenzählung und OCR-Validierung (ohne kostenpflichtigen OCR-Aufruf).
+
 ## Unreleased – Dokumenten-Chat
 
 ### Neu

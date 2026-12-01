@@ -327,7 +327,7 @@ Methodik
 - Zweiter Bewerter und Inter-Rater-Abgleich.
 
 **Phase 3 – mehr Realität**
-- PDF-Upload und OCR über `GLM-OCR`.
+- PDF-Upload mit Textebene und OCR über `GLM-OCR` (bis 30 Seiten pro Anfrage).
 - RAG über deutsche Dokumente, z. B. mit `Qwen3-Embedding-8B`.
 - LLM-Jury mit rotierenden Richtern – nicht das eigene Modell.
 - Öffentliche, teilbare Ergebnis-Links.
