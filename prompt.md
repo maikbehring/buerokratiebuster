@@ -13,12 +13,12 @@ Du baust eine vollständige, produktionsnahe Website namens „BürokratieBuster
 
 Die drei Modelle sind über eine OpenAI-kompatible API erreichbar:
 - Basis-URL: https://llm.aihosting.mittwald.de/v1
-- Modelle: Kolibri-1 (Aleph Alpha), DeepSeek-V4.1-Flash-1017 (DeepSeek), Qwen3.8-27B-NVFP4 (Alibaba)
+- Modelle: Kolibri-1.1 (Aleph Alpha), DeepSeek-V4.1-Flash-1017 (DeepSeek), Qwen3.8-27B-NVFP4 (Alibaba)
 - Chat-Endpunkt: /chat/completions, Streaming per SSE
 - Auth: Bearer-Token, Key kommt aus MITTWALD_API_KEY oder aus dem Browser (sessionStorage) und wird über einen lokalen Proxy weitergereicht.
 
 Wichtige Modellfakten:
-- Kolibri 1: 78 Mrd. Parameter (3,5 Mrd. aktiv), 1.048.576 Token Kontext, nur Text, Deutsch/Englisch, Testphase, Apache 2.0.
+- Kolibri 1.1: 75 Mrd. Parameter (3,44 Mrd. aktiv), 1.048.576 Token Kontext (nativ 262.144), nur Text, Deutsch/Englisch, Testphase, Apache 2.0. Mit Denken braucht das Modell max_tokens ≥ 32.768.
 - DeepSeek V4.1 Flash: 552 Mrd. Parameter (8–16 Mrd. aktiv), 1.048.576 Token Kontext, Text und Bild, Testphase, MIT.
 - Qwen3.8 27B: 27 Mrd. Parameter dense, 256.000 Token Kontext, Text und Bild (max. 5), Stable, Apache 2.0.
 

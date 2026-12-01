@@ -11,13 +11,13 @@ Die Leitfrage lautet nicht „Welches Modell spricht am besten Deutsch?“, sond
 
 > **Welches der drei hier verfügbaren mittwald-Modelle eignet sich für welche Art von Behördentext – und wo wird es riskant?**
 
-Die drei Kandidaten sind **Kolibri 1** (Aleph Alpha), **DeepSeek V4.1 Flash** (DeepSeek) und **Qwen3.8 27B** (Alibaba). Sie unterscheiden sich nicht nur in der Größe, sondern in ihrer Ausrichtung: Kolibri ist explizit für Deutsch und Englisch gebaut, DeepSeek ist der Prüf-Riese mit einem Kontext von einer Million Token, Qwen ist der stabile Allrounder.
+Die drei Kandidaten sind **Kolibri 1.1** (Aleph Alpha), **DeepSeek V4.1 Flash** (DeepSeek) und **Qwen3.8 27B** (Alibaba). Sie unterscheiden sich nicht nur in der Größe, sondern in ihrer Ausrichtung: Kolibri ist explizit für Deutsch und Englisch gebaut, DeepSeek ist der Prüf-Riese mit einem Kontext von einer Million Token, Qwen ist der stabile Allrounder.
 
 **Vorläufige Empfehlung – Erwartungsbild, keine Messung:**
 
 | Aufgabe | Erstwahl | Warum |
 |---|---|---|
-| Bürgerkommunikation, Bescheiderklärungen, einfache Sprache | **Kolibri 1** | German-first-Tokenizer, deutsche Idiomatik, Verwaltungston |
+| Bürgerkommunikation, Bescheiderklärungen, einfache Sprache | **Kolibri 1.1** | German-first-Tokenizer, deutsche Idiomatik, Verwaltungston |
 | Widersprüche, Fehlerprüfung, lange Akten | **DeepSeek V4.1 Flash** | stärkstes Reasoning, 1 Mio. Token Kontext, mehrstufiges Prüfen |
 | Dauerbetrieb, hohe Stabilität, Bildinput | **Qwen3.8 27B** | Stable-Status, dichtes 27B-Modell, kürzerer Kontext |
 | Kombination | **Kolibri schreibt, DeepSeek prüft** | sprachliche Qualität plus fachliche Kontrolle |
@@ -30,7 +30,7 @@ Diese Empfehlung folgt den Modellprofilen und Herstellerangaben. Sie ist **kein 
 
 mittwald AI Hosting stellt eine OpenAI-kompatible API in Deutschland bereit. Das Portfolio umfasst zwölf Modelle; in dieser Umgebung sind genau drei davon konfiguriert:
 
-- `Kolibri-1`
+- `Kolibri-1.1`
 - `DeepSeek-V4.1-Flash-1017`
 - `Qwen3.8-27B-NVFP4`
 
@@ -73,23 +73,25 @@ Eine Website, auf der man die drei mittwald-Modelle an realistischen deutschen B
 
 ## 3. Die drei Kandidaten
 
-| | Kolibri 1 | DeepSeek V4.1 Flash | Qwen3.8 27B |
+| | Kolibri 1.1 | DeepSeek V4.1 Flash | Qwen3.8 27B |
 |---|---|---|---|
 | Hersteller | Aleph Alpha, Heidelberg | DeepSeek | Alibaba |
-| Architektur | MoE, 78 Mrd. gesamt, ca. 3,5 Mrd. aktiv | MoE, 552 Mrd. gesamt, 8–16 Mrd. aktiv | dense, 27 Mrd. |
-| Kontext | 1.048.576 Token | 1.048.576 Token | 256.000 Token |
+| Architektur | MoE, 75 Mrd. gesamt, ca. 3,44 Mrd. aktiv | MoE, 552 Mrd. gesamt, 8–16 Mrd. aktiv | dense, 27 Mrd. |
+| Kontext | 1.048.576 Token (nativ 262.144) | 1.048.576 Token | 256.000 Token |
 | Eingabe | Text | Text, Bild | Text, Bild (max. 5) |
 | Status | Testphase | Testphase | Stable |
 | Lizenz | Apache 2.0 | MIT | Apache 2.0 |
 | Ausrichtung | Deutsch und Englisch, German-first | Reasoning, Coding, lange Dokumente | Allrounder, stabiler Betrieb |
 
-### 3.1 Kolibri 1 – „Deutsch als Muttersprache“
+### 3.1 Kolibri 1.1 – „Deutsch als Muttersprache“
 
-Aleph Alpha hat Kolibri nach eigener Aussage mit einem Tokenizer gebaut, der auf deutsche Wortstruktur ausgelegt ist, und bewusst Tiefe in zwei Sprachen statt Breite in vielen gewählt. mittwald formuliert die Zielgruppe so: „Use it when your users write German and you want answers that read like German, not like a translation.“
+Kolibri 1.1 hat am 1. Dezember 2026 den Vorgänger Kolibri 1 ersetzt. Aleph Alpha baut es nach eigener Aussage mit einem Tokenizer, der auf deutsche Wortstruktur ausgelegt ist, und wählt bewusst Tiefe in zwei Sprachen statt Breite in vielen. mittwald formuliert die Zielgruppe so: „Use it when your users write German and you want answers that read like German, not like a translation.“
 
 Das ist für Behörden relevant, weil Amtssprache ein eigener Register ist: Passiv, Nominalstil, Funktionsverbgefüge, formelhafte Höflichkeit. Ein Modell, das hier nur „korrekt“ übersetzt, produziert oft Texte, die grammatisch stimmen und trotzdem falsch klingen.
 
-Grenzen: nur Deutsch und Englisch, kein Bildinput, Testphase, kein garantierter Produktivbetrieb.
+Die wichtigsten Änderungen gegenüber Kolibri 1: 75 Mrd. Parameter (3,44 Mrd. aktiv), deutlich kürzeres Denken (272 statt 1.675 Output-Token bei harten Fragen), Wissen bis 18. Juni 2026, Tool-Calling und eine maximale Ausgabe von 65.536 Token. Die Denktiefe wird über `reasoning_effort` gesteuert (`high`, `medium`, `low`, `none`). Der Kontext fasst 1.048.576 Token, nativ sind 262.144; darüber kann die Qualität sinken.
+
+Grenzen: nur Deutsch und Englisch, kein Bildinput, Testphase, kein garantierter Produktivbetrieb. Mit eingeschaltetem Denken muss `max_tokens` mindestens 32.768 betragen, sonst bleibt die sichtbare Antwort leer.
 
 ### 3.2 DeepSeek V4.1 Flash – „Der Langstrecken-Prüfer“
 
@@ -107,16 +109,19 @@ Für Produktivbetrieb ist Qwen die konservativste Wahl: Stable, breit verfügbar
 
 ### 3.4 Was die Herstellerzahlen sagen – und was nicht
 
-Aleph Alpha vergleicht Kolibri 1 unter anderem mit Qwen3.6 35B (nicht mit Qwen3.8):
+Aleph Alpha vergleicht Kolibri 1.1 mit dem Vorgänger und mit Qwen3.6 35B (nicht mit Qwen3.8):
 
-| Benchmark (Aleph Alpha) | Kolibri 1 | Qwen3.6 35B |
-|---|---|---|
-| Gesamt, Deutsch | 71,0 | 67,3 |
-| Instruction Following (IFBench) | 79,1 | 66,1 |
-| German RAG (Durchschnitt) | 68,6 | 65,8 |
-| Wissen, Deutsch | 57,6 | 61,0 |
+| Benchmark (Aleph Alpha) | Kolibri 1.1 | Kolibri 1 | Qwen3.6 35B |
+|---|---|---|---|
+| Gesamt, Deutsch | 74,2 | 69,2 | 67,4 |
+| Rechnen, Deutsch (Ø) | 94,6 | 89,7 | 84,6 |
+| Instruction Following (IFBench) | 82,7 | 78,8 | 67,3 |
+| Agentic Retrieval, Deutsch (Ø) | 78,5 | 72,7 | 69,6 |
+| Industry RAG, Deutsch (Ø) | 71,4 | 65,9 | 64,2 |
+| Wissen, Deutsch (Ø) | 52,1 | 48,6 | 51,1 |
+| Long Context, Englisch (Ø) | 67,7 | 63,6 | 83,6 |
 
-Das ist ein **Hinweis** darauf, dass Kolibri bei deutschen Sprach- und Instruktionsaufgaben stark ist – kein Beweis für den Vergleich mit Qwen3.8 und erst recht kein Beweis für Behördenpraxis. Deshalb der eigene Testkatalog.
+Das ist ein **Hinweis** darauf, dass Kolibri 1.1 bei deutschen Sprach- und Instruktionsaufgaben stark ist – kein Beweis für den Vergleich mit Qwen3.8 und erst recht kein Beweis für Behördenpraxis. Deshalb der eigene Testkatalog.
 
 ---
 
@@ -192,9 +197,9 @@ Der Prompt ist bewusst konservativ. Er belohnt keine juristische Show, sondern s
 
 | Parameter | Wert | Begründung |
 |---|---|---|
-| Temperatur | 0,7 | Kompromiss; Kolibri empfiehlt 1,0, Qwen im Non-Thinking-Modus 0,7 |
+| Temperatur | 0,7 | Kompromiss; Kolibri 1.1 empfiehlt 1,0 und `top_p` 0,99, Qwen im Non-Thinking-Modus 0,7 |
 | top_p | 0,95 | einheitlich |
-| max_tokens | 4.096 / 8.192 / 16.384 | je nach Denktiefe; genug für 450 Wörter plus Reasoning |
+| max_tokens | 4.096 / 8.192 / 16.384; Kolibri 1.1: 4.096 / 32.768 / 32.768 | je nach Denktiefe; Kolibri braucht mit Denken mindestens 32.768 |
 | Denktiefe | aus / niedrig / hoch | pro Modell korrekt übersetzt |
 | System-Prompt | identisch | gleiche Ausgangslage |
 | Aufgabe | identisch | inklusive Ausgangstext |
@@ -382,7 +387,7 @@ Methodik
 
 ```json
 {
-  "model": "Kolibri-1",
+  "model": "Kolibri-1.1",
   "effort": "low",
   "messages": [
     { "role": "system", "content": "…" },
@@ -529,7 +534,7 @@ Behördensprache kann ausschließen. Ein Modell, das „Amtsdeutsch“ perfekt i
 ## 12. Quellen
 
 - [mittwald AI Hosting – Verfügbare Modelle](https://developer.mittwald.de/de/docs/v2/platform/aihosting/models/)
-- [Kolibri-1 – Modellseite](https://developer.mittwald.de/de/docs/v2/platform/aihosting/models/kolibri-1/)
+- [Kolibri-1.1 – Modellseite](https://developer.mittwald.de/de/docs/v2/platform/aihosting/models/kolibri-1-1/)
 - [DeepSeek-V4.1-Flash-1017 – Modellseite](https://developer.mittwald.de/de/docs/v2/platform/aihosting/models/deepseek-v4-1-flash-1017/)
 - [Qwen3.8-27B-NVFP4 – Modellseite](https://developer.mittwald.de/de/docs/v2/platform/aihosting/models/qwen3-8-27b-nvfp4/)
 - [mittwald AI Hosting – Produktseite](https://www.mittwald.de/mstudio/ai-hosting)

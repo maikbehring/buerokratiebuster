@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased – Kolibri 1.1
+
+### Geändert
+
+- Modell-ID `Kolibri-1` → `Kolibri-1.1`. Der Vorgänger wurde am 1. Dezember 2026
+  ersetzt; Anfragen an den alten Namen leitet mittwald noch auf 1.1 um.
+- Modellprofil: 75 Mrd. Parameter (3,44 Mrd. aktiv), Kontext 1.048.576 Token
+  (nativ 262.144), max. 65.536 Ausgabe-Token, Wissen bis 18.06.2026,
+  Tool-Calling, Denktiefe über `reasoning_effort` (`high`/`medium`/`low`/`none`).
+- Proxy: Kolibri 1.1 bekommt mit Denken 32.768 `max_tokens` (Herstellerempfehlung).
+  Bei zu kleinem Budget bleibt die sichtbare Antwort leer, das Denken wird
+  trotzdem berechnet.
+- README, Konzept, Prompt-Beispiele und Tests auf die neue Modell-ID umgestellt.
+
 ## Unreleased – PDF-Import (Phase 2, Preview)
 
 ### Neu
