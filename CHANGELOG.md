@@ -12,6 +12,12 @@
   Der Verlauf bleibt im Browser und wird nicht gespeichert.
 - Proxy akzeptiert jetzt bis zu 40 Nachrichten pro Dialog (vorher 4).
 
+### Geändert
+
+- Kolibri-Rolle überarbeitet: hilfsbereiter Amtmann mit Leistungskatalog des
+  Bürgeramts und klaren Wegen zu Fahrerlaubnisbehörde, Jobcenter und Standesamt.
+  Weniger Pauschalablehnungen, variablere Antworten.
+
 ## Unreleased – Deploy-Fallback für macOS ARM
 
 ### Neu
