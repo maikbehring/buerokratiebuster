@@ -5,7 +5,7 @@
   "use strict";
 
   const DATA = window.BB;
-  const { models, rubric, categories, tasks, demo, expectation, verdicts, sources } = DATA;
+  const { models, rubric, categories, tasks, demo, expectation, verdicts, personas, sources } = DATA;
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -37,6 +37,12 @@
     view: "expect",
     demoPlayed: false,
     pdf: null,
+    chat: {
+      persona: "kolibri",
+      messages: { kolibri: [], deepseek: [], qwen: [] },
+      controller: null,
+      busy: false,
+    },
   };
 
   const PDF_MAX_BYTES = 5 * 1024 * 1024;
@@ -536,6 +542,7 @@
     renderExpectation();
     renderSources();
     renderArena();
+    renderChat();
     renderMeasure();
     updateMode();
   }
@@ -784,7 +791,7 @@
     return text.slice(0, 400) || `HTTP ${response.status}`;
   }
 
-  async function callModel(model, prompt, onDelta, signal) {
+  async function streamCompletion(model, messages, effort, onDelta, signal) {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: {
@@ -793,11 +800,8 @@
       },
       body: JSON.stringify({
         model: model.apiId,
-        effort: state.effort,
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: prompt },
-        ],
+        effort,
+        messages,
       }),
       signal,
     });
@@ -878,6 +882,179 @@
     }
 
     return { text, reasoning, usage, finish };
+  }
+
+  async function callModel(model, prompt, onDelta, signal) {
+    return streamCompletion(model, [
+      { role: "system", content: SYSTEM_PROMPT },
+      { role: "user", content: prompt },
+    ], state.effort, onDelta, signal);
+  }
+
+  /* ----------------------------------------------------------------------
+     Chat mit den drei Rollen
+     ---------------------------------------------------------------------- */
+
+  function personaModel(persona) {
+    return models.find((model) => model.id === persona.modelId) || models[0];
+  }
+
+  function currentPersona() {
+    return personas.find((persona) => persona.id === state.chat.persona) || personas[0];
+  }
+
+  function chatMessages(persona = currentPersona()) {
+    const list = state.chat.messages[persona.id];
+    if (!list.length) {
+      list.push({ role: "assistant", content: persona.greeting, seeded: true });
+    }
+    return list;
+  }
+
+  function renderChatPersonas() {
+    const host = $("#chatPersonas");
+    if (!host) return;
+    host.innerHTML = personas.map((persona) => {
+      const model = personaModel(persona);
+      const active = persona.id === state.chat.persona;
+      return `
+        <button class="chat-persona${active ? " is-active" : ""}" type="button" role="tab"
+          aria-selected="${active}" data-chat-persona="${esc(persona.id)}"
+          style="--persona:${model.color}"${state.chat.busy ? " disabled" : ""}>
+          <span class="chat-avatar small">${esc(persona.avatar)}</span>
+          <span class="chat-persona-text">
+            <b>${esc(persona.name)}</b>
+            <small>${esc(persona.style)} · ${esc(model.name)}</small>
+          </span>
+        </button>
+      `;
+    }).join("");
+  }
+
+  function renderChat() {
+    const persona = currentPersona();
+    const model = personaModel(persona);
+    renderChatPersonas();
+
+    const avatar = $("#chatAvatar");
+    if (avatar) {
+      avatar.textContent = persona.avatar;
+      avatar.style.setProperty("--persona", model.color);
+    }
+    const name = $("#chatName");
+    if (name) name.textContent = persona.name;
+    const role = $("#chatRole");
+    if (role) role.textContent = persona.role;
+
+    const log = $("#chatLog");
+    if (!log) return;
+    log.innerHTML = "";
+    const list = chatMessages(persona);
+    list.forEach((message, index) => {
+      const bubble = document.createElement("div");
+      bubble.className = `chat-msg ${message.role === "user" ? "user" : "assistant"}${message.error ? " error" : ""}${message.pending ? " is-streaming" : ""}`;
+      bubble.dataset.index = String(index);
+      bubble.textContent = message.content || (message.pending ? "…" : "");
+      log.appendChild(bubble);
+    });
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function setChatBusy(busy) {
+    state.chat.busy = busy;
+    const send = $("#chatSend");
+    if (send) send.disabled = busy;
+    const stop = $("#chatStop");
+    if (stop) stop.hidden = !busy;
+    $$("#chatPersonas [data-chat-persona]").forEach((button) => {
+      button.disabled = busy;
+    });
+  }
+
+  function updateStreamingBubble(text) {
+    const log = $("#chatLog");
+    if (!log) return;
+    const bubbles = log.querySelectorAll(".chat-msg");
+    const last = bubbles[bubbles.length - 1];
+    if (!last) return;
+    last.textContent = text || "…";
+    log.scrollTop = log.scrollHeight;
+  }
+
+  async function sendChat() {
+    if (state.chat.busy) return;
+    const input = $("#chatInput");
+    const text = (input?.value || "").trim();
+    if (!text) return;
+
+    if (!state.proxy) {
+      openSettings();
+      toast("Der lokale Proxy ist nicht erreichbar. Bitte „node server.mjs“ starten.");
+      return;
+    }
+    if (state.mode === "demo") {
+      openSettings();
+      toast("Für den Chat wird ein API-Key benötigt.");
+      return;
+    }
+
+    const persona = currentPersona();
+    const model = personaModel(persona);
+    const list = chatMessages(persona);
+    list.push({ role: "user", content: text });
+    if (input) input.value = "";
+
+    const placeholder = { role: "assistant", content: "", pending: true };
+    list.push(placeholder);
+
+    setChatBusy(true);
+    renderChat();
+    updateStreamingBubble("");
+
+    const history = list
+      .filter((message) => message !== placeholder && !message.error && (message.content || "").trim())
+      .slice(-20)
+      .map(({ role, content }) => ({ role, content }));
+    const messages = [{ role: "system", content: persona.system }, ...history];
+
+    const controller = new AbortController();
+    state.chat.controller = controller;
+
+    try {
+      const result = await streamCompletion(model, messages, "off", (partial) => {
+        placeholder.content = partial;
+        updateStreamingBubble(partial);
+      }, controller.signal);
+      placeholder.content = result.text.trim();
+      placeholder.pending = false;
+      renderChat();
+    } catch (error) {
+      placeholder.pending = false;
+      if (error?.name === "AbortError") {
+        if (!placeholder.content) {
+          const index = list.indexOf(placeholder);
+          if (index !== -1) list.splice(index, 1);
+        }
+        renderChat();
+        toast("Antwort abgebrochen.");
+      } else {
+        placeholder.error = true;
+        placeholder.content = error?.message || "Unbekannter Fehler.";
+        renderChat();
+      }
+    } finally {
+      state.chat.controller = null;
+      setChatBusy(false);
+      renderChat();
+      $("#chatInput")?.focus();
+    }
+  }
+
+  function clearChat() {
+    const persona = currentPersona();
+    state.chat.messages[persona.id] = [];
+    renderChat();
+    toast("Chat-Verlauf gelöscht.");
   }
 
   async function runAll() {
@@ -1650,6 +1827,25 @@
 
     $("#effortSelect")?.addEventListener("change", (event) => {
       state.effort = event.target.value;
+    });
+
+    $("#chatForm")?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      sendChat();
+    });
+    $("#chatInput")?.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendChat();
+      }
+    });
+    $("#chatStop")?.addEventListener("click", () => state.chat.controller?.abort());
+    $("#chatClear")?.addEventListener("click", clearChat);
+    $("#chatPersonas")?.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-chat-persona]");
+      if (!button || state.chat.busy) return;
+      state.chat.persona = button.dataset.chatPersona;
+      renderChat();
     });
 
     $("#customPrompt")?.addEventListener("input", syncRunPromptLimit);

@@ -35,6 +35,7 @@
       <a href="#kandidaten">Modelle</a>
       <a href="#katalog">Testkatalog</a>
       <a href="#arena">Arena</a>
+      <a href="#chat">Chat</a>
       <a href="#ergebnis">Ergebnis</a>
       <a href="#methodik">Methodik</a>
     </nav>
@@ -250,9 +251,41 @@
       </div>
     </section>
 
+    <section class="section chat" id="chat">
+      <div class="section-head">
+        <p class="eyebrow"><span class="num">04</span> Der Chat</p>
+        <div class="section-title-row">
+          <h2>Drei Stimmen.<br><span class="serif-em">Ein Gespräch.</span></h2>
+          <p class="section-intro">Chatte mit den drei Modellen – jede Rolle mit eigenem Ton: Amtsdeutsch aus Musterstadt, locker aus Hangzhou. Die Rollen sind fiktiv, keine echte Behörde.</p>
+        </div>
+      </div>
+
+      <div class="chat-shell">
+        <div class="chat-personas" id="chatPersonas" role="tablist" aria-label="Chat-Rolle wählen"></div>
+        <div class="chat-panel">
+          <div class="chat-head">
+            <span class="chat-avatar" id="chatAvatar" aria-hidden="true">KH</span>
+            <div class="chat-head-text">
+              <p class="chat-name" id="chatName">Dr. Klaus-Dieter Hoffmann</p>
+              <p class="chat-role" id="chatRole">Amtmann · Bürgeramt Musterstadt</p>
+            </div>
+            <button class="btn btn-quiet" id="chatClear" type="button">Verlauf löschen</button>
+          </div>
+          <div class="chat-log" id="chatLog" aria-live="polite"></div>
+          <form class="chat-form" id="chatForm">
+            <label class="chat-input-label" for="chatInput">Ihre Nachricht</label>
+            <textarea id="chatInput" rows="2" placeholder="Schreiben Sie eine Nachricht …"></textarea>
+            <button class="btn btn-primary" id="chatSend" type="submit">Senden</button>
+            <button class="btn btn-ghost" id="chatStop" type="button" hidden>Stopp</button>
+          </form>
+          <p class="hint chat-hint">Fiktive Rollen, keine echte Behörde und keine Rechtsberatung. Im Live-Modus gehen Nachrichten an mittwald AI Hosting; der Verlauf bleibt im Browser.</p>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="ergebnis">
       <div class="section-head">
-        <p class="eyebrow"><span class="num">04</span> Das Ergebnis</p>
+        <p class="eyebrow"><span class="num">05</span> Das Ergebnis</p>
         <div class="section-title-row">
           <h2>Kein Bauchgefühl.<br><span class="serif-em">Ein Raster.</span></h2>
           <p class="section-intro">Das Erwartungsbild sagt, was die Modellprofile vermuten lassen. Die Messung entsteht erst, wenn Sie Antworten bewerten. Beides wird klar getrennt – keine Zahl ohne Daten.</p>
@@ -292,7 +325,7 @@
 
     <section class="section method" id="methodik">
       <div class="section-head">
-        <p class="eyebrow"><span class="num">05</span> Die Methodik</p>
+        <p class="eyebrow"><span class="num">06</span> Die Methodik</p>
         <div class="section-title-row">
           <h2>Wie wir <span class="serif-em">messen</span>.</h2>
           <p class="section-intro">Sechs Dimensionen, feste Gewichte, einheitliche Parameter. Dazu automatische Messwerte, die zeigen, was ein Text tut – nicht, ob er stimmt.</p>

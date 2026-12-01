@@ -87,8 +87,9 @@ Es baut mit `Dockerfile.deploy` über normales `docker build`, pusht in die Proj
 1. **Testkatalog** – zwölf fiktive Fälle mit Ausgangstext, Auftrag, Prüfpunkten und bekannten Fallstricken.
 2. **Arena** – eine Aufgabe auswählen, Denktiefe setzen, alle drei Modelle parallel befragen. Die Antworten streamen live ein.
 3. **Bewerten** – jede Antwort über sechs Dimensionen (Fachlichkeit, Deutsch, Vollständigkeit, Struktur, Ton, Quellenbindung) mit 1–5 bewerten.
-4. **Ergebnis** – gewichteter Gesamtwert, Stärkeprofil als Radar, Vergleich je Aufgabe. Ohne Bewertungen bleibt der Bereich leer; es gibt keine erfundenen Messwerte.
-5. **Export** – Lauf als Markdown, Testkatalog als JSON.
+4. **Chat** – drei fiktive Rollen im Gespräch: Kolibri als Amtmann Dr. Klaus-Dieter Hoffmann (Amtsdeutsch), DeepSeek als Li Wei und Qwen als Chen Yu (beide locker). Mehrere Nachrichten, Streaming, Verlauf löschen; der Verlauf bleibt im Browser.
+5. **Ergebnis** – gewichteter Gesamtwert, Stärkeprofil als Radar, Vergleich je Aufgabe. Ohne Bewertungen bleibt der Bereich leer; es gibt keine erfundenen Messwerte.
+6. **Export** – Lauf als Markdown, Testkatalog als JSON.
 
 ### Demo vs. Live
 
@@ -155,7 +156,7 @@ Key per Header `x-mittwald-key: sk-...` oder aus `MITTWALD_API_KEY`.
 
 Response: Server-Sent-Events-Stream im OpenAI-Format, inklusive `usage` am Ende. Fehler kommen als JSON mit `{ "error": { "message": "…" } }` und passendem HTTP-Status.
 
-Der Proxy erlaubt nur die drei Modell-IDs, begrenzt die Body-Größe auf 1,5 MB und den Gesamtprompt auf 300.000 Zeichen, setzt ein Timeout von 240 Sekunden und begrenzt Anfragen auf 120 pro Minute und IP.
+Der Proxy erlaubt nur die drei Modell-IDs, begrenzt die Body-Größe auf 1,5 MB, den Gesamtprompt auf 300.000 Zeichen und einen Dialog auf 40 Nachrichten, setzt ein Timeout von 240 Sekunden und begrenzt Anfragen auf 120 pro Minute und IP.
 
 ### `POST /api/pdf`
 

@@ -293,7 +293,7 @@ async function handlePdf(req, res, url) {
 }
 
 function validMessages(messages) {
-  if (!Array.isArray(messages) || messages.length < 1 || messages.length > 4) return false;
+  if (!Array.isArray(messages) || messages.length < 1 || messages.length > 40) return false;
   let total = 0;
   for (const message of messages) {
     if (!message || typeof message !== "object") return false;
@@ -342,7 +342,7 @@ async function handleChat(req, res) {
     return sendJson(res, 400, { error: { message: "Unbekanntes Modell. Erlaubt sind die drei Modelle aus dem Vergleich." } });
   }
   if (!validMessages(payload?.messages)) {
-    return sendJson(res, 400, { error: { message: "Ungültige Nachrichten. Erwartet wird ein System-/User-Dialog mit max. 300.000 Zeichen." } });
+    return sendJson(res, 400, { error: { message: "Ungültige Nachrichten. Erwartet wird ein Dialog mit max. 40 Nachrichten und 300.000 Zeichen." } });
   }
 
   const effort = ["off", "low", "high"].includes(payload?.effort) ? payload.effort : "low";

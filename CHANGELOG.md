@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased – Chat mit drei Rollen
+
+### Neu
+
+- Chat-Sektion mit drei fiktiven Rollen: Kolibri als **Dr. Klaus-Dieter
+  Hoffmann**, Amtmann im Bürgeramt Musterstadt (klassisches Amtsdeutsch),
+  DeepSeek als **Li Wei** und Qwen als **Chen Yu** (beide locker, mit
+  chinesischen Namen).
+- Mehrstufiger Verlauf pro Rolle, Streaming, Abbrechen und „Verlauf löschen“.
+  Der Verlauf bleibt im Browser und wird nicht gespeichert.
+- Proxy akzeptiert jetzt bis zu 40 Nachrichten pro Dialog (vorher 4).
+
 ## Unreleased – Deploy-Fallback für macOS ARM
 
 ### Neu

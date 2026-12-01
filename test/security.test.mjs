@@ -180,6 +180,41 @@ test("lehnt Prompts über 300.000 Zeichen ab", async () => {
   assert.equal(response.status, 400);
 });
 
+test("akzeptiert Chat-Verläufe mit mehreren Nachrichten", async () => {
+  const messages = [{ role: "system", content: "Test" }];
+  for (let i = 0; i < 9; i += 1) {
+    messages.push({ role: i % 2 ? "assistant" : "user", content: `Nachricht ${i}` });
+  }
+  const response = await fetch(`${base}/api/chat`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Origin: base,
+      "Sec-Fetch-Site": "same-origin",
+    },
+    body: JSON.stringify({ model: "Kolibri-1.1", messages }),
+  });
+  // Validierung bestanden; es fehlt nur der Key.
+  assert.equal(response.status, 401);
+});
+
+test("lehnt Chat-Verläufe über 40 Nachrichten ab", async () => {
+  const messages = Array.from({ length: 41 }, (_, i) => ({
+    role: i % 2 ? "assistant" : "user",
+    content: "x",
+  }));
+  const response = await fetch(`${base}/api/chat`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Origin: base,
+      "Sec-Fetch-Site": "same-origin",
+    },
+    body: JSON.stringify({ model: "Kolibri-1.1", messages }),
+  });
+  assert.equal(response.status, 400);
+});
+
 test("lehnt fremden Host-Header ab", async () => {
   const status = await new Promise((resolve, reject) => {
     const req = request(
