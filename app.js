@@ -954,7 +954,13 @@
       const bubble = document.createElement("div");
       bubble.className = `chat-msg ${message.role === "user" ? "user" : "assistant"}${message.error ? " error" : ""}${message.pending ? " is-streaming" : ""}`;
       bubble.dataset.index = String(index);
-      bubble.textContent = message.content || (message.pending ? "…" : "");
+      if (message.role === "user") {
+        bubble.textContent = message.content || "";
+      } else if (message.content) {
+        bubble.innerHTML = renderMarkdown(message.content);
+      } else {
+        bubble.textContent = message.pending ? "…" : "";
+      }
       log.appendChild(bubble);
     });
     log.scrollTop = log.scrollHeight;
@@ -977,7 +983,8 @@
     const bubbles = log.querySelectorAll(".chat-msg");
     const last = bubbles[bubbles.length - 1];
     if (!last) return;
-    last.textContent = text || "…";
+    if (text) last.innerHTML = renderMarkdown(text);
+    else last.textContent = "…";
     log.scrollTop = log.scrollHeight;
   }
 

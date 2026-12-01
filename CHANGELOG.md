@@ -17,6 +17,12 @@
 - Kolibri-Rolle überarbeitet: hilfsbereiter Amtmann mit Leistungskatalog des
   Bürgeramts und klaren Wegen zu Fahrerlaubnisbehörde, Jobcenter und Standesamt.
   Weniger Pauschalablehnungen, variablere Antworten.
+- Kolibri spielt jetzt das Bürgerbüro der **Stadt Espelkamp** mit öffentlich
+  zugänglichen Öffnungszeiten, Kontakt, Leistungen und Gebühren (Stand Dezember
+  2026). Die Rolle ist als Simulation gekennzeichnet, kein offizieller Kanal.
+- DeepSeek und Qwen haben neue Rollen: **Li Wei** ist ein erfahrener Senior
+  Developer mit eigener Geschichte und Arbeitsweise, **Chen Yu** ein schneller
+  Junior Developer.
 
 ## Unreleased – Deploy-Fallback für macOS ARM
 
