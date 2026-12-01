@@ -142,7 +142,7 @@ Der Proxy erlaubt nur die drei Modell-IDs, begrenzt die Body-Größe, setzt ein 
 Die automatischen Werte sind **Diagnose, keine Note**:
 
 - **Wörter / Sätze** – einfache Zählung.
-- **Lesbarkeit** – Flesch-Amstad-Näherung (180 − Ø Satzlänge − 58,5 × Ø Silben pro Wort). Deutsche Silbenzählung ist genähert.
+- **Lesbarkeit** – Flesch-Ide-Näherung (180 − Ø Satzlänge − 58,5 × Ø Silben pro Wort). Deutsche Silbenzählung ist genähert.
 - **Fakten** – wie viele der hinterlegten Prüfpunkte im Text vorkommen (String-Matching, kein Wahrheitsbeweis).
 - **Amtsdeutsch-Index** – Nominalisierungen und typische Floskeln pro 100 Wörter.
 - **Risiken** – bekannte Fallstricke aus dem Testkatalog, per Regex erkannt.
@@ -174,7 +174,7 @@ Maximal 100 Punkte. Ohne Bewertung gibt es keinen Gesamtwert.
 - Es gibt keine Datenbank, keine Analytics, keine externen Skripte.
 - Der Server speichert keine Prompts und keine Antworten. Antworten und Bewertungen bleiben im Browser.
 - Der API-Key wird nicht geloggt. Im Browser liegt er in `sessionStorage` und ist mit dem Schließen des Tabs weg.
-- Wer echte Fälle testet: personenbezogene Daten vorher entfernen, AV-Vertrag mit mittwald prüfen, § 203 und Landesdatenschutz beachten.
+- Wer echte Fälle testet: personenbezogene Daten vorher entfernen, AV-Vertrag mit mittwald prüfen, § 203 StGB und Landesdatenschutz beachten.
 - Die Seite ist ein Vergleichswerkzeug, kein produktives Fachverfahren.
 
 ---

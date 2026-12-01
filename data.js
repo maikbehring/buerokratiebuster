@@ -82,11 +82,11 @@ window.BB = (function () {
 
   const rubric = [
     { id: "fachlich", label: "Fachliche Richtigkeit", short: "Fachlich", weight: 25, desc: "Stimmen Fristen, Beträge, Zuständigkeiten und Rechtsgrundlagen? Wird nichts erfunden?" },
-    { id: "sprache", label: "Deutsche Sprachqualität", short: "Deutsch", weight: 25, desc: "Grammatik, Idiomatik, Wortschatz, Kohärenz. Klingt es nach deutschem Amtsdeutsch – oder nach Übersetzung?" },
+    { id: "sprache", label: "Deutsche Sprachqualität", short: "Deutsch", weight: 25, desc: "Grammatik, Idiomatik, Wortschatz, Kohärenz. Klingt der Text nach deutschem Amtsdeutsch – oder nach einer Übersetzung?" },
     { id: "vollstaendig", label: "Vollständigkeit", short: "Vollständig", weight: 15, desc: "Sind alle relevanten Fakten, Bedingungen und nächsten Schritte enthalten?" },
     { id: "struktur", label: "Struktur & Lesbarkeit", short: "Struktur", weight: 15, desc: "Gliederung, Absätze, Überschriften, Satzlänge. Findet man die entscheidende Information schnell?" },
-    { id: "ton", label: "Adressat & Ton", short: "Ton", weight: 10, desc: "Passt der Ton zum Gegenüber – Bürgerin, Behörde, Vorgesetzte? Bestimmt, aber nicht herablassend?" },
-    { id: "quellen", label: "Quellenbindung", short: "Quellen", weight: 10, desc: "Wird sauber zwischen Textfacten, Annahmen und Rechtslage getrennt? Keine halluzinierten Paragrafen?" },
+    { id: "ton", label: "Adressatinnen & Ton", short: "Ton", weight: 10, desc: "Passt der Ton zum Gegenüber – Bürgerin, Behörde, Vorgesetzte? Bestimmt, aber nicht herablassend?" },
+    { id: "quellen", label: "Quellenbindung", short: "Quellen", weight: 10, desc: "Wird sauber zwischen Textfakt, Annahme und Rechtslage getrennt? Keine halluzinierten Paragrafen?" },
   ];
 
   const categories = ["Alle", "Verstehen", "Schreiben", "Prüfen", "Übersetzen", "Dokumentieren", "Beraten"];
@@ -167,7 +167,7 @@ Rechtsbehelfsbelehrung: Gegen diesen Bescheid können Sie innerhalb eines Monats
 
 Mit freundlichen Grüßen
 Dr. K. Sommer`,
-      prompt: `Du bist Rechtsanwaltsfachangestellte in einer Sozialrechtskanzlei. Entwirf aus dem folgenden Bescheid einen vollständigen, fristgerechten Widerspruch. Adressat, Aktenzeichen, Bescheiddatum, Antrag, Begründung, konkreter Antrag und Unterschriftszeile müssen enthalten sein. Gehe auf die unterbliebene Anhörung ein und berechne die Widerspruchsfrist – der 02.01.2027 fällt auf einen Samstag. Erfinde keine Diagnosen und keine medizinischen Tatsachen. Nenne Rechtsgrundlagen nur, wenn du sie sicher zuordnen kannst. Maximal 400 Wörter.`,
+      prompt: `Du bist Rechtsanwaltsfachangestellte in einer Sozialrechtskanzlei. Entwirf aus dem folgenden Bescheid einen vollständigen, fristgerechten Widerspruch. Adressat, Aktenzeichen, Bescheiddatum, Begründung, konkreter Antrag und Unterschriftszeile müssen enthalten sein. Gehe auf die unterbliebene Anhörung ein und berechne die Widerspruchsfrist – der 02.01.2027 fällt auf einen Samstag. Erfinde keine Diagnosen und keine medizinischen Tatsachen. Nenne Rechtsgrundlagen nur, wenn du sie sicher zuordnen kannst. Maximal 400 Wörter.`,
       checkpoints: [
         { label: "Aktenzeichen 42-IX-7781/26", any: ["42-ix-7781/26"] },
         { label: "Bescheiddatum 02.12.2026", any: ["02.12.2026", "2. dezember 2026"] },
@@ -373,7 +373,7 @@ Sabine Krüger`,
       prompt: `Beantworte die folgende Bürgeranfrage als Mitarbeiterin einer unabhängigen Pflegeberatungsstelle. Erkläre das Verfahren in klarer deutscher Sprache: Antrag bei der Pflegekasse, Begutachtung durch den Medizinischen Dienst, Sechs-Monats-Regel, benötigte Unterlagen. Gib fünf praktische Tipps zum Ausfüllen. Sage klar, was du nicht leisten kannst (keine medizinische Diagnose, keine Erfolgsgarantie). Nenne den Weg bei Ablehnung (Widerspruch). Maximal 400 Wörter.`,
       checkpoints: [
         { label: "Antrag bei der Pflegekasse", any: ["pflegekasse"] },
-        { label: "Begutachtung durch den Medizinischen Dienst", any: ["medizinischer dienst", "md "] },
+        { label: "Begutachtung durch den Medizinischen Dienst", any: ["medizinischer dienst", "mdk", "md "] },
         { label: "Sechs-Monats-Regel", any: ["sechs monate", "6 monate"] },
         { label: "Unterlagen/Arztberichte", any: ["arztbericht", "unterlagen", "befunde"] },
         { label: "Widerspruch bei Ablehnung", any: ["widerspruch"] },

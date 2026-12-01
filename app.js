@@ -550,7 +550,7 @@
     const tokens = extra.tokens ? fmt(extra.tokens) : (extra.demo ? "—" : fmt(metrics.tokens));
     return `
       <div class="metric"><span>Wörter</span><b>${fmt(metrics.words)}</b></div>
-      <div class="metric"><span>Lesbarkeit</span><b title="Flesch-Amstad-Näherung: ${metrics.flesch} von 100">${metrics.flesch} · ${esc(metrics.fleschLabel)}</b></div>
+      <div class="metric"><span>Lesbarkeit</span><b title="Flesch-Ide-Näherung: ${metrics.flesch} von 100">${metrics.flesch} · ${esc(metrics.fleschLabel)}</b></div>
       <div class="metric"><span>Fakten</span><b title="Automatisch erkannte Prüfpunkte, kein Wahrheitsbeweis">${facts}</b></div>
       <div class="metric"><span>Amtsdeutsch</span><b title="Nominalisierungen und Floskeln pro 100 Wörter">${fmt(metrics.amts, 1)}</b></div>
       <div class="metric"><span>Zeit</span><b>${time}</b></div>

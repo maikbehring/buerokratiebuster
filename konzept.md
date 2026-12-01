@@ -234,7 +234,7 @@ Anker für die Bewertung:
 
 Die Website berechnet zusätzlich:
 
-- **Flesch-Amstad-Näherung** (Lesbarkeit),
+- **Flesch-Ide-Näherung** (Lesbarkeit),
 - **Amtsdeutsch-Index** (Nominalisierungen und Floskeln pro 100 Wörter),
 - **Fakten-Treffer** (wie viele Prüfpunkte im Text vorkommen),
 - **Risiken** (bekannte Fallstricke per Regex),

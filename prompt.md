@@ -103,7 +103,7 @@ Eine editoriale Papier-Optik, kein SaaS-Dashboard:
   Kolibri: enable_thinking=false | low | high
 - Einheitliche Parameter: Temperatur 0,7, top_p 0,95, max_tokens 4.096/8.192/16.384 je Stufe.
 - Fehlerbehandlung: 401, 429, Timeout, leere Antwort, abgebrochener Stream – verständliche Meldung pro Karte.
-- Automatische Kennzahlen: Wörter, Flesch-Amstad-Näherung, Fakten-Treffer, Amtsdeutsch-Index, Risiken, Zeit, Token. Diese Werte fließen nicht in den Gesamtwert ein.
+- Automatische Kennzahlen: Wörter, Flesch-Ide-Näherung, Fakten-Treffer, Amtsdeutsch-Index, Risiken, Zeit, Token. Diese Werte fließen nicht in den Gesamtwert ein.
 - Bewertungsdialog: sechs Dimensionen, 1–5, Speicherung in localStorage.
 - Auswertung: gewichteter Score, Ranking, Radar (SVG, ohne Bibliothek), Tabelle je Aufgabe.
 - Export: Lauf als Markdown, Testkatalog als JSON.
