@@ -40,7 +40,8 @@
   };
 
   const PDF_MAX_BYTES = 5 * 1024 * 1024;
-  const SYSTEM_PROMPT_BUDGET = 78_000;
+  // Muss zum Proxy passen: server.mjs akzeptiert max. 300.000 Zeichen.
+  const SYSTEM_PROMPT_BUDGET = 300_000;
 
   /* ----------------------------------------------------------------------
      Helpers
@@ -1513,11 +1514,20 @@
     syncRunPromptLimit();
   }
 
+  function promptCharCount() {
+    const instruction = ($("#customPrompt")?.value || "").trim().length;
+    const attachment = state.pdf ? state.pdf.text.length : 0;
+    return SYSTEM_PROMPT.length + instruction + attachment;
+  }
+
   function syncRunPromptLimit() {
     const run = $("#runBtn");
-    const count = state.pdf ? SYSTEM_PROMPT.length + 30 + state.pdf.text.length : 0;
-    if (run && state.pdf) run.title = `Ausgangstext derzeit ${fmt(count)} Zeichen (Budget ca. ${fmt(SYSTEM_PROMPT_BUDGET)}).`;
-    if (!state.pdf) run?.removeAttribute("title");
+    if (!run) return;
+    if (!state.pdf) {
+      run.removeAttribute("title");
+      return;
+    }
+    run.title = `Prompt derzeit ${fmt(promptCharCount())} von max. ${fmt(SYSTEM_PROMPT_BUDGET)} Zeichen.`;
   }
 
   function pdfErrorMessage(data, status) {
@@ -1555,8 +1565,11 @@
 
       const text = String(data.text || "").trim();
       if (!text) throw new Error("Die PDF enthält keinen lesbaren Text.");
-      if (SYSTEM_PROMPT.length + text.length > SYSTEM_PROMPT_BUDGET) {
-        throw new Error(`Der erkannte Text ist zu lang (${fmt(text.length)} Zeichen). Bitte eine kürzere PDF wählen.`);
+      const used = SYSTEM_PROMPT.length + text.length + (($("#customPrompt")?.value || "").trim().length);
+      if (used > SYSTEM_PROMPT_BUDGET) {
+        throw new Error(
+          `Der erkannte Text ist zu lang: ${fmt(text.length)} Zeichen PDF-Text, zusammen mit Auftrag und System-Prompt ${fmt(used)} von max. ${fmt(SYSTEM_PROMPT_BUDGET)}. Bitte eine kürzere PDF wählen oder die Datei teilen.`,
+        );
       }
 
       state.pdf = {
@@ -1639,6 +1652,7 @@
       state.effort = event.target.value;
     });
 
+    $("#customPrompt")?.addEventListener("input", syncRunPromptLimit);
     $("#pdfBtn")?.addEventListener("click", () => $("#pdfInput")?.click());
     $("#pdfClear")?.addEventListener("click", clearPdf);
     $("#pdfInput")?.addEventListener("change", (event) => {
