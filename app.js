@@ -36,7 +36,11 @@
     ratingTarget: null,
     view: "expect",
     demoPlayed: false,
+    pdf: null,
   };
+
+  const PDF_MAX_BYTES = 5 * 1024 * 1024;
+  const SYSTEM_PROMPT_BUDGET = 78_000;
 
   /* ----------------------------------------------------------------------
      Helpers
@@ -94,10 +98,10 @@
     if (state.custom) {
       return {
         id: "custom",
-        title: "Eigene Aufgabe",
+        title: state.pdf ? "Eigene Aufgabe · PDF" : "Eigene Aufgabe",
         category: "Eigene Aufgabe",
         prompt: ($("#customPrompt")?.value || "").trim(),
-        input: "",
+        input: state.pdf ? state.pdf.text : "",
         checkpoints: [],
         pitfalls: [],
         minutes: null,
@@ -107,7 +111,9 @@
   }
 
   function taskKeyFor(task) {
-    return task.id === "custom" ? `custom-${hash(task.prompt)}` : task.id;
+    // Der Ausgangstext (z. B. aus einer PDF) gehört in den Schlüssel, sonst
+    // überschreiben sich verschiedene Dokumente mit gleichem Auftrag.
+    return task.id === "custom" ? `custom-${hash(`${task.prompt}\u0000${task.input || ""}`)}` : task.id;
   }
 
   function currentKey() {
@@ -119,7 +125,10 @@
   }
 
   function buildUserPrompt(task) {
-    if (task.id === "custom") return task.prompt;
+    if (task.id === "custom") {
+      const attachment = state.pdf ? `\n\nAUSGANGSTEXT / FALL (aus PDF übernommen):\n${state.pdf.text}` : "";
+      return `${task.prompt}${attachment}`;
+    }
     return `${task.prompt}\n\nAUSGANGSTEXT / FALL:\n${task.input}`;
   }
 
@@ -1450,7 +1459,131 @@
     writeJSON(STORAGE_RATINGS, state.ratings);
     renderArena();
     renderMeasure();
+    if (key.startsWith("custom-")) clearPdf();
     toast("Lauf geleert.");
+  }
+
+  /* ----------------------------------------------------------------------
+     PDF-Upload (Textebene über den lokalen Proxy)
+     ---------------------------------------------------------------------- */
+
+  function setPdfStatus(html, isError = false) {
+    const el = $("#pdfStatus");
+    if (!el) return;
+    if (!html) {
+      el.hidden = true;
+      el.innerHTML = "";
+      el.classList.remove("is-error");
+      return;
+    }
+    el.hidden = false;
+    el.innerHTML = html;
+    el.classList.toggle("is-error", isError);
+  }
+
+  function renderPdf() {
+    const details = $("#pdfTextDetails");
+    const preview = $("#pdfPreview");
+    const status = $("#pdfStatus");
+    const clear = $("#pdfClear");
+    const btn = $("#pdfBtn");
+
+    if (state.pdf) {
+      const { text, pages, pageCount, chars, notes } = state.pdf;
+      const list = notes.length ? `<ul>${notes.map((note) => `<li>${esc(note)}</li>`).join("")}</ul>` : "";
+      setPdfStatus(
+        `<b>${esc(state.pdf.name)}</b> · ${pages} von ${pageCount} Seite(n) erkannt · ${fmt(chars)} Zeichen<br>` +
+        `Der Text wird der Aufgabe als Ausgangstext angehängt – erst beim Lauf, nicht im Browser gespeichert.${list}`,
+      );
+      if (details && preview) {
+        details.hidden = false;
+        preview.textContent = text;
+      }
+      if (clear) clear.hidden = false;
+      if (btn) btn.textContent = "Anderes PDF";
+    } else {
+      setPdfStatus("");
+      if (details) details.hidden = true;
+      if (preview) preview.textContent = "";
+      if (clear) clear.hidden = true;
+      if (btn) {
+        btn.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-pdf"/></svg> PDF wählen`;
+      }
+    }
+    syncRunPromptLimit();
+  }
+
+  function syncRunPromptLimit() {
+    const run = $("#runBtn");
+    const count = state.pdf ? SYSTEM_PROMPT.length + 30 + state.pdf.text.length : 0;
+    if (run && state.pdf) run.title = `Ausgangstext derzeit ${fmt(count)} Zeichen (Budget ca. ${fmt(SYSTEM_PROMPT_BUDGET)}).`;
+    if (!state.pdf) run?.removeAttribute("title");
+  }
+
+  function pdfErrorMessage(data, status) {
+    return data?.error?.message || data?.message || `PDF konnte nicht gelesen werden (HTTP ${status}).`;
+  }
+
+  async function uploadPdf(file) {
+    if (!file) return;
+    if (file.size > PDF_MAX_BYTES) {
+      setPdfStatus(`<b>${esc(file.name)}</b> ist zu groß (${fmt(file.size / 1024 / 1024, 1)} MB). Erlaubt sind max. 5 MB.`, true);
+      return;
+    }
+    if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") {
+      setPdfStatus("Bitte eine PDF-Datei auswählen.", true);
+      return;
+    }
+
+    state.pdf = null;
+    const btn = $("#pdfBtn");
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Wird gelesen …";
+    }
+    setPdfStatus(`<b>${esc(file.name)}</b> wird gelesen …`);
+
+    try {
+      if (!state.proxy) throw new Error("Der lokale Proxy ist nicht erreichbar. Bitte „node server.mjs“ starten.");
+      const response = await fetch("/api/pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/pdf" },
+        body: file,
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(pdfErrorMessage(data, response.status));
+
+      const text = String(data.text || "").trim();
+      if (!text) throw new Error("Die PDF enthält keinen lesbaren Text.");
+      if (SYSTEM_PROMPT.length + text.length > SYSTEM_PROMPT_BUDGET) {
+        throw new Error(`Der erkannte Text ist zu lang (${fmt(text.length)} Zeichen). Bitte eine kürzere PDF wählen.`);
+      }
+
+      state.pdf = {
+        name: file.name,
+        text,
+        pages: Number(data.pages) || 0,
+        pageCount: Number(data.pageCount) || 0,
+        chars: Number(data.chars) || text.length,
+        notes: Array.isArray(data.notes) ? data.notes : [],
+      };
+      renderPdf();
+      toast(`PDF gelesen: ${state.pdf.pages} Seite(n) mit Text.`);
+    } catch (error) {
+      state.pdf = null;
+      renderPdf();
+      setPdfStatus(`<b>Fehler:</b> ${esc(error.message)}`, true);
+    } finally {
+      const button = $("#pdfBtn");
+      if (button) button.disabled = false;
+    }
+  }
+
+  function clearPdf() {
+    state.pdf = null;
+    const input = $("#pdfInput");
+    if (input) input.value = "";
+    renderPdf();
   }
 
   /* ----------------------------------------------------------------------
@@ -1504,6 +1637,13 @@
 
     $("#effortSelect")?.addEventListener("change", (event) => {
       state.effort = event.target.value;
+    });
+
+    $("#pdfBtn")?.addEventListener("click", () => $("#pdfInput")?.click());
+    $("#pdfClear")?.addEventListener("click", clearPdf);
+    $("#pdfInput")?.addEventListener("change", (event) => {
+      const file = event.target.files?.[0];
+      if (file) uploadPdf(file);
     });
 
     $("#runBtn")?.addEventListener("click", runAll);
