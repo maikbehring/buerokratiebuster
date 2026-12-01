@@ -903,6 +903,18 @@
     return personas.find((persona) => persona.id === state.chat.persona) || personas[0];
   }
 
+  function currentTimeText(timeZone = "Europe/Berlin") {
+    try {
+      return new Intl.DateTimeFormat("de-DE", {
+        dateStyle: "full",
+        timeStyle: "short",
+        timeZone,
+      }).format(new Date());
+    } catch {
+      return new Date().toLocaleString("de-DE");
+    }
+  }
+
   function chatMessages(persona = currentPersona()) {
     const list = state.chat.messages[persona.id];
     if (!list.length) {
@@ -1022,7 +1034,11 @@
       .filter((message) => message !== placeholder && !message.error && (message.content || "").trim())
       .slice(-20)
       .map(({ role, content }) => ({ role, content }));
-    const messages = [{ role: "system", content: persona.system }, ...history];
+    const system = {
+      role: "system",
+      content: `${persona.system}\n\nAKTUELLER ZEITPUNKT: Deutschland (Europe/Berlin): ${currentTimeText("Europe/Berlin")}. Hangzhou (Asia/Shanghai): ${currentTimeText("Asia/Shanghai")}. Wenn du nach Datum oder Uhrzeit gefragt wirst, nutze diese Werte und erfinde keine Uhrzeit. Frage ausdrücklich nach „bei dir“, nimm die Ortszeit der Rolle; sonst die Zeit in Deutschland.`,
+    };
+    const messages = [system, ...history];
 
     const controller = new AbortController();
     state.chat.controller = controller;

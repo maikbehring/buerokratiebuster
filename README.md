@@ -87,7 +87,7 @@ Es baut mit `Dockerfile.deploy` über normales `docker build`, pusht in die Proj
 1. **Testkatalog** – zwölf fiktive Fälle mit Ausgangstext, Auftrag, Prüfpunkten und bekannten Fallstricken.
 2. **Arena** – eine Aufgabe auswählen, Denktiefe setzen, alle drei Modelle parallel befragen. Die Antworten streamen live ein.
 3. **Bewerten** – jede Antwort über sechs Dimensionen (Fachlichkeit, Deutsch, Vollständigkeit, Struktur, Ton, Quellenbindung) mit 1–5 bewerten.
-4. **Chat** – drei fiktive Rollen im Gespräch: Kolibri als Amtmann Dr. Klaus-Dieter Hoffmann im Bürgerbüro der Stadt Espelkamp (Amtsdeutsch, öffentlich zugängliche Kontakt- und Leistungsdaten), DeepSeek als Li Wei (Senior Developer) und Qwen als Chen Yu (Junior Developer). Mehrere Nachrichten, Streaming, Verlauf löschen; der Verlauf bleibt im Browser.
+4. **Chat** – drei fiktive Rollen im Gespräch: Kolibri als Amtmann Dr. Klaus-Dieter Hoffmann im Bürgerbüro der Stadt Espelkamp (Amtsdeutsch, öffentlich zugängliche Kontakt- und Leistungsdaten), DeepSeek als Li Wei (Senior Developer) und Qwen als Chen Yu (Junior Developer). Mehrere Nachrichten, Streaming, Verlauf löschen; der Verlauf bleibt im Browser. Der Chat kennt Datum und Uhrzeit (Deutschland und Hangzhou).
 5. **Ergebnis** – gewichteter Gesamtwert, Stärkeprofil als Radar, Vergleich je Aufgabe. Ohne Bewertungen bleibt der Bereich leer; es gibt keine erfundenen Messwerte.
 6. **Export** – Lauf als Markdown, Testkatalog als JSON.
 

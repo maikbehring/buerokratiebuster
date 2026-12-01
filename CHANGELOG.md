@@ -23,6 +23,9 @@
 - DeepSeek und Qwen haben neue Rollen: **Li Wei** ist ein erfahrener Senior
   Developer mit eigener Geschichte und Arbeitsweise, **Chen Yu** ein schneller
   Junior Developer.
+- Der Chat kennt jetzt Datum und Uhrzeit (Europe/Berlin und Asia/Shanghai pro
+  Anfrage). Kolibri prüft zusätzlich, ob das Bürgerbüro gerade geöffnet ist;
+  die Entwickler-Rollen nutzen ihre Hangzhou-Ortszeit.
 
 ## Unreleased – Deploy-Fallback für macOS ARM
 
