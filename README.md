@@ -61,6 +61,27 @@ PORT=4174 node server.mjs
 
 ---
 
+## Deployment auf mStudio
+
+Der Standardweg ist der mittwald-Skill `mittwald-zerodeploy` mit Railpack:
+
+```bash
+mw experimental deploy --project-id p-n561xp --uri-prefix buerokratiebuster \
+  --service-name buerokratiebuster --image-name buerokratiebuster \
+  --env PORT=4173 --env HOST=0.0.0.0 \
+  --env ALLOWED_HOSTS=buerokratiebuster.p-n561xp.project.space
+```
+
+**Fallback für macOS ARM:** Docker Desktop scheitert derzeit am buildx-Export (`x-docker-expose-session-sharedkey`). Dafür gibt es ein reproduzierbares Skript:
+
+```bash
+npm run deploy
+```
+
+Es baut mit `Dockerfile.deploy` über normales `docker build`, pusht in die Projekt-Registry und erstellt den bestehenden Container neu. Der Service muss existieren; für den Erst-Deploy den Standardweg auf einem Host ohne den Bug oder eine GitHub Action nutzen.
+
+---
+
 ## So funktioniert die Seite
 
 1. **Testkatalog** – zwölf fiktive Fälle mit Ausgangstext, Auftrag, Prüfpunkten und bekannten Fallstricken.

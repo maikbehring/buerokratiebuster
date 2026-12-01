@@ -6,7 +6,8 @@
   "description": "Modellvergleich für deutsche Behördentexte mit mittwald AI Hosting",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "deploy": "bash scripts/deploy-mstudio.sh"
   },
   "engines": {
     "node": ">=20"

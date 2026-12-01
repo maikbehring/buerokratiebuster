@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased – Deploy-Fallback für macOS ARM
+
+### Neu
+
+- `scripts/deploy-mstudio.sh` + `Dockerfile.deploy`: baut ohne buildx-Export,
+  pusht in die Projekt-Registry und erstellt den bestehenden Container neu.
+  Aufruf: `npm run deploy`.
+- Der installierte Skill `mittwald-zerodeploy` kennt den Docker-Desktop-Bug
+  jetzt (`references/opencode-docker-desktop-arm.md`) und verweist auf den
+  Fallback, statt den Build endlos zu wiederholen.
+
 ## Unreleased – Testseiten-Hinweis und Rechtslinks
 
 ### Neu
