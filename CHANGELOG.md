@@ -12,7 +12,8 @@
 - Proxy: Kolibri 1.1 bekommt mit Denken 32.768 `max_tokens` (Herstellerempfehlung).
   Bei zu kleinem Budget bleibt die sichtbare Antwort leer, das Denken wird
   trotzdem berechnet.
-- README, Konzept, Prompt-Beispiele und Tests auf die neue Modell-ID umgestellt.
+- README, Konzept, Prompt-Beispiele, sichtbare Methodik und Tests auf die neue
+  Modell-ID umgestellt. Der Fairness-Hinweis nennt jetzt die Token-Ausnahme.
 
 ## Unreleased – PDF-Import (Phase 2, Preview)
 
