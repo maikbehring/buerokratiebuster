@@ -1,5 +1,40 @@
 # Changelog
 
+## Unreleased – PDF-Import (Phase 2, Preview)
+
+### Neu
+
+- `pdf.mjs`: PDF-Text-Extraktion ohne Dependencies – Flate, ASCII85, LZW,
+  RunLength, Objekt-Streams, Seitenbäume mit Vererbung, WinAnsi/MacRoman und
+  ToUnicode-CMaps. Verschlüsselte Dateien und Scans ohne Textebene werden offen
+  gemeldet, nicht geraten.
+- `POST /api/pdf`: liest die Textebene einer hochgeladenen PDF. Gleiche
+  Origin-/Host-Prüfung wie `/api/chat`, Limit 5 MB, eigenes Rate-Limit
+  (10/Minute), Text-Budget 400.000 Zeichen.
+- Arena → „Eigene Aufgabe“: PDF wählen, erkannten Text prüfen und als
+  Ausgangstext mithilfe der Aufgabe übernehmen. Der Text bleibt im Browser.
+
+### Tests
+
+- `test/pdf.test.mjs`: neun Parser-Fälle für unkomprimierte, komprimierte und
+  ToUnicode-PDFs, Mehrseiten, Kürzung, Nicht-PDFs, fehlenden Text und
+  Verschlüsselung.
+- `test/pdf-server.test.mjs`: acht Endpunkt-Fälle für Upload, `maxChars`,
+  Content-Type, Origin, Fehlercodes, Größenlimit und Methode.
+
+### Behoben
+
+- PDF-Objektreferenzen (`2 0 R`) wurden verworfen, weil `numberOrRef` das
+  Token statt der Zahl bekam und Whitespace nicht übersprang. Ohne diesen Fix
+  blieben Katalog, Seitenbaum und `/Contents` unsichtbar.
+- Verschachtelte Dicts (`/Resources << … >>`) verloren ihren Wert, weil ein
+  globaler `pendingKey` beim Öffnen zurückgesetzt wurde. Der Schlüssel gehört
+  jetzt zum jeweiligen Container; Namen können wieder Werte sein.
+- Der Objekt-Scanner sprang nach Streams auf `NaN` und begann erneut bei 0
+  (`obj.stream.end` existierte nicht) – das war die Endlosschleife mit OOM.
+- Nicht-zahlige Operanden bei `Td`, `Tm`, `TL`, `cm` und `TJ` vergifteten die
+  Textmatrix mit `NaN`; Zeilenaufbau und Speicher liefen aus dem Ruder.
+
 ## 1.0.1 – 2026-12-01
 
 ### Security

@@ -94,6 +94,7 @@ BürokratieBuster/
 ├── styles.css          komplettes Design, responsive
 ├── data.js             Modelle, 12 Aufgaben, Raster, Demo-Texte
 ├── app.js              Rendering, Streaming, Kennzahlen, Bewertung, Export
+├── pdf.mjs             PDF-Text-Extraktion ohne Dependencies
 ├── server.mjs          Static-Server + API-Proxy (Node, ohne Dependencies)
 ├── konzept.md          ausführliches Konzept und Testdesign
 ├── prompt.md           Copy-Paste-Prompt zum Nachbauen + Bewertungs-Prompt
@@ -132,6 +133,28 @@ Key per Header `x-mittwald-key: sk-...` oder aus `MITTWALD_API_KEY`.
 Response: Server-Sent-Events-Stream im OpenAI-Format, inklusive `usage` am Ende. Fehler kommen als JSON mit `{ "error": { "message": "…" } }` und passendem HTTP-Status.
 
 Der Proxy erlaubt nur die drei Modell-IDs, begrenzt die Body-Größe, setzt ein Timeout von 240 Sekunden und begrenzt Anfragen auf 120 pro Minute und IP.
+
+### `POST /api/pdf`
+
+Nimmt die PDF als rohen Body (`Content-Type: application/pdf`, max. 5 MB) und liefert die Textebene als JSON zurück. Optional mit `?maxChars=20000` begrenzen.
+
+```json
+{
+  "ok": true,
+  "pages": 2,
+  "pageCount": 2,
+  "text": "[Seite 1]\n…",
+  "chars": 3120,
+  "truncated": false,
+  "notes": ["1 Seite(n) ohne lesbare Textebene."]
+}
+```
+
+- **Erkannt:** Flate, ASCII85 und LZW, Objekt-Streams (PDF 1.5+), Seitenbäume, WinAnsi und MacRoman sowie ToUnicode-CMaps (Umlaute über `ä`/`ß` hinaus).
+- **Meldet offen:** verschlüsselte Dateien (`ENCRYPTED`), Scans ohne Textebene (`NO_TEXT`), gekürzte Texte und Seiten ohne Text.
+- **Nicht erkannt:** OCR von Scans, CID-Schriften ohne ToUnicode. Das steht so in `notes` bzw. als Fehler – geraten wird nicht.
+- **Grenzen:** 5 MB, 200 Seiten, 400.000 Zeichen, 10 Anfragen pro Minute und IP. Gleiche Origin-/Host-Prüfung wie `/api/chat`.
+- **Im UI:** In der Arena „Eigene Aufgabe“ aktivieren, dann *PDF wählen*. Der erkannte Text wird der Aufgabe beim Lauf als Ausgangstext angehängt. Er wird nur im Browser gehalten, nicht gespeichert und protokolliert.
 
 `POST /api/chat` akzeptiert nur `Content-Type: application/json` und prüft `Origin`, `Sec-Fetch-Site` und `Host` gegen die Allowlist. Der Static-Server liefert keine versteckten Pfadkomponenten (`.git`, `.env`, `.well-known`) und keine Symlink-Ziele außerhalb von `ROOT` aus.
 

@@ -6,7 +6,7 @@
   "description": "Modellvergleich für deutsche Behördentexte mit mittwald AI Hosting",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test test/security.test.mjs"
+    "test": "node --test test/*.test.mjs"
   },
   "engines": {
     "node": ">=20"

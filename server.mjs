@@ -16,6 +16,7 @@ import { createReadStream } from "node:fs";
 import { realpath, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { extractPdfText, PdfError } from "./pdf.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_REAL = await realpath(ROOT);
@@ -66,6 +67,9 @@ const ALLOWED_MODELS = new Set([
 
 const MAX_TOKENS = { off: 4096, low: 8192, high: 16384 };
 
+const PDF_MAX_BYTES = 5 * 1024 * 1024;
+const PDF_MAX_RATE = 10;
+
 const EFFORT = {
   "Qwen3.8-27B-NVFP4": {
     off: { enable_thinking: false },
@@ -102,10 +106,14 @@ const MIME = {
 };
 
 const rate = new Map();
+const pdfRate = new Map();
 setInterval(() => {
   const now = Date.now();
   for (const [ip, entry] of rate) {
     if (entry.reset < now) rate.delete(ip);
+  }
+  for (const [ip, entry] of pdfRate) {
+    if (entry.reset < now) pdfRate.delete(ip);
   }
 }, 60000).unref();
 
@@ -200,6 +208,78 @@ function readBody(req, limit = 600_000) {
     req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
     req.on("error", reject);
   });
+}
+
+function readBodyBuffer(req, limit) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on("data", (chunk) => {
+      size += chunk.length;
+      if (size > limit) {
+        const error = new Error("Die Datei ist zu groß (max. 5 MB).");
+        error.status = 413;
+        reject(error);
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", () => resolve(Buffer.concat(chunks)));
+    req.on("error", reject);
+  });
+}
+
+function isPdfContentType(req) {
+  const type = String(req.headers["content-type"] || "")
+    .split(";")[0]
+    .trim()
+    .toLowerCase();
+  return type === "application/pdf" || type === "application/octet-stream";
+}
+
+const PDF_ERRORS = {
+  NOT_A_PDF: [400, "Das ist keine lesbare PDF-Datei."],
+  ENCRYPTED: [400, "Die PDF ist verschlüsselt. Verschlüsselte Dateien werden nicht gelesen."],
+  NO_PAGES: [422, "In der PDF wurden keine Seiten gefunden."],
+  NO_TEXT: [422, "Keine Textebene gefunden. Gescannte PDFs ohne Text kann der Parser nicht lesen; OCR folgt in Phase 2."],
+};
+
+async function handlePdf(req, res, url) {
+  const ip = req.socket.remoteAddress || "local";
+  const now = Date.now();
+  const entry = pdfRate.get(ip) || { count: 0, reset: now + 60_000 };
+  if (entry.reset < now) {
+    entry.count = 0;
+    entry.reset = now + 60_000;
+  }
+  entry.count += 1;
+  pdfRate.set(ip, entry);
+  if (entry.count > PDF_MAX_RATE) {
+    return sendJson(res, 429, { error: { message: "Zu viele PDF-Anfragen. Bitte eine Minute warten." } });
+  }
+
+  let raw;
+  try {
+    raw = await readBodyBuffer(req, PDF_MAX_BYTES);
+  } catch (error) {
+    return sendJson(res, error.status || 400, { error: { message: error.status === 413 ? error.message : "Ungültige Anfrage." } });
+  }
+
+  const requested = Number.parseInt(url.searchParams.get("maxChars") || "", 10);
+  const maxChars = Number.isFinite(requested) ? Math.min(Math.max(requested, 1000), 400_000) : 400_000;
+
+  try {
+    const result = await extractPdfText(raw, { maxChars });
+    return sendJson(res, 200, result);
+  } catch (error) {
+    if (error instanceof PdfError) {
+      const mapped = PDF_ERRORS[error.code] || [422, "Die PDF konnte nicht gelesen werden."];
+      return sendJson(res, mapped[0], { error: { message: mapped[1], code: error.code } });
+    }
+    console.error("PDF-Fehler:", error?.message || error);
+    return sendJson(res, 500, { error: { message: "PDF konnte nicht verarbeitet werden." } });
+  }
 }
 
 function validMessages(messages) {
@@ -441,6 +521,20 @@ const server = createServer(async (req, res) => {
         return sendJson(res, 415, { error: { message: "Content-Type muss application/json sein." } });
       }
       return handleChat(req, res);
+    }
+
+    if (pathname === "/api/pdf") {
+      if (req.method !== "POST") {
+        res.setHeader("Allow", "POST");
+        return sendJson(res, 405, { error: { message: "Nur POST ist erlaubt." } });
+      }
+      if (!isAllowedApiRequest(req)) {
+        return sendJson(res, 403, { error: { message: "Origin oder Host nicht erlaubt." } });
+      }
+      if (!isPdfContentType(req)) {
+        return sendJson(res, 415, { error: { message: "Content-Type muss application/pdf sein." } });
+      }
+      return handlePdf(req, res, url);
     }
 
     if (pathname.startsWith("/api/")) {
