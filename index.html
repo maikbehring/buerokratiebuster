@@ -47,6 +47,14 @@
     </div>
   </header>
 
+  <div class="test-note" role="note">
+    <div class="test-note-inner">
+      <strong>Reine Testseite.</strong>
+      <span>Unabhängiges Vergleichsprojekt, keine offizielle mittwald-Anwendung. Alle Fälle sind fiktiv, keine Rechtsberatung.</span>
+      <a href="#rechtliches">Datenschutz &amp; Rechtliches</a>
+    </div>
+  </div>
+
   <main id="main">
     <section class="hero" id="top">
       <div class="hero-grid">
@@ -387,8 +395,19 @@
           <li>Ein Fassungsvermögen für Paragrafen</li>
         </ul>
       </div>
+      <div id="rechtliches">
+        <h4>Rechtliches</h4>
+        <ul>
+          <li><a href="https://www.mittwald.de/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a></li>
+          <li><a href="https://www.mittwald.de/agb" target="_blank" rel="noopener">AGB</a></li>
+          <li><a href="https://www.mittwald.de/impressum" target="_blank" rel="noopener">Impressum</a></li>
+          <li><a href="https://www.mittwald.de/sicherheit" target="_blank" rel="noopener">Sicherheit</a></li>
+          <li><a href="https://developer.mittwald.de/de/docs/v2/platform/aihosting/access-and-usage/data-protection/" target="_blank" rel="noopener">AI-Hosting &amp; Datenschutz</a></li>
+        </ul>
+        <p class="footer-source">Alle Links führen zu mittwald.de bzw. dem mittwald Developer Portal.</p>
+      </div>
     </div>
-    <p class="footer-legal">Fiktive Fälle, echte Fragen. Alle Bescheide, Namen und Aktenzeichen sind erfunden. Diese Seite ersetzt keine Rechtsberatung. Modellstatus und -daten können sich ändern.</p>
+    <p class="footer-legal">Fiktive Fälle, echte Fragen. Alle Bescheide, Namen und Aktenzeichen sind erfunden. Diese Seite ist ein unabhängiges Testprojekt, keine offizielle Anwendung von mittwald und keine Rechtsberatung. Modellstatus und -daten können sich ändern. Im Live-Modus gehen eingegebene Texte an mittwald AI Hosting; laut mittwald werden Inhalte nicht gespeichert (Details: <a href="https://developer.mittwald.de/de/docs/v2/platform/aihosting/access-and-usage/data-protection/" target="_blank" rel="noopener">AI-Hosting &amp; Datenschutz</a>).</p>
   </footer>
 
   <dialog class="modal" id="taskDialog" aria-labelledby="taskDialogTitle">
@@ -405,6 +424,7 @@
         <button class="icon-btn" value="cancel" aria-label="Schließen" type="submit"><svg class="icon"><use href="#i-close"/></svg></button>
       </div>
       <p class="modal-lead">Der Key wird nur für diese Sitzung im Browser gehalten und an den lokalen Proxy gesendet. Er landet weder im Quellcode noch in der Datenbank.</p>
+      <p class="hint">Im Live-Modus gehen die eingegebenen Texte an mittwald AI Hosting. Laut mittwald werden sie dort nicht gespeichert; für Abrechnung und Stabilität fallen Metadaten an (IP-Adresse, Key, Zeitpunkt, Tokenanzahl – nicht der Inhalt). <a href="https://www.mittwald.de/datenschutz" target="_blank" rel="noopener">Datenschutz</a> · <a href="https://developer.mittwald.de/de/docs/v2/platform/aihosting/access-and-usage/data-protection/" target="_blank" rel="noopener">AI-Hosting &amp; Datenschutz</a></p>
       <label class="field">
         <span class="field-label">mittwald API-Key</span>
         <input type="password" id="apiKeyInput" autocomplete="off" spellcheck="false" placeholder="sk-…">

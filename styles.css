@@ -116,6 +116,29 @@ ul, ol { padding: 0; list-style: none; }
   border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
 }
 
+.test-note { background: var(--red); color: var(--paper); }
+.test-note-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 9px var(--pad);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.test-note strong { font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.test-note span { color: color-mix(in srgb, var(--paper) 84%, transparent); }
+.test-note a {
+  margin-left: auto;
+  color: var(--paper);
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.test-note a:hover { color: #fff; }
+
 .brand {
   display: flex;
   align-items: center;
@@ -1609,12 +1632,16 @@ h2 {
 .footer-brand { display: flex; align-items: center; gap: 14px; padding-bottom: 26px; border-bottom: 1px solid var(--line); }
 .footer-name { font-family: var(--serif); font-size: 20px; }
 .footer-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
-.footer-cols { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 30px; padding: 28px 0; }
+.footer-cols { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 30px; padding: 28px 0; }
 .footer-cols h4 { font-size: 8px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
 .footer-cols li { margin-bottom: 5px; font-size: 10.5px; line-height: 1.5; color: var(--ink-3); }
 .footer-cols a { text-decoration: none; border-bottom: 1px solid transparent; }
 .footer-cols a:hover { color: var(--red); border-bottom-color: var(--red); }
 .footer-legal { padding-top: 18px; border-top: 1px solid var(--line); font-size: 9px; line-height: 1.6; color: var(--muted); max-width: 760px; }
+.footer-legal a { color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; }
+.footer-legal a:hover { color: var(--red); }
+.footer-source { margin-top: 8px; font-size: 9px; line-height: 1.5; color: var(--muted); }
+.hint a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* --------------------------------------------------------------------------
    Modal

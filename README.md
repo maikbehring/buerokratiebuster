@@ -203,6 +203,16 @@ Maximal 100 Punkte. Ohne Bewertung gibt es keinen Gesamtwert.
 - Wer echte Fälle testet: personenbezogene Daten vorher entfernen, AV-Vertrag mit mittwald prüfen, § 203 StGB und Landesdatenschutz beachten.
 - Die Seite ist ein Vergleichswerkzeug, kein produktives Fachverfahren.
 
+### Rechtliche Hinweise von mittwald
+
+Die Seite ist ein **unabhängiges Testprojekt**, keine offizielle mittwald-Anwendung und keine Rechtsberatung. Für die Nutzung von AI Hosting gelten die Dokumente von mittwald:
+
+- [Datenschutzerklärung](https://www.mittwald.de/datenschutz)
+- [AGB](https://www.mittwald.de/agb)
+- [Impressum](https://www.mittwald.de/impressum)
+- [Sicherheit](https://www.mittwald.de/sicherheit)
+- [AI-Hosting & Datenschutz](https://developer.mittwald.de/de/docs/v2/platform/aihosting/access-and-usage/data-protection/) – Modelle laufen stateless, Inhalte werden nicht gespeichert; für Abrechnung und Stabilität fallen Metadaten an (IP, API-Key, Zeitpunkt, Tokenanzahl).
+
 ---
 
 ## Quellen

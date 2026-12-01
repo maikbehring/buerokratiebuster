@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased – Testseiten-Hinweis und Rechtslinks
+
+### Neu
+
+- Sichtbarer Hinweis „Reine Testseite“ unter der Navigation: unabhängiges
+  Vergleichsprojekt, keine offizielle mittwald-Anwendung, fiktive Fälle,
+  keine Rechtsberatung.
+- Footer-Spalte „Rechtliches“ mit Datenschutzerklärung, AGB, Impressum und
+  Sicherheit von mittwald sowie der AI-Hosting-Datenschutzseite.
+- API-Key-Dialog nennt die Datenverarbeitung im Live-Modus: Inhalte gehen an
+  mittwald AI Hosting, werden dort nicht gespeichert; Metadaten (IP, Key,
+  Zeitpunkt, Tokenanzahl) fallen für Abrechnung und Stabilität an.
+
 ## Unreleased – Kolibri 1.1
 
 ### Geändert
