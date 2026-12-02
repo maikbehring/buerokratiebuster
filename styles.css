@@ -2152,3 +2152,52 @@ h2 {
   letter-spacing: .04em;
   color: var(--muted);
 }
+
+/* Stimmen aus der Praxis */
+
+.echo {
+  padding: 64px var(--pad) 56px;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+.echo-inner { max-width: var(--page); margin: 0 auto; }
+.echo h2 {
+  margin: 10px 0 14px;
+  font-family: var(--serif);
+  font-size: clamp(34px, 5vw, 56px);
+  line-height: 1.05;
+  letter-spacing: -.02em;
+}
+.echo-lead { max-width: 74ch; font-size: 13px; line-height: 1.65; color: var(--ink-3); }
+.echo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 34px; }
+.echo-card { padding-top: 14px; border-top: 2px solid var(--ink); }
+.echo-num { font-size: 9px; font-weight: 700; letter-spacing: .14em; color: var(--red); }
+.echo-card h3 { margin: 6px 0 10px; font-family: var(--serif); font-size: 22px; line-height: 1.25; }
+.echo-card p { margin: 0 0 10px; font-size: 12px; line-height: 1.65; color: var(--ink-3); }
+.echo-list { margin: 0 0 0 16px; padding: 0; font-size: 12px; line-height: 1.6; color: var(--ink-3); }
+.echo-list li { margin-bottom: 7px; }
+.echo-note { font-size: 9.5px; line-height: 1.55; color: var(--muted); }
+.echo-quotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 34px; }
+.echo-quotes blockquote {
+  margin: 0;
+  padding: 14px 16px;
+  border-left: 3px solid var(--red);
+  background: #fff;
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.4;
+}
+.echo-quotes cite {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--sans);
+  font-style: normal;
+  font-size: 9px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+@media (max-width: 860px) {
+  .echo-grid,
+  .echo-quotes { grid-template-columns: 1fr; }
+}

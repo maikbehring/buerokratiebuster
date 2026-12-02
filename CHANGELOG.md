@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased – Stimmen aus der Praxis
+
+### Neu
+
+- Anhang „Wie wird das Modell gesehen?“: anonymisierte Zusammenfassung einer
+  öffentlichen Diskussion im Dezember 2026 – Anbieterangaben zu Version 1.1,
+  Kritik an Grammatik und agentischen Aufgaben, Interesse an Effizienz und
+  Quantisierung. Ohne Personen- oder Firmennamen; Fortschrittszahlen als
+  Anbieterangaben gekennzeichnet.
+
 ## Unreleased – Bürgeramt-Werkzeuge
 
 ### Neu

@@ -91,6 +91,7 @@ Es baut mit `Dockerfile.deploy` über normales `docker build`, pusht in die Proj
 5. **Werkzeuge** – Fristenrechner nach § 187/188/193 BGB (Feiertage je Bundesland) und Checklisten für Personalausweis, Reisepass, Anmeldung und Führerschein. Beides ohne KI; Checklisten-Fortschritt bleibt lokal.
 6. **Ergebnis** – gewichteter Gesamtwert, Stärkeprofil als Radar, Vergleich je Aufgabe. Ohne Bewertungen bleibt der Bereich leer; es gibt keine erfundenen Messwerte.
 7. **Export** – Lauf als Markdown, Testkatalog als JSON.
+8. **Stimmen aus der Praxis** – anonymisierte Zusammenfassung einer öffentlichen Diskussion (Dezember 2026): Anbieterangaben, Kritik und Einordnung, ohne Personen- oder Firmennamen.
 
 ### Demo vs. Live
 
