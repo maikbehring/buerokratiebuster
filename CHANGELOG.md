@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased – FAQ für den Live-Talk
+
+### Neu
+
+- FAQ unter „Stimmen aus der Praxis“: **20 offene Fragen** – zehn zu
+  DeepSeek V4.1 Flash, zehn zu Kolibri 1.1. Bewusst ohne Antworten; die
+  Antworten werden im Live-Talk geklärt.
+- Jede Frage ist mit einer Rolle für die Moderation versehen (AI Engineering,
+  Produkt, Marketing).
+
 ## Unreleased – Stimmen aus der Praxis
 
 ### Neu

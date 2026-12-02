@@ -92,6 +92,7 @@ Es baut mit `Dockerfile.deploy` über normales `docker build`, pusht in die Proj
 6. **Ergebnis** – gewichteter Gesamtwert, Stärkeprofil als Radar, Vergleich je Aufgabe. Ohne Bewertungen bleibt der Bereich leer; es gibt keine erfundenen Messwerte.
 7. **Export** – Lauf als Markdown, Testkatalog als JSON.
 8. **Stimmen aus der Praxis** – anonymisierte Zusammenfassung einer öffentlichen Diskussion (Dezember 2026): Anbieterangaben, Kritik und Einordnung, ohne Personen- oder Firmennamen.
+9. **FAQ** – zehn offene Fragen pro Modell (DeepSeek V4.1 Flash, Kolibri 1.1) für den Live-Talk, ohne Antworten.
 
 ### Demo vs. Live
 
