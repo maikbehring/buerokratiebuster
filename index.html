@@ -36,6 +36,7 @@
       <a href="#katalog">Testkatalog</a>
       <a href="#arena">Arena</a>
       <a href="#chat">Chat</a>
+      <a href="#werkzeuge">Werkzeuge</a>
       <a href="#ergebnis">Ergebnis</a>
       <a href="#methodik">Methodik</a>
     </nav>
@@ -306,9 +307,61 @@
       </div>
     </section>
 
+    <section class="section tools" id="werkzeuge">
+      <div class="section-head">
+        <p class="eyebrow"><span class="num">05</span> Bürgeramt-Werkzeuge</p>
+        <div class="section-title-row">
+          <h2>Frist im Blick.<br><span class="serif-em">Unterlagen im Griff.</span></h2>
+          <p class="section-intro">Zwei Werkzeuge ohne KI: ein Fristenrechner nach § 187/193 BGB und Checklisten für die häufigsten Anliegen im Bürgerbüro Espelkamp.</p>
+        </div>
+      </div>
+
+      <div class="tools-grid">
+        <div class="tool-card" id="fristenrechner">
+          <h3>Fristenrechner</h3>
+          <p class="tool-lead">Bekanntgabedatum und Frist eingeben. Der Bekanntgabetag zählt nicht (§ 187 BGB); fällt das Ende auf Wochenende oder Feiertag, verschiebt es sich (§ 193 BGB).</p>
+          <form class="tool-form" id="deadlineForm">
+            <label class="field">
+              <span class="field-label">Bekanntgabe / Bescheiddatum</span>
+              <input type="date" id="deadlineDate" required>
+            </label>
+            <label class="field">
+              <span class="field-label">Frist</span>
+              <span class="deadline-row">
+                <input type="number" id="deadlineCount" min="1" max="120" value="1" inputmode="numeric" required>
+                <select id="deadlineUnit">
+                  <option value="months" selected>Monat(e)</option>
+                  <option value="weeks">Woche(n)</option>
+                  <option value="days">Tag(e)</option>
+                  <option value="years">Jahr(e)</option>
+                </select>
+              </span>
+            </label>
+            <label class="field">
+              <span class="field-label">Bundesland (Feiertage)</span>
+              <select id="deadlineState"></select>
+            </label>
+            <button class="btn btn-primary" type="submit">Frist berechnen</button>
+          </form>
+          <div class="tool-result" id="deadlineResult" aria-live="polite">
+            <p class="tool-placeholder">Noch keine Berechnung.</p>
+          </div>
+          <p class="hint">Keine Rechtsberatung. Feiertage nach Bundesland; örtliche Sonderregelungen und Fristen des jeweiligen Rechtsgebiets prüfen.</p>
+        </div>
+
+        <div class="tool-card" id="checklisten">
+          <h3>Checklisten</h3>
+          <p class="tool-lead">Was Sie zum Termin mitbringen – und was es kostet. Stand Dezember 2026, nach dem Serviceportal der Stadt Espelkamp.</p>
+          <div class="checklist-tabs" id="checklistTabs" role="tablist" aria-label="Checkliste wählen"></div>
+          <div id="checklistBody"></div>
+          <p class="hint">Gebühren und Unterlagen können sich ändern. Verbindlich ist das Bürgerbüro Espelkamp.</p>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="ergebnis">
       <div class="section-head">
-        <p class="eyebrow"><span class="num">05</span> Das Ergebnis</p>
+        <p class="eyebrow"><span class="num">06</span> Das Ergebnis</p>
         <div class="section-title-row">
           <h2>Kein Bauchgefühl.<br><span class="serif-em">Ein Raster.</span></h2>
           <p class="section-intro">Das Erwartungsbild sagt, was die Modellprofile vermuten lassen. Die Messung entsteht erst, wenn Sie Antworten bewerten. Beides wird klar getrennt – keine Zahl ohne Daten.</p>
@@ -348,7 +401,7 @@
 
     <section class="section method" id="methodik">
       <div class="section-head">
-        <p class="eyebrow"><span class="num">06</span> Die Methodik</p>
+        <p class="eyebrow"><span class="num">07</span> Die Methodik</p>
         <div class="section-title-row">
           <h2>Wie wir <span class="serif-em">messen</span>.</h2>
           <p class="section-intro">Sechs Dimensionen, feste Gewichte, einheitliche Parameter. Dazu automatische Messwerte, die zeigen, was ein Text tut – nicht, ob er stimmt.</p>
@@ -519,6 +572,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="deadline.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>

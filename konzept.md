@@ -310,7 +310,9 @@ Methodik
 - 12 Aufgaben mit Filter und Detaildialog.
 - Eigene Aufgabe.
 - Drei Denktiefen, korrekt pro Modell übersetzt.
-- Automatische Kennzahlen.
+- Automatische Kennzahlen inkl. Token und Kosten (live).
+- Fristenrechner nach §§ 187/188/193 BGB und Checklisten für die häufigsten
+  Bürgerbüro-Anliegen.
 - Bewertung über sechs Dimensionen, Speicherung im Browser.
 - Gewichteter Gesamtwert, Radar, Aufgabenvergleich.
 - Export als Markdown, Testkatalog als JSON.

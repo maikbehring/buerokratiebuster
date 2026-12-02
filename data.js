@@ -805,6 +805,70 @@ ARBEITSWEISE
     },
   ];
 
+  // Checklisten für die häufigsten Bürgerbüro-Anliegen in Espelkamp.
+  // Angaben nach dem Serviceportal der Stadt Espelkamp, Stand Dezember 2026.
+  const checklists = [
+    {
+      id: "personalausweis",
+      title: "Personalausweis",
+      subtitle: "Beantragen, verlängern oder ersetzen",
+      fee: "46,00 € ab 24 · 27,60 € unter 24",
+      time: "Persönlich im Bürgerbüro; Herstellung durch die Bundesdruckerei",
+      items: [
+        "Termin im Bürgerbüro Espelkamp",
+        "Bisherigen Personalausweis oder Kinderreisepass mitbringen",
+        "Biometrisches Lichtbild (6,00 € im Bürgerbüro)",
+        "Unter 16 Jahren: Geburtsurkunde und Zustimmung beider Eltern",
+        "Persönliches Erscheinen – auch bei Kindern",
+      ],
+      note: "Vorläufiger Personalausweis: 10,00 €. Direktversand: 15,00 €.",
+    },
+    {
+      id: "reisepass",
+      title: "Reisepass",
+      subtitle: "Beantragen oder verlängern",
+      fee: "70,00 € ab 24 · 37,50 € unter 24",
+      time: "Persönlich im Bürgerbüro; Express gegen Aufpreis",
+      items: [
+        "Termin im Bürgerbüro Espelkamp",
+        "Bisheriges Ausweisdokument mitbringen",
+        "Biometrisches Lichtbild (6,00 € im Bürgerbüro)",
+        "Bei Minderjährigen: Geburts-/Heiratsurkunde und Zustimmung beider Eltern",
+        "Persönliches Erscheinen – auch bei Kindern",
+      ],
+      note: "Express-Reisepass: zusätzlich 32,00 €. Bearbeitung durch die Bundesdruckerei.",
+    },
+    {
+      id: "anmeldung",
+      title: "Wohnsitz anmelden",
+      subtitle: "An-, um- oder abmelden",
+      fee: "kostenlos",
+      time: "Innerhalb von 2 Wochen nach Einzug",
+      items: [
+        "Personalausweis oder Reisepass",
+        "Wohnungsgeberbestätigung",
+        "Termin im Bürgerbüro Espelkamp",
+        "Bei elektronischer Anmeldung: BundID und eID-Funktion",
+      ],
+      note: "Der Beginn des Mietverhältnisses ist nicht maßgeblich; es zählt der tatsächliche Einzug.",
+    },
+    {
+      id: "fuehrerschein",
+      title: "Führerschein",
+      subtitle: "Ersterteilung der Fahrerlaubnis",
+      fee: "45,10 € (L, AM, T) · 45,90 € (übrige Klassen)",
+      time: "Antrag im Bürgerbüro; Prüfung bei der Fahrschule",
+      items: [
+        "Personalausweis oder Reisepass",
+        "Biometrisches Lichtbild (nicht im Bürgerbüro)",
+        "Sehtestbescheinigung (max. 2 Jahre alt)",
+        "Erste-Hilfe-Bescheinigung",
+        "Unterlagen der Fahrschule",
+      ],
+      note: "D-Klassen: zusätzlich 13,00 € für ein Führungszeugnis.",
+    },
+  ];
+
   const sources = [
     { label: "mittwald AI Hosting – Verfügbare Modelle", url: "https://developer.mittwald.de/de/docs/v2/platform/aihosting/models/" },
     { label: "Kolibri-1.1 – Modellseite", url: "https://developer.mittwald.de/de/docs/v2/platform/aihosting/models/kolibri-1-1/" },
@@ -813,6 +877,6 @@ ARBEITSWEISE
     { label: "AI Hosting – Produktseite", url: "https://www.mittwald.de/mstudio/ai-hosting" },
   ];
 
-  return { models, rubric, categories, tasks, demo, expectation, verdicts, personas, sources };
+  return { models, rubric, categories, tasks, demo, expectation, verdicts, personas, checklists, sources };
 })();
 

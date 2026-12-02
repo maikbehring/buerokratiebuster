@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased – Bürgeramt-Werkzeuge
+
+### Neu
+
+- **Fristenrechner** nach §§ 187/188/193 BGB: Bekanntgabetag zählt nicht,
+  Monats-/Jahresfristen mit Monatsende-Klemmung, Verschiebung bei Samstag,
+  Sonntag und Feiertagen. Feiertage für alle 16 Bundesländer inkl. Ostern,
+  Fronleichnam, Reformationstag und Buß- und Bettag.
+- **Checklisten** für Personalausweis, Reisepass, Anmeldung und Führerschein
+  mit Gebühren, Unterlagen und Bearbeitungshinweisen (Espelkamp, Stand
+  Dezember 2026). Fortschritt bleibt im `localStorage`.
+- **Kostenanzeige:** Arena-Antworten und Chat-Nachrichten zeigen Token und
+  Kosten aus der API-Usage (sofern verfügbar).
+- Acht neue Tests für den Fristenrechner.
+
 ## Unreleased – OCR für Scans
 
 ### Neu

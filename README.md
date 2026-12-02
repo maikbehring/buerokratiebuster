@@ -88,8 +88,9 @@ Es baut mit `Dockerfile.deploy` über normales `docker build`, pusht in die Proj
 2. **Arena** – eine Aufgabe auswählen, Denktiefe setzen, alle drei Modelle parallel befragen. Die Antworten streamen live ein.
 3. **Bewerten** – jede Antwort über sechs Dimensionen (Fachlichkeit, Deutsch, Vollständigkeit, Struktur, Ton, Quellenbindung) mit 1–5 bewerten.
 4. **Chat** – drei fiktive Rollen im Gespräch: Kolibri als Amtmann Dr. Klaus-Dieter Hoffmann im Bürgerbüro der Stadt Espelkamp (Amtsdeutsch, öffentlich zugängliche Kontakt- und Leistungsdaten), DeepSeek als Li Wei (Senior Developer) und Qwen als Chen Yu (Junior Developer). Mehrere Nachrichten, Streaming, Verlauf löschen; der Verlauf bleibt im Browser. Der Chat kennt Datum und Uhrzeit (Deutschland und Hangzhou). Bescheide lassen sich als PDF anhängen – mit Textebene oder per OCR (GLM-OCR, bis 30 Seiten) – und dazu befragen (Fristen, einfache Erklärung, fehlende Unterlagen).
-5. **Ergebnis** – gewichteter Gesamtwert, Stärkeprofil als Radar, Vergleich je Aufgabe. Ohne Bewertungen bleibt der Bereich leer; es gibt keine erfundenen Messwerte.
-6. **Export** – Lauf als Markdown, Testkatalog als JSON.
+5. **Werkzeuge** – Fristenrechner nach § 187/188/193 BGB (Feiertage je Bundesland) und Checklisten für Personalausweis, Reisepass, Anmeldung und Führerschein. Beides ohne KI; Checklisten-Fortschritt bleibt lokal.
+6. **Ergebnis** – gewichteter Gesamtwert, Stärkeprofil als Radar, Vergleich je Aufgabe. Ohne Bewertungen bleibt der Bereich leer; es gibt keine erfundenen Messwerte.
+7. **Export** – Lauf als Markdown, Testkatalog als JSON.
 
 ### Demo vs. Live
 
@@ -116,7 +117,8 @@ Alle Modelle bekommen denselben System-Prompt, dieselbe Temperatur (0,7) und das
 BürokratieBuster/
 ├── index.html          Oberfläche und Dialoge
 ├── styles.css          komplettes Design, responsive
-├── data.js             Modelle, 12 Aufgaben, Raster, Demo-Texte
+├── data.js             Modelle, 12 Aufgaben, Raster, Demo-Texte, Checklisten
+├── deadline.js         Fristenrechner nach §§ 187/188/193 BGB
 ├── app.js              Rendering, Streaming, Kennzahlen, Bewertung, Export
 ├── pdf.mjs             PDF-Text-Extraktion ohne Dependencies
 ├── server.mjs          Static-Server + API-Proxy (Node, ohne Dependencies)
@@ -206,7 +208,7 @@ Die automatischen Werte sind **Diagnose, keine Note**:
 - **Fakten** – wie viele der hinterlegten Prüfpunkte im Text vorkommen (String-Matching, kein Wahrheitsbeweis).
 - **Amtsdeutsch-Index** – Nominalisierungen und typische Floskeln pro 100 Wörter.
 - **Risiken** – bekannte Fallstricke aus dem Testkatalog, per Regex erkannt.
-- **Zeit / Token** – nur im Live-Modus; Token aus der API-Usage, sonst geschätzt.
+- **Zeit / Token / Kosten** – nur im Live-Modus; Token und Kosten aus der API-Usage, sonst geschätzt bzw. leer.
 
 Der Gesamtwert entsteht ausschließlich aus den sechs manuellen Bewertungen:
 
