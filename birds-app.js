@@ -80,6 +80,26 @@
     setHint(correct ? "Richtig geraten. Weiter geht's." : "Diesmal daneben – die nächste Runde wartet.");
   }
 
+  /**
+   * Fokusmodus für den Stream: Kopfzeile und Hinweise ausblenden, damit das
+   * Bild und die Knöpfe den Bildschirm füllen. F oder der Knopf schaltet um.
+   */
+  function toggleFocus(force) {
+    const on = typeof force === "boolean" ? force : !document.body.classList.contains("is-focus");
+    document.body.classList.toggle("is-focus", on);
+    const button = $("#birdFocus");
+    if (button) {
+      button.setAttribute("aria-pressed", String(on));
+      button.querySelector("span").textContent = on ? "Menü zeigen" : "Vollbild";
+    }
+    if (on) {
+      $("#vogel").scrollIntoView({ block: "start", behavior: "instant" });
+      document.querySelector(".vogel").style.paddingTop = "0";
+    } else {
+      document.querySelector(".vogel").style.paddingTop = "";
+    }
+  }
+
   function setHint(text) {
     const el = $("#birdHint");
     if (el) el.textContent = text;
@@ -100,6 +120,27 @@
       answer(button.dataset.birdAnswer === "ja");
     });
     $("#birdReveal").addEventListener("click", nextRound);
+
+    $("#birdFocus").addEventListener("click", () => toggleFocus());
+    window.addEventListener("keydown", (event) => {
+      const target = event.target;
+      if (target && typeof target.matches === "function" && target.matches("input, textarea, select")) return;
+      if (event.key === "f" || event.key === "F") {
+        const box = document.querySelector("#vogel").getBoundingClientRect();
+        const inView = box.top < window.innerHeight && box.bottom > 0;
+        if (!inView && !document.body.classList.contains("is-focus")) return;
+        event.preventDefault();
+        toggleFocus();
+      }
+      if (event.key === "Escape" && document.body.classList.contains("is-focus")) {
+        event.preventDefault();
+        toggleFocus(false);
+      }
+    });
+
+    // Beim Verlassen der Seite den Fokusmodus zurücksetzen.
+    window.addEventListener("beforeunload", () => document.body.classList.remove("is-focus"));
+
     nextRound();
   }
 
