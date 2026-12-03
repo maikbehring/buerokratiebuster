@@ -126,3 +126,68 @@ Alle Bilder von Wikimedia Commons, freie Lizenzen.
   - Lizenz: CC BY-SA 4.0
   - Urheber: This Photo was taken by Timothy A. Gonsalves.  Feel free to use my photos, but please ment
   - Quelle: https://commons.wikimedia.org/wiki/File:Portrait_Brown_Cow_Zanzibar_Oct26_A7CR_15210.jpg
+
+- **Grünfink** (Chloris chloris) – Vogel – assets/voegel/vogel-42.jpg
+  - Lizenz: CC BY-SA 3.0
+  - Urheber: Ataraxie
+  - Quelle: https://commons.wikimedia.org/wiki/File:Verdier09.jpg
+
+- **Hausrotschwanz** (Phoenicurus ochruros) – Vogel – assets/voegel/vogel-43.jpg
+  - Lizenz: CC BY-SA 4.0
+  - Urheber: Kalyan Varma
+  - Quelle: https://commons.wikimedia.org/wiki/File:Black_Redstart_-_Female_DSC_1050.jpg
+
+- **Singdrossel** (Turdus philomelos) – Vogel – assets/voegel/vogel-44.jpg
+  - Lizenz: CC BY-SA 2.0
+  - Urheber: Christine Matthews
+  - Quelle: https://commons.wikimedia.org/wiki/File:Song_thrush_(Turdus_philomelos)_-_geograph.org.uk_-_1147789.jpg
+
+- **Kernbeißer** (Coccothraustes coccothraustes) – Vogel – assets/voegel/vogel-45.jpg
+  - Lizenz: CC BY-SA 3.0
+  - Urheber: Marek Szczepanek
+  - Quelle: https://commons.wikimedia.org/wiki/File:Coccothraustes_coccothraustes_1_(Marek_Szczepanek).jpg
+
+- **Schwanzmeise** (Aegithalos caudatus) – Vogel – assets/voegel/vogel-46.jpg
+  - Lizenz: CC BY-SA 2.0
+  - Urheber: Christine Matthews
+  - Quelle: https://commons.wikimedia.org/wiki/File:Long_Tailed_Tit_(Aegithalos_caudatus)_-_geograph.org.uk_-_657237.jpg
+
+- **Wacholderdrossel** (Turdus pilaris) – Vogel – assets/voegel/vogel-48.jpg
+  - Lizenz: CC BY-SA 3.0
+  - Urheber: Martin Olsson (mnemo on en/sv wikipedia and commons, martin@minimum.se).
+  - Quelle: https://commons.wikimedia.org/wiki/File:Fieldfare_aka_Turdus_pilaris.jpg
+
+- **Turmfalke-2** (Falco tinnunculus) – Vogel – assets/voegel/vogel-50.jpg
+  - Lizenz: CC BY-SA 2.5
+  - Urheber: Andreas Trepte
+  - Quelle: https://commons.wikimedia.org/wiki/File:Common_kestrel_falco_tinnunculus.jpg
+
+- **Bachstelze** (Motacilla alba) – Vogel – assets/voegel/vogel-51.jpg
+  - Lizenz: CC BY-SA 3.0 es
+  - Urheber: Luis García (Zaqarbal)
+  - Quelle: https://commons.wikimedia.org/wiki/File:Motacilla_alba_alba_(Madrid,_Spain)_10.jpg
+
+- **Girlitz** (Serinus serinus) – Vogel – assets/voegel/vogel-52.jpg
+  - Lizenz: CC BY-SA 3.0
+  - Urheber: Martin Mecnarowski (http://www.photomecan.eu/)
+  - Quelle: https://commons.wikimedia.org/wiki/File:Serinus_serinus_1_(Martin_Mecnarowski).jpg
+
+- **Kleiber** (Sitta europaea) – Vogel – assets/voegel/vogel-53.jpg
+  - Lizenz: CC BY-SA 3.0
+  - Urheber: Mdf
+  - Quelle: https://commons.wikimedia.org/wiki/File:Sitta-carolinensis-001.jpg
+
+- **Haubenmeise** (Lophophanes cristatus) – Vogel – assets/voegel/vogel-54.jpg
+  - Lizenz: CC BY-SA 3.0
+  - Urheber: Luc Viatour
+  - Quelle: https://commons.wikimedia.org/wiki/File:Lophophanes_cristatus_Luc_Viatour_2.jpg
+
+- **Bergfink** (Fringilla montifringilla) – Vogel – assets/voegel/vogel-55.jpg
+  - Lizenz: CC BY-SA 3.0
+  - Urheber: Martin Mecnarowski (http://www.photomecan.eu/)
+  - Quelle: https://commons.wikimedia.org/wiki/File:Fringilla_montifringilla_1_(Martin_Mecnarowski).jpg
+
+- **Rohrammer** (Emberiza schoeniclus) – Vogel – assets/voegel/vogel-56.jpg
+  - Lizenz: CC BY-SA 2.5
+  - Urheber: Thermos
+  - Quelle: https://commons.wikimedia.org/wiki/File:EmberizaSchoeniclusNaturalHabitat.jpg

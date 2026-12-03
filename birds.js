@@ -265,6 +265,149 @@
       artist: "This Photo was taken by Timothy A. Gonsalves.  Feel free to use my photos, but please ment",
       page: "https://commons.wikimedia.org/wiki/File:Portrait_Brown_Cow_Zanzibar_Oct26_A7CR_15210.jpg"
     },
+    {
+      id: "vogel-42",
+      src: "assets/voegel/vogel-42.jpg",
+      name: "Grünfink",
+      latin: "Chloris chloris",
+      isHummingbird: false,
+      kind: "bird",
+      license: "CC BY-SA 3.0",
+      artist: "Ataraxie",
+      page: "https://commons.wikimedia.org/wiki/File:Verdier09.jpg"
+    },
+    {
+      id: "vogel-43",
+      src: "assets/voegel/vogel-43.jpg",
+      name: "Hausrotschwanz",
+      latin: "Phoenicurus ochruros",
+      isHummingbird: false,
+      kind: "bird",
+      license: "CC BY-SA 4.0",
+      artist: "Kalyan Varma",
+      page: "https://commons.wikimedia.org/wiki/File:Black_Redstart_-_Female_DSC_1050.jpg"
+    },
+    {
+      id: "vogel-44",
+      src: "assets/voegel/vogel-44.jpg",
+      name: "Singdrossel",
+      latin: "Turdus philomelos",
+      isHummingbird: false,
+      kind: "bird",
+      license: "CC BY-SA 2.0",
+      artist: "Christine Matthews",
+      page: "https://commons.wikimedia.org/wiki/File:Song_thrush_(Turdus_philomelos)_-_geograph.org.uk_-_1147789.jpg"
+    },
+    {
+      id: "vogel-45",
+      src: "assets/voegel/vogel-45.jpg",
+      name: "Kernbeißer",
+      latin: "Coccothraustes coccothraustes",
+      isHummingbird: false,
+      kind: "bird",
+      license: "CC BY-SA 3.0",
+      artist: "Marek Szczepanek",
+      page: "https://commons.wikimedia.org/wiki/File:Coccothraustes_coccothraustes_1_(Marek_Szczepanek).jpg"
+    },
+    {
+      id: "vogel-46",
+      src: "assets/voegel/vogel-46.jpg",
+      name: "Schwanzmeise",
+      latin: "Aegithalos caudatus",
+      isHummingbird: false,
+      kind: "bird",
+      license: "CC BY-SA 2.0",
+      artist: "Christine Matthews",
+      page: "https://commons.wikimedia.org/wiki/File:Long_Tailed_Tit_(Aegithalos_caudatus)_-_geograph.org.uk_-_657237.jpg"
+    },
+    {
+      id: "vogel-48",
+      src: "assets/voegel/vogel-48.jpg",
+      name: "Wacholderdrossel",
+      latin: "Turdus pilaris",
+      isHummingbird: false,
+      kind: "bird",
+      license: "CC BY-SA 3.0",
+      artist: "Martin Olsson (mnemo on en/sv wikipedia and commons, martin@minimum.se).",
+      page: "https://commons.wikimedia.org/wiki/File:Fieldfare_aka_Turdus_pilaris.jpg"
+    },
+    {
+      id: "vogel-50",
+      src: "assets/voegel/vogel-50.jpg",
+      name: "Turmfalke",
+      latin: "Falco tinnunculus",
+      isHummingbird: false,
+      kind: "bird",
+      license: "CC BY-SA 2.5",
+      artist: "Andreas Trepte",
+      page: "https://commons.wikimedia.org/wiki/File:Common_kestrel_falco_tinnunculus.jpg"
+    },
+    {
+      id: "vogel-51",
+      src: "assets/voegel/vogel-51.jpg",
+      name: "Bachstelze",
+      latin: "Motacilla alba",
+      isHummingbird: false,
+      kind: "bird",
+      license: "CC BY-SA 3.0 es",
+      artist: "Luis García (Zaqarbal)",
+      page: "https://commons.wikimedia.org/wiki/File:Motacilla_alba_alba_(Madrid,_Spain)_10.jpg"
+    },
+    {
+      id: "vogel-52",
+      src: "assets/voegel/vogel-52.jpg",
+      name: "Girlitz",
+      latin: "Serinus serinus",
+      isHummingbird: false,
+      kind: "bird",
+      license: "CC BY-SA 3.0",
+      artist: "Martin Mecnarowski (http://www.photomecan.eu/)",
+      page: "https://commons.wikimedia.org/wiki/File:Serinus_serinus_1_(Martin_Mecnarowski).jpg"
+    },
+    {
+      id: "vogel-53",
+      src: "assets/voegel/vogel-53.jpg",
+      name: "Kleiber",
+      latin: "Sitta europaea",
+      isHummingbird: false,
+      kind: "bird",
+      license: "CC BY-SA 3.0",
+      artist: "Mdf",
+      page: "https://commons.wikimedia.org/wiki/File:Sitta-carolinensis-001.jpg"
+    },
+    {
+      id: "vogel-54",
+      src: "assets/voegel/vogel-54.jpg",
+      name: "Haubenmeise",
+      latin: "Lophophanes cristatus",
+      isHummingbird: false,
+      kind: "bird",
+      license: "CC BY-SA 3.0",
+      artist: "Luc Viatour",
+      page: "https://commons.wikimedia.org/wiki/File:Lophophanes_cristatus_Luc_Viatour_2.jpg"
+    },
+    {
+      id: "vogel-55",
+      src: "assets/voegel/vogel-55.jpg",
+      name: "Bergfink",
+      latin: "Fringilla montifringilla",
+      isHummingbird: false,
+      kind: "bird",
+      license: "CC BY-SA 3.0",
+      artist: "Martin Mecnarowski (http://www.photomecan.eu/)",
+      page: "https://commons.wikimedia.org/wiki/File:Fringilla_montifringilla_1_(Martin_Mecnarowski).jpg"
+    },
+    {
+      id: "vogel-56",
+      src: "assets/voegel/vogel-56.jpg",
+      name: "Rohrammer",
+      latin: "Emberiza schoeniclus",
+      isHummingbird: false,
+      kind: "bird",
+      license: "CC BY-SA 2.5",
+      artist: "Thermos",
+      page: "https://commons.wikimedia.org/wiki/File:EmberizaSchoeniclusNaturalHabitat.jpg"
+    },
   ];
 
   if (typeof window !== "undefined") window.BB_BIRD = { BIRDS: BIRDS };
