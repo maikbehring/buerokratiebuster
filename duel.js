@@ -1,40 +1,28 @@
 /* BürokratieBuster – Amtsdeutsch-Duell
-   Spiel für den Stream: Der Chat ruft eine Alltagssituation, das Modell macht
-   daraus einen maximal aufgeblasenen Behördentext. Die Zuschauer raten, was
-   eigentlich gemeint war.
+   Stream-Spiel: Kolibri erfindet eine Alltagssituation und bläht sie zu einem
+   Behördenschachtelsatz auf. Gezeigt wird nur der Amtsbrief – die Lösung erst
+   auf Knopfdruck.
 
    Klassisches Browser-Skript ohne Module: stellt window.BB_DUEL bereit. */
 
 (function () {
   "use strict";
 
-  // Startkarten für den Chat. Jede Karte hat die einfache Version und die
-  // Pointe, die es zu raten gilt.
-  var PROMPTS = [
-    { id: "termin", plain: "Ich komme morgen zu spät.", punch: "Wer zu spät kommt, hat Pech." },
-    { id: "formular", plain: "Bitte füllen Sie das Formular aus.", punch: "Ohne Papier kein Antrag." },
-    { id: "urlaub", plain: "Ich mache zwei Wochen Urlaub.", punch: "Zwei Wochen bin ich weg." },
-    { id: "krank", plain: "Ich war gestern krank.", punch: "Ich war gestern nicht da, weil ich krank war." },
-    { id: "huendchen", plain: "Mein Hund braucht einen Ausweis.", punch: "Der Hund braucht Papiere." },
-    { id: "kopfhoerer", plain: "Ich habe Kopfhörer verloren.", punch: "Kopfhörer weg, Ersatz nötig." },
-    { id: "kassenbon", plain: "Ich brauche eine Quittung.", punch: "Ich will den Beleg." },
-    { id: "umzug", plain: "Ich ziehe nächsten Monat um.", punch: "Neue Wohnung, neues Amt." },
-    { id: "laeuft", plain: "Das dauert länger als gedacht.", punch: "Es dauert." },
-    { id: "keine_zeit", plain: "Ich schaffe das heute nicht mehr.", punch: "Heute nicht mehr." }
-  ];
-
   var SYSTEM = [
-    "Du bist der dümmste, aber fleißigste Sachbearbeiter Deutschlands in einem vollkommen überlasteten Amt.",
-    "Deine Aufgabe: Nimm den Satz des Bürgers und gib ihn als eine einzige, maximal aufgeblasene Amtsdeutsch-Schachtel wieder.",
-    "Regeln:",
-    "- Antworte mit genau EINEM Satz, höchstens 60 Wörter.",
-    "- Einfacher Inhalt, abstrakte Sprache: Nominalstil, Amtsfloskeln, Bezugnahmen, Passivkonstruktionen.",
-    "- Erfinde keine zusätzlichen Fakten (keine Fristen, keine Beträge, keine Paragrafen).",
-    "- Der Satz muss grammatisch korrekt und absurd feierlich klingen.",
-    "- Gib nur den Satz zurück, ohne Anführungszeichen und ohne Erklärung."
+    "Du bist ein überarbeiteter, humorloser Sachbearbeiter in einem deutschen Amt.",
+    "Erfinde für ein Ratespiel EINE alltägliche, harmlose Situation und formuliere sie anschließend als extrem aufgeblasenen Amtsdeutsch-Satz.",
+    "Antworte AUSSCHLIESSLICH in genau diesem Format, ohne Einleitung und ohne weitere Zeilen:",
+    "EINFACH: <die Situation in einem kurzen, einfachen Satz, höchstens 12 Wörter>",
+    "AMT: <dieselbe Situation als ein einziger absurder Behördenschachtelsatz, 30 bis 55 Wörter>",
+    "Regeln für den Amtssatz:",
+    "- Genau EIN Satz, grammatisch korrekt.",
+    "- Nominalstil, Amtsfloskeln, Bezugnahmen, Passiv („erfolgt die Kenntnisnahme“, „wird hiermit darauf hingewiesen“).",
+    "- Erfinde keine Beträge, Fristen oder Paragrafen; es geht nicht um Recht, nur um Sprache.",
+    "- Der Amtssatz muss sich so verhalten, dass man den einfachen Satz dahinter erraten kann.",
+    "- Keine Erklärung, kein Kommentar, keine Anführungszeichen um den ganzen Text.",
   ].join("\n");
 
   if (typeof window !== "undefined") {
-    window.BB_DUEL = { PROMPTS: PROMPTS, SYSTEM: SYSTEM };
+    window.BB_DUEL = { SYSTEM: SYSTEM };
   }
 })();

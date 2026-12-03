@@ -617,40 +617,31 @@
         <p class="eyebrow"><span class="num">10</span> Amtsdeutsch-Duell · Stream-Spiel</p>
         <div class="section-title-row">
           <h2>Ein Satz.<br><span class="serif-em">Vierzig Wörter zu viel.</span></h2>
-          <p class="section-intro">Reines Spiel, ohne Messwert: Der Chat ruft eine Alltagssituation, ein Modell macht daraus einen möglichst aufgeblasenen Behördentext. Die Zuschauer raten, was eigentlich gemeint war. Jede Karte zeigt die Lösung – aber erst, wenn man sie braucht.</p>
+          <p class="section-intro">Kolibri erfindet eine Alltagssituation und macht daraus einen aufgeblasenen Behördentext. Gezeigt wird nur der Amtsbrief – das Publikum rät, was eigentlich gemeint war. Die Lösung gibt es erst auf Knopfdruck.</p>
         </div>
       </div>
 
       <div class="duel-shell">
-        <div class="duel-controls">
-          <label class="field">
-            <span class="field-label">Wer darf aufblähen?</span>
-            <select id="duelModel"></select>
-          </label>
-          <label class="field duel-input">
-            <span class="field-label">Situation aus dem Chat</span>
-            <input id="duelPrompt" type="text" maxlength="200" placeholder="z. B. Ich komme morgen zu spät.">
-          </label>
+        <div class="duel-bar">
           <button class="btn btn-primary" id="duelRun" type="button">
-            <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>
-            Aufblähen
+            <svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>
+            Neue Runde
           </button>
+          <span class="duel-round" id="duelRound">Noch keine Runde</span>
+          <span class="duel-model-tag">Kolibri 1.1</span>
         </div>
 
-        <div class="duel-grid" id="duelCards"></div>
-
-        <div class="duel-stage" id="duelStage" hidden>
+        <div class="duel-stage" id="duelStage">
           <div class="duel-stage-head">
             <span class="duel-stage-label">Der Amtsbrief</span>
-            <span class="duel-stage-model" id="duelStageModel"></span>
             <button class="btn btn-ghost btn-sm" id="duelCopy" type="button">Kopieren</button>
-            <button class="btn btn-ghost btn-sm" id="duelReveal" type="button">Lösung zeigen</button>
+            <button class="btn btn-ghost btn-sm" id="duelReveal" type="button" disabled>Lösung aufdecken</button>
           </div>
-          <blockquote class="duel-text" id="duelText"></blockquote>
+          <blockquote class="duel-text" id="duelText">Bereit. „Neue Runde“ klicken.</blockquote>
           <p class="duel-solution" id="duelSolution" hidden></p>
         </div>
       </div>
-      <p class="hint">Das Spiel nutzt dieselben drei Modelle, ist aber bewusst keine Leistungsmessung. Alle Situationen sind frei erfunden.</p>
+      <p class="hint">Reines Spiel ohne Messwert. Die Sätze sind erfunden und keine Rechtsauskunft.</p>
     </section>
 
     <section class="closing">
