@@ -28,7 +28,7 @@
     frame: 0,
     raf: null,
     last: 0,
-    grace: 1400,
+    grace: 1200,
   };
 
   function settings() {
@@ -73,6 +73,8 @@
     state.score = 0;
     state.frame = 0;
     state.over = false;
+    state.dying = false;
+    state.deathTimer = 0;
     state.started = false;
     state.running = true;
     state.clouds = Array.from({ length: 6 }, () => ({
@@ -98,28 +100,41 @@
     $("#flappyBest").textContent = String(Math.max(state.best, state.score));
     $("#flappyStatus").textContent = state.over
       ? "Am Boden. Leertaste oder Klick für einen neuen Flug."
-      : state.started
-        ? "Flieg!"
-        : "Leertaste, Klick oder Tippen zum Start.";
+      : state.dying
+        ? "Autsch – gleich wieder flugbereit."
+        : state.started
+          ? "Flieg!"
+          : "Leertaste, Klick oder Tippen zum Start.";
   }
 
   function flap() {
+    if (state.dying) return;
+    primeAudio();
     if (state.over) {
       reset();
+      startRun();
       return;
     }
     if (!state.started) {
-      state.started = true;
-      state.velocity = settings().lift;
-      updateHud();
+      startRun();
       return;
     }
     state.velocity = settings().lift;
   }
 
+  function startRun() {
+    state.started = true;
+    state.velocity = settings().lift;
+    updateHud();
+  }
+
   function gameOver() {
     state.running = false;
     state.over = true;
+    // Der Todeszustand ist abgeschlossen; sonst blockiert er den Neustart
+    // über Leertaste und Klick.
+    state.dying = false;
+    state.deathTimer = 0;
     if (state.score > state.best) {
       state.best = state.score;
       saveBest(state.best);
@@ -130,28 +145,43 @@
   }
 
   let audioCtx = null;
-  function playGoodbye() {
+
+  // Audio frühzeitig anlegen, solange noch eine echte Nutzer-Geste da ist.
+  function primeAudio() {
     try {
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
+        if (!AC) return null;
         audioCtx = new AC();
       }
       if (audioCtx.state === "suspended") audioCtx.resume();
-      const ctx = audioCtx;
+      return audioCtx;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  // Ein Sterbesound, aber nett: drei weiche, absteigende Töne.
+  function playGoodbye() {
+    const ctx = primeAudio();
+    if (!ctx) return;
+    try {
       const t = ctx.currentTime;
-      const notes = [523.25, 659.25, 783.99, 1046.5];
+      const notes = [783.99, 659.25, 523.25];
       notes.forEach((freq, i) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
+        const start = t + i * 0.19;
+        const length = i === notes.length - 1 ? 0.95 : 0.55;
         osc.type = "sine";
         osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.0001, t + i * 0.22);
-        gain.gain.linearRampToValueAtTime(0.13, t + i * 0.22 + 0.05);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.22 + 0.7);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(t + i * 0.22);
-        osc.stop(t + i * 0.22 + 0.8);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(i === notes.length - 1 ? 0.11 : 0.08, start + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + length + 0.05);
       });
     } catch (err) {
       /* Browsers blockieren Audio ohne Klick */
@@ -165,6 +195,22 @@
     if (!state.started) {
       // Schaukeln am Start, damit der Vogel lebendig wirkt.
       state.birdY = Math.floor(state.rows / 2) + Math.round(Math.sin(state.frame / 14) * 1.2);
+      return;
+    }
+
+    if (state.dying) {
+      // Sanfter Absturz statt eingefrorenem Vogel.
+      state.velocity = Math.min(1.1, state.velocity + s.gravity * 0.65);
+      state.birdY += state.velocity;
+      const floor = state.rows - s.ground - 1.2;
+      if (state.birdY > floor) {
+        state.birdY = floor;
+        state.velocity = 0;
+      }
+      if (state.birdY < 0.4) {
+        state.birdY = 0.4;
+        state.velocity = 0;
+      }
       return;
     }
 
@@ -207,12 +253,11 @@
       const gapBottom = pipe.top + s.gap;
       if (birdRow < gapTop || birdRow > gapBottom) hit = true;
     }
-    if (hit) {
-      if (!state.dying) {
-        state.dying = true;
-        state.deathTimer = performance.now() + state.grace;
-      }
+    if (hit && !state.dying) {
+      state.dying = true;
+      state.deathTimer = performance.now() + state.grace;
       state.velocity = 0;
+      updateHud();
     }
   }
 
@@ -289,15 +334,16 @@
         ctx.font = `${Math.floor(cell * 0.6)}px system-ui, sans-serif`;
         ctx.fillText(`${state.score} Rohre – Leertaste für neu`, (cols * cell) / 2, (rows * cell) / 2 + cell);
       } else if (state.dying) {
-        // Gnadenfrist: weiche Silhouette und Countdown.
-        ctx.fillStyle = "rgba(23,32,27,.28)";
+        // Gnadenfrist: langsam dunkler werden, der Vogel sinkt sanft.
+        const left = Math.max(0, state.deathTimer - performance.now());
+        const fade = 1 - left / state.grace;
+        ctx.fillStyle = `rgba(23,32,27,${0.42 + fade * 0.18})`;
         ctx.fillRect(0, 0, cols * cell, rows * cell);
         ctx.fillStyle = "#f3eee3";
         ctx.font = `600 ${Math.floor(cell * 1.1)}px Georgia, serif`;
-        ctx.fillText("fast gelandet", (cols * cell) / 2, (rows * cell) / 2 - cell);
-        ctx.font = `${Math.floor(cell * 0.62)}px system-ui, sans-serif`;
-        const left = Math.max(0, Math.ceil((state.deathTimer - performance.now()) / 1000));
-        ctx.fillText(left, (cols * cell) / 2, (rows * cell) / 2 + cell);
+        ctx.fillText("Autsch …", (cols * cell) / 2, (rows * cell) / 2 - cell);
+        ctx.font = `500 ${Math.floor(cell * 0.7)}px system-ui, sans-serif`;
+        ctx.fillText("gleich wieder flugbereit", (cols * cell) / 2, (rows * cell) / 2 + cell);
       } else {
         ctx.fillStyle = "rgba(247,243,232,.82)";
         ctx.fillRect(0, (rows * cell) / 2 - cell * 1.6, cols * cell, cell * 3.2);
@@ -350,6 +396,7 @@
         const inView = box.top < window.innerHeight && box.bottom > 0;
         if (!inView && !document.body.classList.contains("is-flappy")) return;
         event.preventDefault();
+        if (state.dying) return;
         if (!state.running && !state.over) {
           state.running = true;
           state.last = performance.now();
@@ -364,6 +411,7 @@
 
     canvas.addEventListener("pointerdown", (event) => {
       event.preventDefault();
+      if (state.dying) return;
       if (!state.running && !state.over) {
         state.running = true;
         state.last = performance.now();
@@ -373,6 +421,7 @@
     });
 
     $("#flappyStart").addEventListener("click", () => {
+      primeAudio();
       reset();
       state.running = true;
       state.last = performance.now();

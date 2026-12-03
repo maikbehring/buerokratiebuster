@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased – Flappy: Gnadenfrist und sauberer Neustart
+
+### Behoben
+
+- **Neustart nach dem Tod war blockiert.** Der Todeszustand blieb gesetzt,
+  dadurch reagierten Leertaste und Klick nicht mehr. Beide Wege starten jetzt
+  wieder zuverlässig einen neuen Flug.
+- **Der Tod kommt mit 1,2 Sekunden Gnadenfrist:** Der Kolibri sinkt sanft,
+  der Bildschirm dunkelt ab, dann erscheint die Auswertung.
+
+### Neu
+
+- **Freundlicher Sterbesound:** drei weiche, absteigende Töne (G5, E5, C5)
+  per Web Audio. Das Audio wird beim ersten Flap vorbereitet, damit Browser
+  es nach einer Nutzergeste abspielen.
+
 ## Unreleased – Arena: JSON-Prüfung und Wiederholen
 
 ### Neu
