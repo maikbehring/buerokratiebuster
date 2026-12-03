@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased – Arena: JSON-Prüfung und Wiederholen
+
+### Neu
+
+- **JSON-Prüfung** bei strukturierten Aufgaben: Statt der irreführenden
+  Lesbarkeitsnote (JSON hat keine Sätze) zeigt die Karte „JSON gültig“ oder
+  „JSON fehlerhaft“. Codeblöcke und Vorrede werden toleriert.
+- **Wiederholen-Knopf** nach einem Netzwerkfehler. Die Meldung erklärt jetzt,
+  dass der Server vermutlich neu gestartet wurde, statt nur „network error“.
+
 ## Unreleased – Amtsdeutsch-Duell und fairer Experten-Test
 
 ### Neu

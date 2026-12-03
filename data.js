@@ -195,6 +195,7 @@ Dr. K. Sommer`,
       difficulty: 2,
       minutes: 6,
       output: "Nur JSON nach vorgegebenem Schema",
+      format: "json",
       scenario:
         "Sie bauen eine kleine Aktenhilfe. Das Modell soll aus einem Behördenschreiben die Fristen, Termine und Unterlagen extrahieren – maschinenlesbar und ohne Interpretation.",
       input: `Stadt Musterbach – Sozialamt

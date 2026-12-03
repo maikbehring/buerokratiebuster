@@ -384,6 +384,25 @@
       };
     }
 
+    // Bei JSON-Aufgaben zählt nicht die Lesbarkeit, sondern ob valides JSON
+    // zurückkommt. Codeblöcke und Vorrede werden dabei toleriert.
+    let json = null;
+    if (task && task.format === "json") {
+      const candidate = plain.replace(/```json/gi, " ").replace(/```/g, " ").trim();
+      const start = candidate.indexOf("{");
+      const end = candidate.lastIndexOf("}");
+      if (start !== -1 && end > start) {
+        try {
+          JSON.parse(candidate.slice(start, end + 1));
+          json = true;
+        } catch {
+          json = false;
+        }
+      } else {
+        json = false;
+      }
+    }
+
     const risks = [];
     if (task && task.pitfalls) {
       task.pitfalls.forEach((pitfall) => {
@@ -406,6 +425,7 @@
       structure,
       coverage,
       risks,
+      json,
       tokens: Math.round(wordCount * 1.35),
     };
   }
@@ -651,6 +671,20 @@
      Arena
      ---------------------------------------------------------------------- */
 
+  /**
+   * Fehleranzeige mit Wiederholen-Knopf. Netzwerkabbrüche (etwa durch einen
+   * Neustart des Servers) bekommen eine verständliche Meldung, statt
+   * „network error“.
+   */
+  function errorHTML(message, modelId) {
+    const raw = String(message || "");
+    const offline = /failed to fetch|network|load failed|fetch|unexpected token/i.test(raw);
+    const text = offline
+      ? "Verbindung unterbrochen – der Server wurde vermutlich gerade neu gestartet. Bitte erneut versuchen."
+      : raw || "Unbekannter Fehler.";
+    return `<div class="arena-error">${esc(text)}<button class="retry-btn" type="button" data-retry="${esc(modelId)}">Erneut versuchen</button></div>`;
+  }
+
   function metricsHTML(metrics, extra = {}) {
     if (!metrics) {
       return `
@@ -666,9 +700,13 @@
     const time = extra.seconds ? `${fmt(extra.seconds, 1)} s` : "—";
     const tokens = extra.tokens ? fmt(extra.tokens) : (extra.demo ? "—" : fmt(metrics.tokens));
     const cost = typeof extra.cost === "number" ? `${fmt(extra.cost, 5)} €` : "—";
+    const hasJson = metrics.json !== null && metrics.json !== undefined;
+    const jsonCell = hasJson
+      ? `<div class="metric"><span>JSON</span><b class="${metrics.json ? "is-ok" : "is-fail"}" title="Enthält die Antwort valides JSON?">${metrics.json ? "gültig ✓" : "fehlerhaft ✗"}</b></div>`
+      : `<div class="metric"><span>Lesbarkeit</span><b title="Flesch-Ide-Näherung: ${metrics.flesch} von 100">${metrics.flesch} · ${esc(metrics.fleschLabel)}</b></div>`;
     return `
       <div class="metric"><span>Wörter</span><b>${fmt(metrics.words)}</b></div>
-      <div class="metric"><span>Lesbarkeit</span><b title="Flesch-Ide-Näherung: ${metrics.flesch} von 100">${metrics.flesch} · ${esc(metrics.fleschLabel)}</b></div>
+      ${jsonCell}
       <div class="metric"><span>Fakten</span><b title="Automatisch erkannte Prüfpunkte, kein Wahrheitsbeweis">${facts}</b></div>
       <div class="metric"><span>Amtsdeutsch</span><b title="Nominalisierungen und Floskeln pro 100 Wörter">${fmt(metrics.amts, 1)}</b></div>
       <div class="metric"><span>Zeit</span><b>${time}</b></div>
@@ -1370,6 +1408,82 @@
     `;
   }
 
+  /**
+   * Wiederholt einen einzelnen Lauf für ein Modell – genutzt vom
+   * „Erneut versuchen“-Knopf nach einem Netzwerkfehler.
+   */
+  async function retryModel(modelId) {
+    if (state.running) return;
+    const model = models.find((entry) => entry.id === modelId);
+    const card = cardFor(modelId);
+    if (!model || !card) return;
+    const task = getTask();
+    const key = taskKeyFor(task);
+    const prompt = buildUserPrompt(task);
+    const responseEl = card.querySelector("[data-response]");
+    const statusEl = card.querySelector("[data-status]");
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 240000);
+    const started = performance.now();
+
+    state.running = true;
+    card.classList.remove("is-error");
+    card.querySelector("[data-risks]").innerHTML = "";
+    card.querySelector("[data-metrics]").innerHTML = metricsHTML(null);
+    setStatus(statusEl, "Denkt …", "is-live");
+    responseEl.innerHTML = `<p class="typing">Antwort wird erzeugt …</p>`;
+
+    try {
+      const result = await callModel(model, prompt, (partial) => {
+        responseEl.classList.add("typing");
+        responseEl.innerHTML = renderMarkdown(partial);
+      }, controller.signal);
+
+      const seconds = (performance.now() - started) / 1000;
+      const metrics = analyze(result.text, task);
+      if (result.usage?.total_tokens) metrics.tokens = result.usage.total_tokens;
+      responseEl.classList.remove("typing");
+      responseEl.innerHTML = renderMarkdown(result.text);
+      card.querySelector("[data-metrics]").innerHTML = metricsHTML(metrics, {
+        seconds,
+        tokens: result.usage?.total_tokens,
+        cost: result.usage?.cost,
+      });
+      const risks = card.querySelector("[data-risks]");
+      if (metrics.risks.length) {
+        risks.innerHTML = `<div class="arena-error">${metrics.risks.map((risk) => esc(risk)).join(" · ")}</div>`;
+      }
+      card.querySelector("[data-copy]").disabled = false;
+      card.querySelector("[data-rate]").disabled = false;
+      setStatus(statusEl, "Fertig", "");
+
+      state.runs[runKeyFor(key, model.id)] = {
+        text: result.text,
+        metrics,
+        seconds,
+        tokens: result.usage?.total_tokens || null,
+        cost: typeof result.usage?.cost === "number" ? result.usage.cost : null,
+        at: Date.now(),
+        taskTitle: task.title,
+        prompt,
+      };
+      toast(`${model.name}: Antwort erhalten.`);
+    } catch (error) {
+      const aborted = error?.name === "AbortError";
+      const message = aborted
+        ? "Zeitüberschreitung nach 240 Sekunden."
+        : (error?.message || "Unbekannter Fehler.");
+      responseEl.classList.remove("typing");
+      responseEl.innerHTML = `<div class="response-empty"><span class="empty-mark">!</span><p>Keine Antwort erhalten.</p></div>`;
+      card.classList.add("is-error");
+      setStatus(statusEl, "Fehler", "is-error");
+      card.querySelector("[data-risks]").innerHTML = errorHTML(message, model.id);
+    } finally {
+      clearTimeout(timeout);
+      state.running = false;
+    }
+  }
+
   async function runAll() {
     if (state.running) return;
     const task = getTask();
@@ -1482,7 +1596,7 @@
         if (card) {
           card.classList.add("is-error");
           setStatus(statusEl, "Fehler", "is-error");
-          card.querySelector("[data-risks]").innerHTML = `<div class="arena-error">${esc(message)}</div>`;
+          card.querySelector("[data-risks]").innerHTML = errorHTML(message, model.id);
         }
       }
     }));
@@ -2288,6 +2402,12 @@
     $("#downloadTasks")?.addEventListener("click", downloadTasks);
 
     $("#arenaGrid")?.addEventListener("click", (event) => {
+      const retry = event.target.closest("[data-retry]");
+      if (retry) {
+        event.preventDefault();
+        retryModel(retry.dataset.retry);
+        return;
+      }
       const card = event.target.closest("[data-model]");
       if (!card) return;
       const modelId = card.dataset.model;

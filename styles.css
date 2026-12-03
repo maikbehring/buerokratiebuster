@@ -2657,3 +2657,22 @@ body.is-snake .schlange > .hint { display: none !important; }
 body.is-snake .section.schlange { padding: 0 !important; }
 body.is-snake .snake-shell { max-width: 100%; }
 body.is-snake .snake-stage { border: 0; padding: 8px; }
+
+/* JSON-Status in den Arena-Kennzahlen */
+.metric b.is-ok { color: #3d6b4f; }
+.metric b.is-fail { color: var(--red); }
+
+/* Wiederholen nach einem Netzwerkfehler */
+.arena-error { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.retry-btn {
+  padding: 4px 10px;
+  border: 1px solid var(--line-dark);
+  background: transparent;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.retry-btn:hover { border-color: var(--red); color: var(--red); }
