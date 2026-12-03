@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased – Nach dem Stream: Weiterführende Links
+
+### Neu
+
+- **„Nach dem Stream“-Sektion** vor dem Footer mit drei direkten Wegen:
+  mittwald AI Hosting, Discord unter mittwald.chat und der öffentliche
+  Feature Tracker auf GitHub.
+
 ## Unreleased – Flappy: Gnadenfrist und sauberer Neustart
 
 ### Behoben

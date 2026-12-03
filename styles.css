@@ -1633,6 +1633,108 @@ h2 {
 .closing .btn { margin-top: 30px; }
 
 /* --------------------------------------------------------------------------
+   After the stream
+   -------------------------------------------------------------------------- */
+
+.afterstream {
+  padding: clamp(64px, 8vw, 110px) var(--pad);
+  background: var(--paper-2);
+  border-top: 1px solid var(--line);
+}
+.afterstream-inner { max-width: var(--page); margin: 0 auto; }
+.afterstream-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, .65fr);
+  gap: clamp(24px, 5vw, 72px);
+  align-items: end;
+  margin-bottom: 30px;
+}
+.afterstream h2 {
+  margin-top: 18px;
+  font-size: clamp(2rem, 3.6vw, 3.15rem);
+}
+.afterstream-lead {
+  max-width: 430px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+.afterstream-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.afterstream-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 220px;
+  padding: 24px 22px 20px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.afterstream-card::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  height: 3px;
+  background: transparent;
+  transition: background .2s ease;
+}
+.afterstream-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--red);
+  box-shadow: var(--shadow-sm);
+}
+.afterstream-card:hover::before { background: var(--red); }
+.afterstream-card:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+.afterstream-kicker {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.afterstream-card h3 {
+  margin: 12px 0 8px;
+  font-family: var(--serif);
+  font-size: clamp(1.35rem, 1.8vw, 1.7rem);
+  font-weight: 500;
+  line-height: 1.1;
+}
+.afterstream-card p {
+  flex: 1;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.afterstream-card p b { color: var(--ink-3); font-weight: 600; }
+.afterstream-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 18px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.afterstream-go .icon { width: 14px; height: 14px; }
+.afterstream-card:hover .afterstream-go { color: var(--red); }
+
+@media (max-width: 860px) {
+  .afterstream-head { grid-template-columns: 1fr; align-items: start; }
+  .afterstream-grid { grid-template-columns: 1fr; }
+  .afterstream-card { min-height: 0; }
+}
+
+/* --------------------------------------------------------------------------
    Footer
    -------------------------------------------------------------------------- */
 
