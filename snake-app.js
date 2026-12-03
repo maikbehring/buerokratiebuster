@@ -48,9 +48,9 @@
     const width = wrap.clientWidth;
     // Platz für Kopfzeile, Spielkopf und Steuerleiste lassen.
     const compact = document.body.classList.contains("is-snake");
-    const reserve = compact ? 150 : 260;
+    const reserve = compact ? 190 : 320;
     const maxHeight = Math.max(240, window.innerHeight - reserve);
-    const maxWidth = compact ? width : Math.min(width, 860);
+    const maxWidth = compact ? width : Math.min(width, 780);
     const cell = Math.max(10, Math.min(Math.floor(maxWidth / SETTINGS().cols), Math.floor(maxHeight / SETTINGS().rows)));
     state.cell = cell;
     state.cols = SETTINGS().cols;
@@ -361,6 +361,25 @@
       if (on) $("#schlange").scrollIntoView({ block: "start", behavior: "instant" });
     });
   }
+
+  // Test-Hook: erlaubt gezielte Prüfungen von Fressen, Wachstum und Ende,
+  // ohne den Spielablauf im Browser nachzubauen. Schadet im Normalbetrieb nicht.
+  window.BB_SNAKE_STATE = state;
+  window.BB_SNAKE_TEST = {
+    placeFoodAhead() {
+      const head = state.snake[0];
+      state.food = { x: head.x + state.dir.x, y: head.y + state.dir.y, label: "Antrag" };
+      return state.food;
+    },
+    step,
+    getState: () => ({
+      score: state.score,
+      length: state.snake.length,
+      running: state.running,
+      over: state.over,
+      speed: state.speed,
+    }),
+  };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);

@@ -42,14 +42,21 @@
     state.answered = false;
 
     const image = $("#birdImage");
+    if (!image) return;
     image.src = state.current.src;
     image.alt = "Vogelfoto – Handelt es sich um einen Kolibri?";
-    $("#birdResult").hidden = true;
-    $("#birdImage").classList.remove("is-revealed");
-    $("#birdReveal").hidden = true;
-    $("#birdButtons").hidden = false;
-    $("#birdRound").textContent = `Runde ${state.total + 1}`;
-    $("#birdFeedback").textContent = "";
+    const stage = {
+      result: $("#birdResult"),
+      reveal: $("#birdReveal"),
+      buttons: $("#birdButtons"),
+      round: $("#birdRound"),
+    };
+    if (!stage.result || !stage.reveal || !stage.buttons) return;
+    stage.result.hidden = true;
+    image.classList.remove("is-revealed");
+    stage.reveal.hidden = true;
+    stage.buttons.hidden = false;
+    if (stage.round) stage.round.textContent = `Runde ${state.total + 1}`;
     setHint("Kolibri oder nicht? Tippen Sie auf einen der beiden Knöpfe.");
   }
 
@@ -62,22 +69,31 @@
     if (guessHummingbird === truth) state.right += 1;
 
     const correct = guessHummingbird === truth;
-    $("#birdButtons").hidden = true;
-    $("#birdResult").hidden = false;
-    $("#birdImage").classList.add("is-revealed");
-    $("#birdResult").className = `bird-result ${correct ? "is-ok" : "is-fail"}`;
-    $("#birdResult").hidden = false;
-    $("#birdResultTitle").textContent = correct ? "Richtig!" : "Leider nein.";
-    $("#birdResultName").textContent = `${bird.name}${bird.latin ? ` · ${bird.latin}` : ""}`;
-    if (truth) {
-      $("#birdResultNote").textContent = "Das ist ein Kolibri.";
-    } else if (bird.kind === "animal") {
-      $("#birdResultNote").textContent = bird.funny || "Kein Kolibri – und kein Vogel.";
-    } else {
-      $("#birdResultNote").textContent = "Das ist kein Kolibri.";
+    const el = {
+      buttons: $("#birdButtons"),
+      result: $("#birdResult"),
+      image: $("#birdImage"),
+      title: $("#birdResultTitle"),
+      name: $("#birdResultName"),
+      note: $("#birdResultNote"),
+      reveal: $("#birdReveal"),
+      score: $("#birdScore"),
+    };
+    if (el.buttons) el.buttons.hidden = true;
+    if (el.result) {
+      el.result.hidden = false;
+      el.result.className = `bird-result ${correct ? "is-ok" : "is-fail"}`;
     }
-    $("#birdReveal").hidden = false;
-    $("#birdScore").textContent = `${state.right} von ${state.total} richtig`;
+    if (el.image) el.image.classList.add("is-revealed");
+    if (el.title) el.title.textContent = correct ? "Richtig!" : "Leider nein.";
+    if (el.name) el.name.textContent = `${bird.name}${bird.latin ? ` · ${bird.latin}` : ""}`;
+    if (el.note) {
+      if (truth) el.note.textContent = "Das ist ein Kolibri.";
+      else if (bird.kind === "animal") el.note.textContent = bird.funny || "Kein Kolibri – und kein Vogel.";
+      else el.note.textContent = "Das ist kein Kolibri.";
+    }
+    if (el.reveal) el.reveal.hidden = false;
+    if (el.score) el.score.textContent = `${state.right} von ${state.total} richtig`;
     setHint(correct ? "Richtig geraten. Weiter geht's." : "Diesmal daneben – die nächste Runde wartet.");
   }
 
@@ -107,7 +123,7 @@
   }
 
   function init() {
-    if (!$("#vogel")) return;
+    if (!$("#vogel") || !$("#birdImage") || !$("#birdButtons")) return;
 
     const birds = (window.BB_BIRD && window.BB_BIRD.BIRDS) || [];
     if (!birds.length) {
