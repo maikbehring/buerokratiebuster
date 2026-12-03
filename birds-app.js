@@ -66,12 +66,13 @@
     $("#birdResult").hidden = false;
     $("#birdImage").classList.add("is-revealed");
     $("#birdResult").className = `bird-result ${correct ? "is-ok" : "is-fail"}`;
+    $("#birdResult").hidden = false;
     $("#birdResultTitle").textContent = correct ? "Richtig!" : "Leider nein.";
     $("#birdResultName").textContent = `${bird.name}${bird.latin ? ` · ${bird.latin}` : ""}`;
     if (truth) {
       $("#birdResultNote").textContent = "Das ist ein Kolibri.";
     } else if (bird.kind === "animal") {
-      $("#birdResultNote").textContent = bird.funny ? `Kein Kolibri. ${bird.funny}` : "Kein Kolibri – und kein Vogel.";
+      $("#birdResultNote").textContent = bird.funny || "Kein Kolibri – und kein Vogel.";
     } else {
       $("#birdResultNote").textContent = "Das ist kein Kolibri.";
     }
@@ -131,6 +132,11 @@
         if (!inView && !document.body.classList.contains("is-focus")) return;
         event.preventDefault();
         toggleFocus();
+      }
+      if ((event.key === " " || event.key === "Enter") && state.answered) {
+        event.preventDefault();
+        nextRound();
+        return;
       }
       if (event.key === "Escape" && document.body.classList.contains("is-focus")) {
         event.preventDefault();

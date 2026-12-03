@@ -663,21 +663,28 @@
           <figure class="bird-figure">
             <img id="birdImage" src="" alt="Vogelfoto">
           </figure>
-          <div class="bird-buttons" id="birdButtons">
-            <button class="bird-btn is-ja" type="button" data-bird-answer="ja">
-              <span>Kolibri</span>
-              <small>ja</small>
-            </button>
-            <button class="bird-btn is-nein" type="button" data-bird-answer="nein">
-              <span>Kein Kolibri</span>
-              <small>nein</small>
-            </button>
-          </div>
-          <div class="bird-result" id="birdResult" hidden>
-            <p class="bird-result-title" id="birdResultTitle"></p>
-            <p class="bird-result-name" id="birdResultName"></p>
-            <p class="bird-result-note" id="birdResultNote"></p>
-            <button class="btn btn-primary" id="birdReveal" type="button">Nächster Vogel</button>
+          <div class="bird-answer-area">
+            <div class="bird-buttons" id="birdButtons">
+              <button class="bird-btn is-ja" type="button" data-bird-answer="ja">
+                <span>Kolibri</span>
+                <small>ja</small>
+              </button>
+              <button class="bird-btn is-nein" type="button" data-bird-answer="nein">
+                <span>Kein Kolibri</span>
+                <small>nein</small>
+              </button>
+            </div>
+            <div class="bird-result" id="birdResult" hidden>
+              <div class="bird-result-info">
+                <p class="bird-result-title" id="birdResultTitle"></p>
+                <p class="bird-result-name" id="birdResultName"></p>
+                <p class="bird-result-note" id="birdResultNote"></p>
+              </div>
+              <button class="bird-next" id="birdReveal" type="button">
+                <span>Nächster Vogel</span>
+                <small>Klick oder Leertaste</small>
+              </button>
+            </div>
           </div>
           <p class="bird-hint" id="birdHint"></p>
         </div>
