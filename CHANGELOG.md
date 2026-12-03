@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased – Sicherheit: PDF-Limits und Schutz des Server-Keys
+
+### Behoben
+
+- **Präparierte PDFs konnten den Server lahmlegen.** Eine 120-Byte-Datei mit
+  riesigem `/N` im Objekt-Stream hängte den Server endlos auf; unbalancierte
+  Klammern machten die Objektsuche quadratisch; Dekompressionsbomben
+  (Flate, LZW, RunLength) füllten den Speicher. Jetzt gelten Limits:
+  16 MiB je Stream, 64 MiB je Dokument, höchstens 4 Filter. Darüber
+  antwortet der Server mit 413 und einer klaren Meldung.
+- **Toleranter Flate-Fallback** liest kaputte Prüfsummen und abgeschnittene
+  Streams per Roh-Deflate, statt an jedem Byte neu anzusetzen.
+- **Deploy-Skript brach still nach dem Push ab**, wenn die Registry keinen
+  Digest lieferte. Der Tag-Fallback greift jetzt. Registry-Zugangsdaten
+  stehen nicht mehr in der Kommandozeile von curl.
+
+### Geändert
+
+- **Server-Key nur noch geschützt öffentlich.** `MITTWALD_API_KEY` gilt ohne
+  Weiteres nur bei Loopback-Bindung. Öffentliche Instanzen brauchen
+  `ACCESS_TOKEN` (im Browser als „API-Key“ eintragen) oder bewusst
+  `SHARE_SERVER_KEY=1`. Das Deploy-Skript verweigert den Key ohne eins von
+  beidem.
+
 ## Unreleased – Nach dem Stream: Weiterführende Links
 
 ### Neu

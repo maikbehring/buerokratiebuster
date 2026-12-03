@@ -18,6 +18,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Wert für eine curl-Konfigurationsdatei: Backslash und Anführungszeichen maskieren.
+curl_escape() { printf '%s' "$1" | sed 's/[\\"]/\\&/g'; }
+
 PROJECT_ID="${MITTWALD_PROJECT_ID:-p-n561xp}"
 SERVICE_NAME="${MITTWALD_SERVICE_NAME:-buerokratiebuster}"
 IMAGE_NAME="${MITTWALD_IMAGE_NAME:-buerokratiebuster}"
@@ -79,18 +82,15 @@ REFERENCE=""
 if DIGEST="$(docker buildx imagetools inspect "$REGISTRY/$IMAGE_NAME:$TAG" 2>/dev/null | awk '/^Digest:/ {print $2; exit}')" && [ -n "$DIGEST" ]; then
   REFERENCE="$REGISTRY/$IMAGE_NAME@$DIGEST"
 else
-  CREDS_JSON="$(printf '%s' "$LIST_JSON" | node -e '
-let s = "";
-process.stdin.on("data", (d) => (s += d)).on("end", () => {
-  const reg = JSON.parse(s).find((c) => c.serviceName === "project-registry");
-  if (!reg) process.exit(1);
-  process.stdout.write(reg.deployedState.envs.REGISTRY_USER + ":" + reg.deployedState.envs.REGISTRY_PASSWORD);
-});
-')"
-  DIGEST="$(curl -sS -u "$CREDS_JSON" -H "Accept: application/vnd.docker.distribution.manifest.v2+json" \
-    -D - -o /dev/null "https://$REGISTRY/v2/$IMAGE_NAME/manifests/$TAG" \
-    | grep -i '^docker-content-digest:' | awk '{print $2}' | tr -d '\r')"
-  [ -n "$DIGEST" ] && REFERENCE="$REGISTRY/$IMAGE_NAME@$DIGEST"
+  # Zugangsdaten per curl-Konfiguration über stdin, nicht als Argument:
+  # Kommandozeilen sind für andere lokale Nutzer in `ps` sichtbar.
+  # `|| true`: Ohne Treffer endet grep mit 1, und `set -e -o pipefail`
+  # bräche das Skript sonst still nach dem Push ab.
+  DIGEST="$(printf 'user = "%s:%s"\n' "$(curl_escape "$REG_USER")" "$(curl_escape "$REG_PASS")" \
+    | curl -sSf -K - -H "Accept: application/vnd.docker.distribution.manifest.v2+json" \
+      -D - -o /dev/null "https://$REGISTRY/v2/$IMAGE_NAME/manifests/$TAG" \
+    | grep -i '^docker-content-digest:' | awk '{print $2}' | tr -d '\r' || true)"
+  if [ -n "$DIGEST" ]; then REFERENCE="$REGISTRY/$IMAGE_NAME@$DIGEST"; fi
 fi
 if [ -z "$REFERENCE" ]; then
   echo "  Warnung: Kein Digest ermittelt – nutze das Tag."
@@ -104,8 +104,23 @@ echo "→ Erstelle Container $CONTAINER_ID mit dem neuen Image neu"
 # die nötigen Variablen bei jedem Deploy erneut, sonst bindet der Server nur
 # an Loopback und nginx liefert 502.
 ENV_ARGS=(--env "PORT=4173" --env "HOST=0.0.0.0" --env "ALLOWED_HOSTS=$DOMAIN")
+# Der Server-Key geht nur mit Schutz auf die öffentliche Instanz: mit
+# ACCESS_TOKEN (wer es im Browser einträgt, nutzt den Server-Key) oder mit
+# einer bewussten Freigabe für alle (SHARE_SERVER_KEY=1).
 if [ -n "${MITTWALD_API_KEY:-}" ]; then
-  ENV_ARGS+=(--env "MITTWALD_API_KEY=$MITTWALD_API_KEY")
+  if [ -n "${ACCESS_TOKEN:-}" ]; then
+    ENV_ARGS+=(--env "MITTWALD_API_KEY=$MITTWALD_API_KEY" --env "ACCESS_TOKEN=$ACCESS_TOKEN")
+    echo "  Server-Key nur mit ACCESS_TOKEN nutzbar."
+  elif [ "${SHARE_SERVER_KEY:-}" = "1" ]; then
+    ENV_ARGS+=(--env "MITTWALD_API_KEY=$MITTWALD_API_KEY" --env "SHARE_SERVER_KEY=1")
+    echo "  Achtung: Server-Key für alle Besucher freigegeben (SHARE_SERVER_KEY=1)."
+  else
+    echo "Abbruch: MITTWALD_API_KEY ist gesetzt, aber weder ACCESS_TOKEN noch SHARE_SERVER_KEY=1."
+    echo "  Ohne Schutz könnte jeder Besucher das Kontingent nutzen. Entweder"
+    echo "    ACCESS_TOKEN=\"\$(openssl rand -hex 16)\" npm run deploy"
+    echo "  oder MITTWALD_API_KEY für den Deploy leeren (Besucher bringen eigene Keys mit)."
+    exit 1
+  fi
 else
   echo "  Hinweis: MITTWALD_API_KEY nicht gesetzt – Live-Modelle brauchen den Key im Browser."
 fi
