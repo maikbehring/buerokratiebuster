@@ -4,7 +4,7 @@
 FROM node:22-alpine
 WORKDIR /app
 COPY assets ./assets
-COPY index.html styles.css data.js deadline.js quality.js needle.js duel.js duel-app.js birds.js birds-app.js snake.js snake-app.js app.js server.mjs pdf.mjs haystack.mjs haystack-server.mjs package.json README.md CHANGELOG.md konzept.md prompt.md ./
+COPY index.html styles.css data.js deadline.js quality.js needle.js duel.js duel-app.js birds.js birds-app.js snake.js snake-app.js flappy.js flappy-app.js app.js server.mjs pdf.mjs haystack.mjs haystack-server.mjs package.json README.md CHANGELOG.md konzept.md prompt.md ./
 ENV PORT=4173
 EXPOSE 4173
 CMD ["node", "server.mjs"]

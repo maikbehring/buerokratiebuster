@@ -106,10 +106,9 @@ ul, ol { padding: 0; list-style: none; }
   isolation: isolate;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 14px 24px;
-  max-width: var(--page);
-  margin: 0 auto;
+  max-width: none;
   padding: 12px var(--pad);
   background: color-mix(in srgb, var(--paper) 88%, transparent);
   backdrop-filter: blur(16px) saturate(1.2);
@@ -191,18 +190,22 @@ ul, ol { padding: 0; list-style: none; }
 .nav {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 18px;
+  flex-wrap: nowrap;
+  gap: 4px 13px;
   margin-left: auto;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+.nav::-webkit-scrollbar { display: none; }
 
 .nav a {
   position: relative;
   padding: 6px 0;
-  font-size: 11px;
+  font-size: 9.5px;
   font-weight: 600;
-  letter-spacing: .12em;
+  letter-spacing: .07em;
   text-transform: uppercase;
+  white-space: nowrap;
   text-decoration: none;
   color: var(--ink-3);
 }
@@ -2267,14 +2270,22 @@ h2 {
   .nav a { font-size: 10px; letter-spacing: .08em; }
   .topbar { gap: 12px 18px; }
 }
-@media (max-width: 1500px) {
-  .topbar { gap: 10px 14px; padding: 9px var(--pad); }
-  .brand-text { font-size: 17px; }
-  .brand-text small { font-size: 8px; }
-  .nav { gap: 4px 11px; }
-  .nav a { font-size: 9.5px; letter-spacing: .06em; }
+@media (max-width: 1600px) {
+  .topbar { gap: 8px 12px; padding: 8px var(--pad); flex-wrap: nowrap; }
+  .brand-text { font-size: 16px; }
+  .brand-text small { font-size: 7.5px; }
+  .nav {
+    gap: 3px 9px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { font-size: 8.8px; letter-spacing: .04em; white-space: nowrap; }
+  .topbar-actions { gap: 6px; flex-shrink: 0; }
   .topbar-actions .btn span { display: none; }
-  .topbar-actions .btn { padding: 0 9px; }
+  .topbar-actions .btn { padding: 0 8px; }
+  .status-pill { padding: 0 7px; height: 26px; }
 }
 @media (max-width: 860px) {
   .faq-grid { grid-template-columns: 1fr; }
@@ -2676,3 +2687,25 @@ body.is-snake .snake-stage { border: 0; padding: 8px; }
   cursor: pointer;
 }
 .retry-btn:hover { border-color: var(--red); color: var(--red); }
+
+/* Flappy Kolibri */
+
+.flappy { background: var(--paper-2); padding-top: 34px; }
+.flappy-shell { max-width: 900px; margin: 0 auto; }
+.flappy-stage { padding: 14px; border: 2px solid var(--ink); background: #fff; }
+.flappy-canvas-wrap { display: flex; justify-content: center; }
+.flappy-canvas-wrap canvas {
+  display: block;
+  border: 1px solid var(--line);
+  background: #f7f3e8;
+  touch-action: none;
+  cursor: pointer;
+}
+body.is-flappy .topbar,
+body.is-flappy .test-note,
+body.is-flappy .footer,
+body.is-flappy .vogel-head,
+body.is-flappy .flappy > .hint { display: none !important; }
+body.is-flappy .section.flappy { padding: 0 !important; }
+body.is-flappy .flappy-shell { max-width: 100%; }
+body.is-flappy .flappy-stage { border: 0; padding: 8px; }

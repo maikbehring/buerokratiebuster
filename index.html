@@ -44,6 +44,7 @@
       <a href="#duell">Duell</a>
       <a href="#vogel">Vogel</a>
       <a href="#schlange">Schlange</a>
+      <a href="#flappy">Flappy</a>
     </nav>
     <div class="topbar-actions">
       <span class="status-pill" id="modePill"><i></i><span>Demo</span></span>
@@ -722,6 +723,34 @@
       <p class="hint">Pfeiltasten oder WASD steuern, Leertaste pausiert, R startet neu. Am Handy: wischen. Reines Spiel ohne Messwert.</p>
     </section>
 
+    <section class="section flappy" id="flappy">
+      <div class="vogel-head">
+        <p class="eyebrow"><span class="num">13</span> Flappy Kolibri · Stream-Spiel</p>
+        <span class="vogel-intro">Ein Kolibri aus ASCII-Zeichen fliegt durch Behördengänge. Leertaste oder Klick lässt ihn flattern – die Rohre in Rot sind zu vermeiden.</span>
+      </div>
+
+      <div class="flappy-shell">
+        <div class="flappy-stage">
+          <div class="snake-top">
+            <span class="snake-level" id="flappyLevel">Rohre</span>
+            <button class="bird-focus" id="flappyFocus" type="button" aria-pressed="false" title="Menü ausblenden">
+              <svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>
+              <span>Vollbild</span>
+            </button>
+            <span class="snake-scores"><b id="flappyScore">0</b> Rohre · Rekord <b id="flappyBest">0</b></span>
+          </div>
+          <div class="flappy-canvas-wrap">
+            <canvas id="flappyCanvas" aria-label="Flappy Kolibri: Spielfeld aus ASCII-Zeichen"></canvas>
+          </div>
+          <div class="snake-bar">
+            <button class="btn btn-primary" id="flappyStart" type="button">Flug starten</button>
+            <span class="snake-status" id="flappyStatus">Leertaste, Klick oder Tippen zum Start.</span>
+          </div>
+        </div>
+      </div>
+      <p class="hint">Leertaste, Pfeil hoch, Klick oder Tippen. Reines Spiel ohne Messwert – der Kolibri ist aus Zeichen gebaut, nicht aus Pixeln.</p>
+    </section>
+
     <section class="closing">
       <p class="eyebrow light"><span class="signal"></span> Die kurze Antwort</p>
       <h2>Für deutsche Texte führt an Kolibri kein Weg vorbei. Für die Prüfung dahinter ist DeepSeek die stärkere Wahl.</h2>
@@ -927,6 +956,8 @@
   <script src="birds-app.js"></script>
   <script src="snake.js"></script>
   <script src="snake-app.js"></script>
+  <script src="flappy.js"></script>
+  <script src="flappy-app.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
