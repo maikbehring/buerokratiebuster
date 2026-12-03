@@ -72,7 +72,17 @@ echo "→ Push nach $REGISTRY/$IMAGE_NAME:$TAG"
 docker push "$REGISTRY/$IMAGE_NAME:$TAG"
 
 echo "→ Erstelle Container $CONTAINER_ID mit dem neuen Image neu"
-mw container recreate "$CONTAINER_ID" -p "$PROJECT_ID" --pull --force
+# Achtung: `mw container recreate` behält die Umgebung. Ein späteres
+# `mw container update -e ...` ersetzt sie vollständig – deshalb setzen wir
+# die nötigen Variablen bei jedem Deploy erneut, sonst bindet der Server nur
+# an Loopback und nginx liefert 502.
+ENV_ARGS=(--env "PORT=4173" --env "HOST=0.0.0.0" --env "ALLOWED_HOSTS=$DOMAIN")
+if [ -n "${MITTWALD_API_KEY:-}" ]; then
+  ENV_ARGS+=(--env "MITTWALD_API_KEY=$MITTWALD_API_KEY")
+else
+  echo "  Hinweis: MITTWALD_API_KEY nicht gesetzt – Live-Modelle brauchen den Key im Browser."
+fi
+mw container update "$CONTAINER_ID" -p "$PROJECT_ID" "${ENV_ARGS[@]}" --recreate
 
 echo "→ Prüfe https://$DOMAIN/"
 code=""
