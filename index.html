@@ -35,6 +35,7 @@
       <a href="#kandidaten">Modelle</a>
       <a href="#katalog">Testkatalog</a>
       <a href="#arena">Arena</a>
+      <a href="#needle">Needle-Test</a>
       <a href="#chat">Chat</a>
       <a href="#werkzeuge">Werkzeuge</a>
       <a href="#ergebnis">Ergebnis</a>
@@ -253,9 +254,127 @@
       </div>
     </section>
 
+    <section class="section needle" id="needle">
+      <div class="section-head">
+        <p class="eyebrow"><span class="num">04</span> Needle-in-a-Haystack</p>
+        <div class="section-title-row">
+          <h2>Ein Code.<br><span class="serif-em">Eine Million Ticket-Token.</span></h2>
+          <p class="section-intro">Ein synthetisches Archiv aus fiktiven Hosting-Tickets, darin versteckt ein Wiederherstellungscode. Prozedural aus einem Seed erzeugt, serverseitig gebaut, nie vollständig an den Browser ausgeliefert. Gemessen wird, ob ein Modell die Nadel im Heuhaufen findet – und wie lange es dafür braucht.</p>
+        </div>
+      </div>
+
+      <div class="needle-shell">
+        <div class="needle-toolbar">
+          <label class="field">
+            <span class="field-label">Kontextlänge</span>
+            <select id="needleContext">
+              <option value="8000">8.000 Token</option>
+              <option value="32000" selected>32.000 Token</option>
+              <option value="64000">64.000 Token</option>
+              <option value="128000">128.000 Token</option>
+              <option value="256000">256.000 Token</option>
+              <option value="500000">500.000 Token</option>
+              <option value="750000">750.000 Token</option>
+              <option value="1000000">1.000.000 Token</option>
+              <option value="custom">Benutzerdefiniert …</option>
+            </select>
+          </label>
+          <label class="field field-narrow" id="needleCustomWrap" hidden>
+            <span class="field-label">Token</span>
+            <input id="needleCustom" type="number" min="4000" max="1000000" step="1000" value="100000">
+          </label>
+          <label class="field">
+            <span class="field-label">Schwierigkeit</span>
+            <select id="needleDifficulty">
+              <option value="easy" selected>Easy – eindeutige Needle</option>
+              <option value="medium">Medium – Ablenkungscodes</option>
+              <option value="hard">Hard – zwei Informationen</option>
+              <option value="expert">Expert – logisch verknüpft</option>
+            </select>
+          </label>
+          <label class="field field-narrow">
+            <span class="field-label">Seed</span>
+            <input id="needleSeed" type="number" min="1" max="999999" value="4711">
+          </label>
+          <button class="btn btn-primary" id="needleRun" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>
+            Test starten
+          </button>
+          <button class="btn btn-ghost" id="needleCancel" type="button" disabled>Abbrechen</button>
+        </div>
+
+        <div class="needle-position">
+          <label class="needle-slider">
+            <span class="field-label">Needle-Position <b id="needlePosValue">50 %</b></span>
+            <input type="range" id="needlePosition" min="0" max="100" value="50" step="5">
+          </label>
+          <p class="hint" id="needleStatus">Bereit. Die Frage lautet je nach Test: „Wie lautet der Wiederherstellungscode für das Projekt …?“</p>
+        </div>
+
+        <div class="needle-models" id="needleModels"></div>
+
+        <div class="needle-matrix-wrap">
+          <div class="needle-matrix-head">
+            <span>Kontextfenster</span>
+            <span class="needle-timer" id="needleTimer">0,0 s</span>
+          </div>
+          <div class="needle-matrix" id="needleMatrix" role="img" aria-label="Position der Needle im Testtext"></div>
+          <div class="needle-legend">
+            <span><i class="sw grey"></i>Testtext</span>
+            <span><i class="sw yellow"></i>Needle</span>
+            <span><i class="sw green"></i>gefunden</span>
+            <span><i class="sw red"></i>nicht gefunden</span>
+          </div>
+        </div>
+
+        <details class="needle-preview" id="needlePreviewBox" hidden>
+          <summary>Vorschau rund um die Needle</summary>
+          <pre class="needle-preview-text" id="needlePreview"></pre>
+        </details>
+
+        <div class="needle-results" id="needleResults" aria-live="polite"></div>
+
+        <div class="needle-next">
+          <div>
+            <h3>Automatischer Benchmark</h3>
+            <p>Mehrere Kontextlängen und Positionen mit unterschiedlichen Seeds. Läuft nacheinander, um Rate-Limits zu schonen; zwischen den Modellen wird geduldig gewartet. Ergebnisse als Heatmap, Export als JSON und CSV.</p>
+          </div>
+          <div class="batch-controls">
+            <label class="field">
+              <span class="field-label">Kontextlängen</span>
+              <input id="batchContexts" type="text" value="8000,32000,128000" placeholder="8000,32000,128000">
+            </label>
+            <label class="field">
+              <span class="field-label">Positionen (%)</span>
+              <input id="batchPositions" type="text" value="10,50,90" placeholder="10,50,90">
+            </label>
+            <label class="field field-narrow">
+              <span class="field-label">Wiederholungen</span>
+              <input id="batchRepeats" type="number" min="1" max="5" value="1">
+            </label>
+            <div class="batch-actions">
+              <button class="btn btn-primary" id="batchStart" type="button">Benchmark starten</button>
+              <button class="btn btn-ghost" id="batchCancel" type="button" disabled>Abbrechen</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="heatmap" id="heatmap" hidden></div>
+
+        <div class="batch-export" id="batchExport" hidden>
+          <button class="btn btn-ghost btn-sm" id="exportJson" type="button">Ergebnisse als JSON</button>
+          <button class="btn btn-ghost btn-sm" id="exportCsv" type="button">Ergebnisse als CSV</button>
+          <span class="batch-count" id="batchCount"></span>
+        </div>
+
+
+        <p class="hint">Alle Texte und Codes sind frei erfunden. Die Tokenzahlen sind Schätzungen, kein exakter Tokenizer-Count. Läufe über 1 Million Token sind nicht vorgesehen.</p>
+      </div>
+    </section>
+
     <section class="section chat" id="chat">
       <div class="section-head">
-        <p class="eyebrow"><span class="num">04</span> Der Chat</p>
+        <p class="eyebrow"><span class="num">05</span> Der Chat</p>
         <div class="section-title-row">
           <h2>Drei Stimmen.<br><span class="serif-em">Ein Gespräch.</span></h2>
           <p class="section-intro">Chatte mit den drei Modellen – jede Rolle mit eigenem Ton: Amtsdeutsch aus Espelkamp, ein erfahrener Senior und ein schneller Junior aus Hangzhou. Bescheid als PDF anhängen und dazu fragen. Die Rollen sind fiktiv, keine offiziellen Kanäle.</p>
@@ -310,7 +429,7 @@
 
     <section class="section tools" id="werkzeuge">
       <div class="section-head">
-        <p class="eyebrow"><span class="num">05</span> Bürgeramt-Werkzeuge</p>
+        <p class="eyebrow"><span class="num">06</span> Bürgeramt-Werkzeuge</p>
         <div class="section-title-row">
           <h2>Frist im Blick.<br><span class="serif-em">Unterlagen im Griff.</span></h2>
           <p class="section-intro">Zwei Werkzeuge ohne KI: ein Fristenrechner nach § 187/193 BGB und Checklisten für die häufigsten Anliegen im Bürgerbüro Espelkamp.</p>
@@ -362,7 +481,7 @@
 
     <section class="section" id="ergebnis">
       <div class="section-head">
-        <p class="eyebrow"><span class="num">06</span> Das Ergebnis</p>
+        <p class="eyebrow"><span class="num">07</span> Das Ergebnis</p>
         <div class="section-title-row">
           <h2>Kein Bauchgefühl.<br><span class="serif-em">Ein Raster.</span></h2>
           <p class="section-intro">Das Erwartungsbild sagt, was die Modellprofile vermuten lassen. Die Messung entsteht erst, wenn Sie Antworten bewerten. Beides wird klar getrennt – keine Zahl ohne Daten.</p>
@@ -402,7 +521,7 @@
 
     <section class="section method" id="methodik">
       <div class="section-head">
-        <p class="eyebrow"><span class="num">08</span> Die Methodik</p>
+        <p class="eyebrow"><span class="num">09</span> Die Methodik</p>
         <div class="section-title-row">
           <h2>Wie wir <span class="serif-em">messen</span>.</h2>
           <p class="section-intro">Sechs Dimensionen, feste Gewichte, einheitliche Parameter. Dazu automatische Messwerte, die zeigen, was ein Text tut – nicht, ob er stimmt.</p>
@@ -468,7 +587,7 @@
 
     <section class="section" id="diagnose">
       <div class="section-head">
-        <p class="eyebrow"><span class="num">07</span> Die Sprachdiagnostik</p>
+        <p class="eyebrow"><span class="num">08</span> Die Sprachdiagnostik</p>
         <div class="section-title-row">
           <h2>Klingt es deutsch?<br><span class="serif-em">Denkt es kurz?</span></h2>
           <p class="section-intro">Zwei Kolibri-Versprechen lassen sich automatisch prüfen: Antworten, die wie Deutsch klingen statt wie eine Übersetzung – und kürzeres Denken. Die Diagnose liest nur die bereits gespeicherten Antworten der gewählten Aufgabe. Keine KI, keine Kosten.</p>
@@ -690,6 +809,7 @@
   <script src="deadline.js"></script>
   <script src="data.js"></script>
   <script src="quality.js"></script>
+  <script src="needle.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

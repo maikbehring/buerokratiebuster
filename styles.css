@@ -2266,6 +2266,8 @@ h2 {
   padding: 22px;
   border: 1px solid var(--line);
   background: var(--paper-2);
+}
+}
 .diag-task {
   display: flex;
   align-items: baseline;
@@ -2311,4 +2313,124 @@ h2 {
 .diag-warning { padding: 10px 12px; border-left: 3px solid var(--red); background: var(--paper-2); color: var(--ink) !important; }
 @media (max-width: 960px) {
   .diag-grid { grid-template-columns: 1fr; }
+}
+
+/* Needle-in-a-Haystack */
+
+.needle { background: var(--paper); }
+.needle-shell { max-width: var(--page); margin: 0 auto; }
+.needle-toolbar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 120px auto auto;
+  gap: 12px;
+  align-items: end;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+}
+.needle-toolbar .field-narrow { min-width: 0; }
+.needle .field-label { color: var(--ink-3); }
+.needle .field select,
+.needle .field input,
+.needle .field textarea {
+  border: 1px solid var(--line-dark);
+  background: #fff;
+  color: var(--ink);
+}
+.needle .field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%233f4d44' stroke-width='1.4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+.needle .field select:focus,
+.needle .field input:focus { border-color: var(--red); outline: none; }
+.needle .field select option { background: #fff; color: var(--ink); }
+.needle-position { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin: 18px 0 6px; }
+.needle-slider { flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px; }
+.needle-slider input { width: 100%; accent-color: var(--red); }
+.needle-position .hint { flex: 1 1 360px; margin: 0; }
+.needle-position .hint.is-error { color: var(--red); font-weight: 600; }
+.needle-models { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+.needle-model {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--model);
+  background: #fff;
+}
+.needle-model.is-unsupported { opacity: .58; border-top-style: dashed; }
+.needle-model header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.needle-model-name { margin: 0; font-family: var(--serif); font-size: 17px; font-weight: 600; }
+.needle-model-limit { margin: 2px 0 0; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.needle-status {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 8.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--muted); white-space: nowrap;
+}
+.needle-status i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.needle-status.is-live { color: var(--red); }
+.needle-status.is-ok { color: #3d6b4f; }
+.needle-status.is-fail { color: var(--red); }
+.needle-status.is-error { color: #8a6d3b; }
+.needle-status.is-off { color: var(--line-dark); }
+.needle-answer {
+  min-height: 46px;
+  margin: 12px 0;
+  padding: 9px 11px;
+  background: var(--paper-2);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.needle-answer.is-streaming { border-left: 3px solid var(--red); }
+.needle-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin: 0; }
+.needle-metrics div { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; border-top: 1px solid var(--line); padding-top: 4px; }
+.needle-metrics dt { font-size: 8px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.needle-metrics dd { margin: 0; font-family: var(--mono); font-size: 10px; }
+.needle-matrix-wrap { margin-top: 22px; padding: 14px 16px; border: 1px solid var(--line); background: #fff; }
+.needle-matrix-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.needle-timer { font-family: var(--mono); font-size: 12px; color: var(--ink); }
+.needle-matrix { display: grid; grid-template-columns: repeat(40, minmax(0, 1fr)); gap: 3px; }
+.needle-cell { display: block; aspect-ratio: 3 / 1; min-height: 10px; background: var(--paper-3); }
+.needle-cell.is-needle { background: #e0b23b; box-shadow: 0 0 0 1px #a87c10; }
+.needle-cell.is-found { background: #3d6b4f; }
+.needle-cell.is-missed { background: var(--red); }
+.needle-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 9px; font-size: 9.5px; color: var(--muted); }
+.needle-legend .sw { display: inline-block; width: 9px; height: 9px; margin-right: 4px; vertical-align: -1px; }
+.needle-legend .grey { background: var(--paper-3); }
+.needle-legend .yellow { background: #e0b23b; }
+.needle-legend .green { background: #3d6b4f; }
+.needle-legend .red { background: var(--red); }
+.needle-preview { margin-top: 18px; border: 1px solid var(--line); background: #fff; }
+.needle-preview summary { padding: 10px 14px; cursor: pointer; font-size: 11px; font-weight: 600; }
+.needle-preview-text { max-height: 220px; overflow: auto; margin: 0; padding: 0 14px 14px; font-family: var(--mono); font-size: 10px; line-height: 1.55; white-space: pre-wrap; color: var(--ink-3); }
+.needle-results { margin-top: 22px; }
+.needle-answer-note { margin: 0 0 10px; font-size: 11px; color: var(--ink-3); }
+.needle-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); font-size: 10.5px; }
+.needle-table th, .needle-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+.needle-table th { font-size: 8px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); }
+.needle-table td.mono, .needle-table .mono { font-family: var(--mono); overflow-wrap: anywhere; }
+.needle-table tr.is-ok td:nth-child(2) { color: #3d6b4f; font-weight: 700; }
+.needle-table tr.is-fail td:nth-child(2) { color: var(--red); font-weight: 700; }
+.needle-code { font-family: var(--mono); font-size: 9px; color: var(--muted); }
+.needle-next { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 24px; margin-top: 30px; padding-top: 22px; border-top: 2px solid var(--ink); }
+.needle-next h3 { margin: 0 0 6px; font-family: var(--serif); font-size: 22px; }
+.needle-next p { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-3); }
+.batch-controls { display: grid; grid-template-columns: 1fr 1fr 90px; gap: 10px; align-items: end; }
+.batch-actions { grid-column: 1 / -1; display: flex; gap: 10px; }
+.heatmap { margin-top: 22px; }
+.heat-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; font-size: 9.5px; color: var(--muted); }
+.heat-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; }
+.heat-grids { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.heat-grid { border: 1px solid var(--line); background: #fff; padding: 12px; }
+.heat-grid h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 15px; border-bottom: 2px solid var(--model); padding-bottom: 5px; }
+.heat-grid table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.heat-grid th { font-size: 8px; font-weight: 600; color: var(--muted); text-align: center; padding: 3px; }
+.heat-grid th[scope="row"] { text-align: left; width: 44px; }
+.heat-cell { text-align: center; padding: 6px 2px; font-family: var(--mono); font-size: 9px; font-weight: 700; color: #fff; background: var(--heat, var(--paper-3)); border: 2px solid #fff; }
+.heat-cell.is-empty { background: var(--paper-2); color: var(--muted); }
+.batch-export { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.batch-count { font-size: 10px; color: var(--muted); margin-left: auto; }
+@media (max-width: 1000px) {
+  .needle-toolbar { grid-template-columns: 1fr 1fr; }
+  .needle-models,
+  .heat-grids { grid-template-columns: 1fr; }
+  .needle-next { grid-template-columns: 1fr; }
 }

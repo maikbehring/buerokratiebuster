@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased – Needle-in-a-Haystack
+
+### Neu
+
+- **Testgenerator** (`haystack.mjs`): fiktive Hosting-Support-Tickets aus 13
+  Themen, prozedural aus einem Seed. Vier Schwierigkeitsgrade – Easy, Medium
+  (Ablenkungscodes), Hard (Code + Bucket), Expert (Code aus drei Hinweisen) –
+  und Position der Needle von 0 bis 100 %.
+- **Serverlogik** (`haystack-server.mjs`): verifizierte Kontextlimits,
+  unterstützte Modelle je Länge, frischer Einzelturn pro Lauf, einheitliches
+  Token-Budget, Vorschau nur als Ausschnitt.
+- **Endpunkte**: `POST /api/haystack/generate`, `GET /api/haystack/preview`,
+  `POST /api/haystack/run` (Streaming, Abbruch, Timeout, Rate-Limit).
+- **Frontend**: eigene Sektion „04 Needle-in-a-Haystack“ mit Modellkarten,
+  Matrix, Live-Timer, Ergebnistabelle, Batch-Modus, Heatmap und CSV-/JSON-Export.
+- Kontext über dem Limit wird als „nicht unterstützt“ ausgewiesen, für Qwen
+  ab über 256.000 Token. Tokenzahlen sind Schätzungen.
+- 26 neue Tests (Generator, Serverlogik, API-Routen).
+
 ## Unreleased – Sprachdiagnostik
 
 ### Neu

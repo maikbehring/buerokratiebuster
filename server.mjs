@@ -17,6 +17,15 @@ import { realpath, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { extractPdfText, countPdfPages, PdfError } from "./pdf.mjs";
+import {
+  generateTest,
+  previewAround,
+  requestFor,
+  evaluate,
+  computeCost,
+  loadPrices,
+  modelProfile,
+} from "./haystack-server.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_REAL = await realpath(ROOT);
@@ -130,6 +139,9 @@ setInterval(() => {
   }
   for (const [ip, entry] of ocrRate) {
     if (entry.reset < now) ocrRate.delete(ip);
+  }
+  for (const [ip, entry] of needleRate) {
+    if (entry.reset < now) needleRate.delete(ip);
   }
 }, 60000).unref();
 
@@ -557,6 +569,281 @@ async function handleChat(req, res) {
   }
 }
 
+/* ----------------------------------------------------------------------
+   Needle-in-a-Haystack
+   ---------------------------------------------------------------------- */
+
+const needleRate = new Map();
+const NEEDLE_MAX_RATE = 30; // Requests pro Minute
+const NEEDLE_MAX_CONCURRENT = 3;
+let needleConcurrent = 0;
+
+function needleLimit(ip) {
+  const now = Date.now();
+  const entry = needleRate.get(ip) || { count: 0, reset: now + 60_000 };
+  if (entry.reset < now) {
+    entry.count = 0;
+    entry.reset = now + 60_000;
+  }
+  entry.count += 1;
+  needleRate.set(ip, entry);
+  return entry.count <= NEEDLE_MAX_RATE;
+}
+
+function needleKey(req) {
+  const header = req.headers["x-mittwald-key"];
+  return (Array.isArray(header) ? header[0] : header || "").trim();
+}
+
+function needleContext(value) {
+  const requested = Number.parseInt(value, 10);
+  const allowed = 4000;
+  const max = 1_000_000;
+  return Number.isFinite(requested) ? Math.min(Math.max(requested, allowed), max) : 32_000;
+}
+
+async function handleHaystackGenerate(req, res) {
+  if (!needleLimit(req.socket.remoteAddress || "local")) {
+    return sendJson(res, 429, { error: { message: "Zu viele Test-Anfragen. Bitte eine Minute warten." } });
+  }
+  let payload;
+  try {
+    payload = JSON.parse(await readBody(req, 64_000));
+  } catch {
+    return sendJson(res, 400, { error: { message: "Ungültiges JSON." } });
+  }
+
+  const contextTokens = needleContext(payload?.contextTokens);
+  const seed = Number.isFinite(Number(payload?.seed)) ? Number(payload.seed) : Date.now() % 100_000;
+  const difficulty = String(payload?.difficulty || "easy");
+  const position = Math.min(1, Math.max(0, Number(payload?.position) ?? 0.5));
+
+  try {
+    const test = generateTest({ seed, contextTokens, difficulty, position });
+    const preview = previewAround(test, position, 900);
+    const prices = loadPrices();
+    return sendJson(res, 200, {
+      ...test,
+      preview,
+      prices: { configured: Object.keys(prices).length > 0 },
+    });
+  } catch (error) {
+    console.error("Haystack-Generierung:", error?.message || error);
+    return sendJson(res, 500, { error: { message: "Testtext konnte nicht erzeugt werden." } });
+  }
+}
+
+async function handleHaystackPreview(req, res, url) {
+  if (!needleLimit(req.socket.remoteAddress || "local")) {
+    return sendJson(res, 429, { error: { message: "Zu viele Test-Anfragen. Bitte eine Minute warten." } });
+  }
+  const seed = Number(url.searchParams.get("seed") || 1);
+  const contextTokens = needleContext(url.searchParams.get("contextTokens"));
+  const difficulty = String(url.searchParams.get("difficulty") || "easy");
+  const position = Math.min(1, Math.max(0, Number(url.searchParams.get("position")) || 0.5));
+  try {
+    const test = generateTest({ seed, contextTokens, difficulty, position });
+    return sendJson(res, 200, previewAround(test, position, 900));
+  } catch {
+    return sendJson(res, 500, { error: { message: "Vorschau nicht möglich." } });
+  }
+}
+
+/**
+ * Startet einen Lauf und streamt Ereignisse als SSE:
+ *   { type: "start", model, requestId, params }
+ *   { type: "delta", text }
+ *   { type: "usage", usage, cost }
+ *   { type: "done", result }  oder  { type: "error", message, code }
+ */
+async function handleHaystackRun(req, res) {
+  const ip = req.socket.remoteAddress || "local";
+  if (!needleLimit(ip)) {
+    return sendJson(res, 429, { error: { message: "Zu viele Test-Anfragen. Bitte eine Minute warten." } });
+  }
+  let payload;
+  try {
+    payload = JSON.parse(await readBody(req, 64_000));
+  } catch {
+    return sendJson(res, 400, { error: { message: "Ungültiges JSON." } });
+  }
+
+  const apiKey = needleKey(req) || ENV_KEY;
+  if (!apiKey) {
+    return sendJson(res, 401, { error: { message: "Kein API-Key. Bitte im Browser hinterlegen oder MITTWALD_API_KEY setzen." } });
+  }
+
+  const modelId = String(payload?.modelId || "");
+  const profile = modelProfile(modelId);
+  if (!profile) {
+    return sendJson(res, 400, { error: { message: "Unbekanntes Modell." } });
+  }
+  const contextTokens = needleContext(payload?.contextTokens);
+  const seed = Number.isFinite(Number(payload?.seed)) ? Number(payload.seed) : 12345;
+  const difficulty = String(payload?.difficulty || "easy");
+  const rawPosition = Number(payload?.position);
+  const position = Number.isFinite(rawPosition) ? Math.min(1, Math.max(0, rawPosition)) : 0.5;
+
+  let test;
+  let upstreamBody;
+  try {
+    test = generateTest({ seed, contextTokens, difficulty, position });
+    upstreamBody = requestFor(test, modelId, contextTokens);
+  } catch (error) {
+    if (error.code === "CONTEXT_UNSUPPORTED") {
+      return sendJson(res, 422, {
+        error: { message: error.message, code: "CONTEXT_UNSUPPORTED" },
+      });
+    }
+    return sendJson(res, 500, { error: { message: "Anfrage konnte nicht gebaut werden." } });
+  }
+
+  if (needleConcurrent >= NEEDLE_MAX_CONCURRENT) {
+    return sendJson(res, 429, {
+      error: { message: "Zu viele gleichzeitige Läufe. Bitte warten, bis ein Test abgeschlossen ist." },
+    });
+  }
+
+  needleConcurrent += 1;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), Number(process.env.HAYSTACK_TIMEOUT_MS || 600_000));
+  res.on("close", () => {
+    if (!res.writableEnded) controller.abort();
+  });
+
+  securityHeaders(res);
+  res.writeHead(200, {
+    "Content-Type": "text/event-stream; charset=utf-8",
+    "Cache-Control": "no-cache, no-transform",
+    Connection: "keep-alive",
+    "X-Accel-Buffering": "no",
+  });
+  res.flushHeaders?.();
+
+  const send = (event) => {
+    if (!res.writableEnded) res.write(`data: ${JSON.stringify(event)}\n\n`);
+  };
+
+  const startedAt = Date.now();
+  send({
+    type: "start",
+    model: modelId,
+    params: {
+      seed,
+      contextTokens,
+      difficulty,
+      position,
+      apiModel: profile.apiId,
+      temperature: profile.sampling.temperature,
+      top_p: profile.sampling.top_p,
+      top_k: profile.sampling.top_k ?? null,
+      chat_template_kwargs: profile.chatTemplateKwargs,
+      max_tokens: upstreamBody.max_tokens,
+      words: test.words,
+      estTokens: test.tokens[modelId],
+      tokensEstimated: true,
+    },
+  });
+
+  try {
+    const upstream = await fetch(`${BASE_URL}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify(upstreamBody),
+      signal: controller.signal,
+    });
+
+    if (!upstream.ok) {
+      const text = await upstream.text().catch(() => "");
+      send({ type: "error", message: extractUpstreamError(text, upstream.status), code: `HTTP_${upstream.status}` });
+      res.end();
+      return;
+    }
+    if (!upstream.body) {
+      send({ type: "error", message: "Upstream hat keinen Stream geliefert.", code: "NO_BODY" });
+      res.end();
+      return;
+    }
+
+    const reader = upstream.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let answer = "";
+    let usage = null;
+    let ttft = null;
+    let reasoning = "";
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() || "";
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line.startsWith("data:")) continue;
+        const data = line.slice(5).trim();
+        if (data === "[DONE]") continue;
+        let chunk;
+        try {
+          chunk = JSON.parse(data);
+        } catch {
+          continue;
+        }
+        if (chunk.error) {
+          send({ type: "error", message: String(chunk.error.message || "Upstream-Fehler"), code: "STREAM_ERROR" });
+          continue;
+        }
+        const choice = chunk.choices?.[0];
+        const reasoningDelta = choice?.delta?.reasoning;
+        if (reasoningDelta) reasoning += reasoningDelta;
+        const delta = choice?.delta?.content;
+        if (delta) {
+          if (ttft === null) ttft = Date.now() - startedAt;
+          answer += delta;
+          send({ type: "delta", text: delta });
+        }
+        if (chunk.usage) usage = chunk.usage;
+      }
+    }
+
+    const elapsed = Date.now() - startedAt;
+    const outputTokens = usage?.completion_tokens ?? null;
+    const evaluation = evaluate(test, answer);
+    const cost = computeCost(modelId, usage);
+    send({
+      type: "done",
+      result: {
+        ...evaluation,
+        ttft,
+        elapsed,
+        usage: usage
+          ? {
+              prompt_tokens: usage.prompt_tokens ?? null,
+              completion_tokens: usage.completion_tokens ?? null,
+              total_tokens: usage.total_tokens ?? null,
+            }
+          : null,
+        tokensPerSecond: outputTokens && elapsed ? Number(((outputTokens / elapsed) * 1000).toFixed(2)) : null,
+        cost,
+        reasoningChars: reasoning.length,
+      },
+    });
+    res.end();
+  } catch (error) {
+    const aborted = error?.name === "AbortError";
+    send({
+      type: "error",
+      message: aborted ? "Der Lauf wurde abgebrochen oder hat zu lange gedauert." : `Fehler: ${error.message}`,
+      code: aborted ? "ABORTED" : "REQUEST_FAILED",
+    });
+    res.end();
+  } finally {
+    clearTimeout(timeout);
+    needleConcurrent -= 1;
+  }
+}
+
 async function handleStatic(req, res, pathname) {
   let decoded;
   try {
@@ -678,6 +965,45 @@ const server = createServer(async (req, res) => {
         return sendJson(res, 415, { error: { message: "Content-Type muss application/pdf sein." } });
       }
       return handleOcr(req, res);
+    }
+
+    if (pathname === "/api/haystack/generate") {
+      if (req.method !== "POST") {
+        res.setHeader("Allow", "POST");
+        return sendJson(res, 405, { error: { message: "Nur POST ist erlaubt." } });
+      }
+      if (!isAllowedApiRequest(req)) {
+        return sendJson(res, 403, { error: { message: "Origin oder Host nicht erlaubt." } });
+      }
+      if (!isJsonContentType(req)) {
+        return sendJson(res, 415, { error: { message: "Content-Type muss application/json sein." } });
+      }
+      return handleHaystackGenerate(req, res);
+    }
+
+    if (pathname === "/api/haystack/preview") {
+      if (req.method !== "GET") {
+        res.setHeader("Allow", "GET");
+        return sendJson(res, 405, { error: { message: "Nur GET ist erlaubt." } });
+      }
+      if (!isAllowedApiRequest(req)) {
+        return sendJson(res, 403, { error: { message: "Origin oder Host nicht erlaubt." } });
+      }
+      return handleHaystackPreview(req, res, url);
+    }
+
+    if (pathname === "/api/haystack/run") {
+      if (req.method !== "POST") {
+        res.setHeader("Allow", "POST");
+        return sendJson(res, 405, { error: { message: "Nur POST ist erlaubt." } });
+      }
+      if (!isAllowedApiRequest(req)) {
+        return sendJson(res, 403, { error: { message: "Origin oder Host nicht erlaubt." } });
+      }
+      if (!isJsonContentType(req)) {
+        return sendJson(res, 415, { error: { message: "Content-Type muss application/json sein." } });
+      }
+      return handleHaystackRun(req, res);
     }
 
     if (pathname.startsWith("/api/")) {

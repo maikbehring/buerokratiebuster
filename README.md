@@ -87,13 +87,14 @@ Es baut mit `Dockerfile.deploy` über normales `docker build`, pusht in die Proj
 1. **Testkatalog** – zwölf fiktive Fälle mit Ausgangstext, Auftrag, Prüfpunkten und bekannten Fallstricken.
 2. **Arena** – eine Aufgabe auswählen, Denktiefe setzen, alle drei Modelle parallel befragen. Die Antworten streamen live ein.
 3. **Bewerten** – jede Antwort über sechs Dimensionen (Fachlichkeit, Deutsch, Vollständigkeit, Struktur, Ton, Quellenbindung) mit 1–5 bewerten.
-4. **Chat** – drei fiktive Rollen im Gespräch: Kolibri als Amtmann Dr. Klaus-Dieter Hoffmann im Bürgerbüro der Stadt Espelkamp (Amtsdeutsch, öffentlich zugängliche Kontakt- und Leistungsdaten), DeepSeek als Li Wei (Senior Developer) und Qwen als Chen Yu (Junior Developer). Mehrere Nachrichten, Streaming, Verlauf löschen; der Verlauf bleibt im Browser. Der Chat kennt Datum und Uhrzeit (Deutschland und Hangzhou). Bescheide lassen sich als PDF anhängen – mit Textebene oder per OCR (GLM-OCR, bis 30 Seiten) – und dazu befragen (Fristen, einfache Erklärung, fehlende Unterlagen).
-5. **Werkzeuge** – Fristenrechner nach § 187/188/193 BGB (Feiertage je Bundesland) und Checklisten für Personalausweis, Reisepass, Anmeldung und Führerschein. Beides ohne KI; Checklisten-Fortschritt bleibt lokal.
-6. **Ergebnis** – gewichteter Gesamtwert, Stärkeprofil als Radar, Vergleich je Aufgabe. Ohne Bewertungen bleibt der Bereich leer; es gibt keine erfundenen Messwerte.
-7. **Export** – Lauf als Markdown, Testkatalog als JSON.
-8. **Stimmen aus der Praxis** – anonymisierte Zusammenfassung einer öffentlichen Diskussion (Dezember 2026): Anbieterangaben, Kritik und Einordnung, ohne Personen- oder Firmennamen.
-9. **Sprachdiagnostik** – prüft automatisch zwei Kolibri-Versprechen: Deutsch-Index (Funktionswörter, englische Floskeln, Wortschatz) und Denkökonomie im Vergleich der Modelle. Dazu ein Namenstest gegen den Bewertungs-Bias. Ohne Noten, ohne KI.
-10. **FAQ** – zehn offene Fragen pro Modell (DeepSeek V4.1 Flash, Kolibri 1.1) für den Live-Talk, ohne Antworten.
+4. **Needle-in-a-Haystack** – synthetisches Archiv aus fiktiven Hosting-Tickets (prozedural aus einem Seed, 13 Themen), darin ein versteckter Wiederherstellungscode. Kontext von 8.000 bis 1.000.000 Token, vier Schwierigkeitsgrade, Needle-Positions-Slider. Der Text wird serverseitig erzeugt und nie vollständig an den Browser ausgeliefert. Alle drei Modelle bekommen denselben Text und dieselbe Frage parallel; gemessen werden Exact Match, TTFT, Gesamtzeit, Token und Token/s. Dazu ein Batch-Benchmark mit Heatmap und JSON-/CSV-Export. Qwen hat 256.000 Token Limit und wird darüber als „nicht unterstützt“ markiert. Tokenzahlen sind Schätzungen.
+5. **Chat** – drei fiktive Rollen im Gespräch: Kolibri als Amtmann Dr. Klaus-Dieter Hoffmann im Bürgerbüro der Stadt Espelkamp (Amtsdeutsch, öffentlich zugängliche Kontakt- und Leistungsdaten), DeepSeek als Li Wei (Senior Developer) und Qwen als Chen Yu (Junior Developer). Mehrere Nachrichten, Streaming, Verlauf löschen; der Verlauf bleibt im Browser. Der Chat kennt Datum und Uhrzeit (Deutschland und Hangzhou). Bescheide lassen sich als PDF anhängen – mit Textebene oder per OCR (GLM-OCR, bis 30 Seiten) – und dazu befragen (Fristen, einfache Erklärung, fehlende Unterlagen).
+6. **Werkzeuge** – Fristenrechner nach § 187/188/193 BGB (Feiertage je Bundesland) und Checklisten für Personalausweis, Reisepass, Anmeldung und Führerschein. Beides ohne KI; Checklisten-Fortschritt bleibt lokal.
+7. **Ergebnis** – gewichteter Gesamtwert, Stärkeprofil als Radar, Vergleich je Aufgabe. Ohne Bewertungen bleibt der Bereich leer; es gibt keine erfundenen Messwerte.
+8. **Export** – Lauf als Markdown, Testkatalog als JSON.
+9. **Stimmen aus der Praxis** – anonymisierte Zusammenfassung einer öffentlichen Diskussion (Dezember 2026): Anbieterangaben, Kritik und Einordnung, ohne Personen- oder Firmennamen.
+10. **Sprachdiagnostik** – prüft automatisch zwei Kolibri-Versprechen: Deutsch-Index (Funktionswörter, englische Floskeln, Wortschatz) und Denkökonomie im Vergleich der Modelle. Dazu ein Namenstest gegen den Bewertungs-Bias. Ohne Noten, ohne KI.
+11. **FAQ** – zehn offene Fragen pro Modell (DeepSeek V4.1 Flash, Kolibri 1.1) für den Live-Talk, ohne Antworten.
 
 ### Demo vs. Live
 
@@ -123,6 +124,9 @@ BürokratieBuster/
 ├── data.js             Modelle, 12 Aufgaben, Raster, Demo-Texte, Checklisten
 ├── deadline.js         Fristenrechner nach §§ 187/188/193 BGB
 ├── quality.js          Sprachdiagnostik (Deutsch-Index, Denkökonomie)
+├── needle.js           Needle-Test im Browser (Matrix, Heatmap, Export)
+├── haystack.mjs        Prozeduraler Ticket- und Needle-Generator
+├── haystack-server.mjs Modellprofile, Limits, Anfragen, Kosten
 ├── app.js              Rendering, Streaming, Kennzahlen, Bewertung, Export
 ├── pdf.mjs             PDF-Text-Extraktion ohne Dependencies
 ├── server.mjs          Static-Server + API-Proxy (Node, ohne Dependencies)
