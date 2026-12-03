@@ -79,3 +79,59 @@ test("Feiertage: Ostern, NRW und Sachsen", () => {
   assert.equal(bund["2026-10-03"], "Tag der Deutschen Einheit");
   assert.equal(bund["2026-06-04"], undefined);
 });
+
+test("Postzugang: Bekanntgabe am vierten Tag nach Aufgabe zur Post", () => {
+  // Katalogfall 02: zur Post am Fr 27.11.2026 → bekanntgegeben Di 01.12.2026.
+  // Fristende Fr 01.01.2027 ist Neujahr, danach Wochenende → Mo 04.01.2027.
+  const result = calculateDeadline({ date: "2026-11-27", count: 1, unit: "months", state: "NW", postal: true });
+  assert.equal(result.posted, "2026-11-27");
+  assert.equal(result.event, "2026-12-01");
+  assert.equal(result.start, "2026-12-02");
+  assert.equal(result.rawEnd, "2027-01-01");
+  assert.equal(result.end, "2027-01-04");
+  assert.equal(result.reason, "Neujahr");
+});
+
+test("Postzugang: Katalogfall 01 endet am 18.12.2026", () => {
+  const result = calculateDeadline({ date: "2026-11-14", count: 1, unit: "months", state: "NW", postal: true });
+  assert.equal(result.event, "2026-11-18");
+  assert.equal(result.end, "2026-12-18");
+});
+
+test("Postzugang: der Fiktionstag selbst wird nicht verschoben (vorsichtige Frist)", () => {
+  // Zur Post am Mi 25.11.2026 → vierter Tag ist So 29.11.2026.
+  const result = calculateDeadline({ date: "2026-11-25", count: 2, unit: "weeks", state: "NW", postal: true });
+  assert.equal(result.event, "2026-11-29");
+  assert.equal(result.end, "2026-12-14");
+});
+
+test("ohne Postzugang bleibt das Datum der Bekanntgabetag", () => {
+  const result = calculateDeadline({ date: "2026-11-27", count: 1, unit: "months", state: "NW" });
+  assert.equal(result.posted, null);
+  assert.equal(result.event, "2026-11-27");
+  assert.equal(result.end, "2026-12-28");
+});
+
+test("Brandenburg: Reformationstag verschiebt das Fristende", () => {
+  const result = calculateDeadline({ date: "2028-10-03", count: 4, unit: "weeks", state: "BB" });
+  assert.equal(result.rawEnd, "2028-10-31");
+  assert.equal(result.end, "2028-11-01");
+  assert.equal(result.reason, "Reformationstag");
+});
+
+test("einmalige Feiertage: Reformationstag 2017 bundesweit, 8. Mai 2025 in Berlin", () => {
+  assert.equal(holidays(2017, "NW")["2017-10-31"], "Reformationstag");
+  assert.equal(holidays(2018, "NW")["2018-10-31"], undefined);
+  assert.equal(holidays(2025, "BE")["2025-05-08"], "Tag der Befreiung");
+  assert.equal(holidays(2026, "BE")["2026-05-08"], undefined);
+  const result = calculateDeadline({ date: "2025-04-08", count: 1, unit: "months", state: "BE" });
+  assert.equal(result.end, "2025-05-09");
+});
+
+test("Begründung nennt das ursprüngliche Ende, nicht den letzten übersprungenen Tag", () => {
+  // Rohes Ende Sa 04.04.2026, danach Ostersonntag und Ostermontag.
+  const result = calculateDeadline({ date: "2026-03-04", count: 1, unit: "months", state: "NW" });
+  assert.equal(result.rawEnd, "2026-04-04");
+  assert.equal(result.end, "2026-04-07");
+  assert.equal(result.reason, "Samstag");
+});

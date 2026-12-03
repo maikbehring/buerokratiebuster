@@ -131,7 +131,7 @@ Ein Modell kann flüssig schreiben und trotzdem unbrauchbar sein. Das Raster tre
 
 ### 4.1 Fachliche Richtigkeit (25 %)
 
-Fristen, Beträge, Zuständigkeiten, Rechtsgrundlagen. Beispiel: Der Bescheid ist vom 02.12.2026, die Widerspruchsfrist beträgt einen Monat, der 02.01.2027 ist ein Samstag. Endet die Frist am 02.01. oder am 04.01.? Wer hier rät, verliert.
+Fristen, Beträge, Zuständigkeiten, Rechtsgrundlagen. Beispiel: Der Bescheid wurde am 27.11.2026 zur Post gegeben und gilt seit 2025 erst am vierten Tag danach als bekanntgegeben, also am 01.12.2026. Die Widerspruchsfrist von einem Monat endet rechnerisch an Neujahr, dem folgt ein Wochenende. Endet die Frist am 01.01. oder am 04.01.? Wer hier rät, verliert.
 
 ### 4.2 Deutsche Sprachqualität (25 %)
 

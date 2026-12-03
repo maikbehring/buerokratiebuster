@@ -51,7 +51,20 @@ Der Server bindet standardmäßig an `127.0.0.1`. Ein Start an ein anderes Inter
 HOST=0.0.0.0 ALLOWED_HOSTS=example.com:4173 node server.mjs
 ```
 
-Das ist eine bewusste Hürde, kein Freifahrtschein: Für eine öffentliche Instanz braucht es zusätzlich TLS, Authentifizierung, Missbrauchsschutz und eine Datenschutzerklärung. Ohne diese Maßnahmen bleibt der Proxy ein offener Zugang zum Modell-Kontingent.
+Das ist eine bewusste Hürde, kein Freifahrtschein: Für eine öffentliche Instanz braucht es zusätzlich TLS, Missbrauchsschutz und eine Datenschutzerklärung.
+
+**Server-Key auf öffentlichen Instanzen:** `MITTWALD_API_KEY` gilt ohne Weiteres nur bei Loopback-Bindung. Bei jeder anderen Bindung wird er ignoriert, und Besucher brauchen einen eigenen Key. Zwei Wege, ihn trotzdem zu nutzen:
+
+```bash
+# Nur wer das Token kennt, nutzt den Server-Key. Das Token wird im Browser
+# unter „API-Key“ eingetragen (mindestens 16 Zeichen).
+ACCESS_TOKEN="$(openssl rand -hex 16)" HOST=0.0.0.0 ALLOWED_HOSTS=example.com MITTWALD_API_KEY=sk-... node server.mjs
+
+# Server-Key bewusst für alle Besucher (etwa hinter einem vorgeschalteten Login).
+SHARE_SERVER_KEY=1 HOST=0.0.0.0 ALLOWED_HOSTS=example.com MITTWALD_API_KEY=sk-... node server.mjs
+```
+
+Die Startausgabe zeigt, welcher Modus aktiv ist.
 
 Anderer Port:
 
@@ -78,7 +91,11 @@ mw experimental deploy --project-id p-n561xp --uri-prefix buerokratiebuster \
 npm run deploy
 ```
 
-Es baut mit `Dockerfile.deploy` über normales `docker build`, pusht in die Projekt-Registry und erstellt den bestehenden Container neu. Der Service muss existieren; für den Erst-Deploy den Standardweg auf einem Host ohne den Bug oder eine GitHub Action nutzen.
+Es baut mit `Dockerfile.deploy` über normales `docker build`, pusht in die Projekt-Registry und erstellt den bestehenden Container neu. Ist `MITTWALD_API_KEY` gesetzt, verlangt das Skript zusätzlich `ACCESS_TOKEN` oder `SHARE_SERVER_KEY=1` und bricht sonst ab:
+
+```bash
+ACCESS_TOKEN="$(openssl rand -hex 16)" MITTWALD_API_KEY=sk-... npm run deploy
+``` Der Service muss existieren; für den Erst-Deploy den Standardweg auf einem Host ohne den Bug oder eine GitHub Action nutzen.
 
 ---
 

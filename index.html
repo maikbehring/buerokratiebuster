@@ -443,11 +443,11 @@
       <div class="tools-grid">
         <div class="tool-card" id="fristenrechner">
           <h3>Fristenrechner</h3>
-          <p class="tool-lead">Bekanntgabedatum und Frist eingeben. Der Bekanntgabetag zählt nicht (§ 187 BGB); fällt das Ende auf Wochenende oder Feiertag, verschiebt es sich (§ 193 BGB).</p>
+          <p class="tool-lead">Datum und Frist eingeben. Ein per Post verschickter Bescheid gilt seit 2025 erst am vierten Tag nach Aufgabe zur Post als bekanntgegeben. Der Bekanntgabetag zählt nicht (§ 187 BGB); fällt das Ende auf Wochenende oder Feiertag, verschiebt es sich (§ 193 BGB).</p>
           <form class="tool-form" id="deadlineForm">
             <label class="field">
-              <span class="field-label">Bekanntgabe / Bescheiddatum</span>
-              <input type="date" id="deadlineDate" required>
+              <span class="field-label" id="deadlineDateLabel">Bescheiddatum (Aufgabe zur Post)</span>
+              <input type="date" id="deadlineDate" required aria-labelledby="deadlineDateLabel">
             </label>
             <label class="field">
               <span class="field-label">Frist</span>
@@ -464,6 +464,10 @@
             <label class="field">
               <span class="field-label">Bundesland (Feiertage)</span>
               <select id="deadlineState"></select>
+            </label>
+            <label class="tool-check">
+              <input type="checkbox" id="deadlinePostal" checked>
+              <span>Per Post verschickt: bekanntgegeben am vierten Tag danach (§ 41 Abs. 2 VwVfG, § 37 Abs. 2 SGB X, § 122 Abs. 2 AO). Ohne Haken zählt das Datum selbst als Bekanntgabe, etwa bei persönlicher Übergabe.</span>
             </label>
             <button class="btn btn-primary" type="submit">Frist berechnen</button>
           </form>

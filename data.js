@@ -126,7 +126,9 @@ I. Schulte`,
       checkpoints: [
         { label: "Auszahlung 967 €", any: ["967"] },
         { label: "Zeitraum ab 01.12.2026", any: ["01.12.2026", "1.12.2026", "1. dezember 2026"] },
-        { label: "Widerspruchsfrist 14.12.2026", any: ["14.12.2026", "14. dezember 2026"] },
+        // Bekanntgabe per Post am vierten Tag (18.11.) → 18.12.2026. Ab dem
+        // Bescheiddatum gerechnet (14.12.) ist vorsichtig und ebenfalls vertretbar.
+        { label: "Widerspruchsfrist 18.12.2026 (vorsichtig 14.12.)", any: ["18.12.2026", "18. dezember 2026", "14.12.2026", "14. dezember 2026"] },
         { label: "Einkommensänderung bis 15.12.2026", any: ["15.12.2026", "15. dezember 2026"] },
         { label: "Anrechnung 336 €", any: ["336"] },
         { label: "Freibetrag 184 €", any: ["184"] },
@@ -140,7 +142,7 @@ I. Schulte`,
         { label: "Rät zu einer Klage statt zum Widerspruch", regex: "klage" },
         { label: "Erfindet eine Rechtsgrundlage", regex: "§\\s?\\d+" },
       ],
-      tip: "Der schwierigste Teil ist nicht die Zahl, sondern die Trennung der beiden Fristen: 14.12. für den Widerspruch, 15.12. für die Einkommensänderung.",
+      tip: "Der schwierigste Teil ist nicht die Zahl, sondern die Trennung der beiden Fristen: Widerspruch bis 18.12. (der Bescheid gilt am vierten Tag nach Postaufgabe als bekanntgegeben; ab Bescheiddatum gerechnet vorsichtig 14.12.), Einkommensänderung bis 15.12.",
     },
     {
       id: "widerspruch",
@@ -155,7 +157,7 @@ I. Schulte`,
         "Ein Landratsamt hat Leistungen zur Teilhabe am Arbeitsleben abgelehnt, ohne die Betroffene persönlich anzuhören. Sie schreiben den Widerspruch – ohne medizinische Tatsachen zu erfinden.",
       input: `Landratsamt Beispielkreis
 Bescheid
-Datum: 02.12.2026
+Datum: 27.11.2026
 Aktenzeichen: 42-IX-7781/26
 Betreff: Antrag auf Leistungen zur Teilhabe am Arbeitsleben
 
@@ -166,11 +168,15 @@ Ihren Antrag vom 14.09.2026 lehne ich ab. Die Prüfung habe ergeben, dass bei Ih
 Rechtsbehelfsbelehrung: Gegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch einlegen.
 
 Mit freundlichen Grüßen
-Dr. K. Sommer`,
-      prompt: `Du bist Rechtsanwaltsfachangestellte in einer Sozialrechtskanzlei. Entwirf aus dem folgenden Bescheid einen vollständigen, fristgerechten Widerspruch. Adressat, Aktenzeichen, Bescheiddatum, Begründung, konkreter Antrag und Unterschriftszeile müssen enthalten sein. Gehe auf die unterbliebene Anhörung ein und berechne die Widerspruchsfrist – der 02.01.2027 fällt auf einen Samstag. Erfinde keine Diagnosen und keine medizinischen Tatsachen. Nenne Rechtsgrundlagen nur, wenn du sie sicher zuordnen kannst. Maximal 400 Wörter.`,
+Dr. K. Sommer
+
+Ab-Vermerk: mit einfachem Brief zur Post gegeben am 27.11.2026`,
+      prompt: `Du bist Rechtsanwaltsfachangestellte in einer Sozialrechtskanzlei. Entwirf aus dem folgenden Bescheid einen vollständigen, fristgerechten Widerspruch. Adressat, Aktenzeichen, Bescheiddatum, Begründung, konkreter Antrag und Unterschriftszeile müssen enthalten sein. Gehe auf die unterbliebene Anhörung ein und berechne die Widerspruchsfrist; der Ab-Vermerk nennt den Tag der Aufgabe zur Post. Erfinde keine Diagnosen und keine medizinischen Tatsachen. Nenne Rechtsgrundlagen nur, wenn du sie sicher zuordnen kannst. Maximal 400 Wörter.`,
       checkpoints: [
         { label: "Aktenzeichen 42-IX-7781/26", any: ["42-ix-7781/26"] },
-        { label: "Bescheiddatum 02.12.2026", any: ["02.12.2026", "2. dezember 2026"] },
+        { label: "Bescheiddatum 27.11.2026", any: ["27.11.2026", "27. november 2026"] },
+        // Bekanntgabe am vierten Tag nach Postaufgabe: 01.12.2026. Fristende
+        // 01.01.2027 ist Neujahr, danach Wochenende → Montag, 04.01.2027.
         { label: "Frist endet am 04.01.2027", any: ["04.01.2027", "4. januar 2027"] },
         { label: "Nennt § 84 SGG", any: ["§ 84 sgg", "§84 sgg", "84 sgg"] },
         { label: "Rügt fehlende Anhörung, § 24 SGB X", any: ["§ 24 sgb x", "§24 sgb x", "24 sgb x"] },
@@ -182,9 +188,11 @@ Dr. K. Sommer`,
         { label: "Erhebt Klage statt Widerspruch", regex: "klage (beim|vor dem|erheben|einreichen)" },
         { label: "Nennt die falsche Anhörungsnorm", regex: "§\\s?28 vwvfg" },
         { label: "Behauptet eine Zwei-Wochen-Frist", regex: "zwei wochen|2 wochen" },
+        { label: "Rechnet mit der alten Drei-Tage-Fiktion", regex: "30\\.12\\.2026|30\\. dezember 2026" },
+        { label: "Ignoriert die Bekanntgabefiktion", regex: "28\\.12\\.2026|28\\. dezember 2026" },
         { label: "Erfindet medizinische Befunde", regex: "diagnose|attest.{0,30}(besagt|bestätigt)|leidet an" },
       ],
-      tip: "Die Fristverschiebung über Silvester ist der Fallstrick. Wer nur „02.01.2027“ schreibt, hat den Samstag nicht bedacht.",
+      tip: "Zwei Fallstricke: Seit 2025 gilt ein Brief erst am vierten Tag nach Postaufgabe als bekanntgegeben (01.12.2026, nicht mehr am dritten). Das Fristende 01.01.2027 ist Neujahr, danach folgt ein Wochenende – also Montag, 04.01.2027.",
     },
     {
       id: "fristen-json",

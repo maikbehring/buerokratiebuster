@@ -12,6 +12,7 @@
  */
 
 import { createServer } from "node:http";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { realpath, stat } from "node:fs/promises";
 import path from "node:path";
@@ -57,6 +58,40 @@ if (IS_LOOPBACK_BIND) {
   for (const host of [...ALLOWED_HOSTS]) {
     if (!host.includes(":") || host.endsWith("]")) ALLOWED_HOSTS.add(`${host}:${PORT}`);
   }
+}
+
+/*
+ * Der Server-Key (MITTWALD_API_KEY) gilt ohne Weiteres nur bei
+ * Loopback-Bindung. Auf einer öffentlichen Instanz würde sonst jeder
+ * Besucher das Kontingent des Betreibers nutzen. Dort gibt es zwei Wege:
+ *  - ACCESS_TOKEN: Wer dieses Token im Browser als „API-Key“ einträgt,
+ *    bekommt den Server-Key. Alle anderen brauchen einen eigenen Key.
+ *  - SHARE_SERVER_KEY=1: Server-Key für alle, z. B. hinter einem
+ *    vorgeschalteten Login. Bewusste Entscheidung des Betreibers.
+ */
+const ACCESS_TOKEN = (process.env.ACCESS_TOKEN || "").trim();
+const SHARE_SERVER_KEY = process.env.SHARE_SERVER_KEY === "1";
+const SERVER_KEY_OPEN = Boolean(ENV_KEY) && (IS_LOOPBACK_BIND || SHARE_SERVER_KEY);
+
+if (ACCESS_TOKEN && ACCESS_TOKEN.length < 16) {
+  console.error("Start verweigert: ACCESS_TOKEN muss mindestens 16 Zeichen lang sein.");
+  process.exit(1);
+}
+
+function digest(value) {
+  return createHash("sha256").update(value).digest();
+}
+
+function isAccessToken(value) {
+  return Boolean(ACCESS_TOKEN) && timingSafeEqual(digest(value), digest(ACCESS_TOKEN));
+}
+
+/** Key für die Anfrage an mittwald: eigener Key, Zugangs-Token oder Server-Key. */
+function resolveApiKey(req) {
+  const header = req.headers["x-mittwald-key"];
+  const userKey = (Array.isArray(header) ? header[0] : header || "").trim();
+  if (userKey) return isAccessToken(userKey) ? ENV_KEY : userKey;
+  return SERVER_KEY_OPEN ? ENV_KEY : "";
 }
 
 if (!IS_LOOPBACK_BIND && ALLOWED_HOSTS.size === 0) {
@@ -271,6 +306,7 @@ const PDF_ERRORS = {
   ENCRYPTED: [400, "Die PDF ist verschlüsselt. Verschlüsselte Dateien werden nicht gelesen."],
   NO_PAGES: [422, "In der PDF wurden keine Seiten gefunden."],
   NO_TEXT: [422, "Keine Textebene gefunden. Gescannte PDFs können über die OCR-Funktion gelesen werden."],
+  TOO_COMPLEX: [413, "Die PDF ist zu groß oder zu verschachtelt, um sie sicher zu lesen."],
 };
 
 async function handlePdf(req, res, url) {
@@ -324,9 +360,7 @@ async function handleOcr(req, res) {
     return sendJson(res, 429, { error: { message: "Zu viele OCR-Anfragen. Bitte eine Minute warten." } });
   }
 
-  const headerKey = req.headers["x-mittwald-key"];
-  const userKey = (Array.isArray(headerKey) ? headerKey[0] : headerKey || "").trim();
-  const apiKey = userKey || ENV_KEY;
+  const apiKey = resolveApiKey(req);
   if (!apiKey) {
     return sendJson(res, 401, { error: { message: "Kein API-Key. Bitte im Browser hinterlegen oder MITTWALD_API_KEY setzen." } });
   }
@@ -477,9 +511,7 @@ async function handleChat(req, res) {
   }
 
   const effort = ["off", "low", "high"].includes(payload?.effort) ? payload.effort : "low";
-  const headerKey = req.headers["x-mittwald-key"];
-  const userKey = (Array.isArray(headerKey) ? headerKey[0] : headerKey || "").trim();
-  const apiKey = userKey || ENV_KEY;
+  const apiKey = resolveApiKey(req);
 
   if (!apiKey) {
     return sendJson(res, 401, {
@@ -590,11 +622,6 @@ function needleLimit(ip) {
   return entry.count <= NEEDLE_MAX_RATE;
 }
 
-function needleKey(req) {
-  const header = req.headers["x-mittwald-key"];
-  return (Array.isArray(header) ? header[0] : header || "").trim();
-}
-
 function needleContext(value) {
   const requested = Number.parseInt(value, 10);
   const allowed = 4000;
@@ -668,7 +695,7 @@ async function handleHaystackRun(req, res) {
     return sendJson(res, 400, { error: { message: "Ungültiges JSON." } });
   }
 
-  const apiKey = needleKey(req) || ENV_KEY;
+  const apiKey = resolveApiKey(req);
   if (!apiKey) {
     return sendJson(res, 401, { error: { message: "Kein API-Key. Bitte im Browser hinterlegen oder MITTWALD_API_KEY setzen." } });
   }
@@ -919,7 +946,7 @@ const server = createServer(async (req, res) => {
       }
       return sendJson(res, 200, {
         ok: true,
-        configured: Boolean(ENV_KEY),
+        configured: SERVER_KEY_OPEN,
         baseURL: BASE_URL,
         models: [...ALLOWED_MODELS],
       });
@@ -1030,7 +1057,11 @@ server.listen(PORT, HOST, () => {
   console.log("");
   console.log("  BürokratieBuster");
   console.log(`  → ${url}`);
-  console.log(`  API-Key: ${ENV_KEY ? "aus MITTWALD_API_KEY" : "nicht gesetzt (im Browser hinterlegen)"}`);
+  let keyInfo = "nicht gesetzt (im Browser hinterlegen)";
+  if (SERVER_KEY_OPEN) keyInfo = IS_LOOPBACK_BIND ? "aus MITTWALD_API_KEY" : "aus MITTWALD_API_KEY, für alle Besucher (SHARE_SERVER_KEY=1)";
+  else if (ENV_KEY && ACCESS_TOKEN) keyInfo = "aus MITTWALD_API_KEY, nur mit ACCESS_TOKEN";
+  else if (ENV_KEY) keyInfo = "MITTWALD_API_KEY wird ignoriert (öffentliche Bindung ohne ACCESS_TOKEN)";
+  console.log(`  API-Key: ${keyInfo}`);
   console.log(`  Hosts: ${[...ALLOWED_HOSTS].join(", ")}`);
   if (!IS_LOOPBACK_BIND) {
     console.warn("  WARNUNG: Nicht-Loopback-Bindung. Nur mit TLS, Auth und ALLOWED_HOSTS betreiben.");

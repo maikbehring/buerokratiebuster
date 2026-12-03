@@ -1,5 +1,51 @@
 # Changelog
 
+## Unreleased – Fristen: Bekanntgabe per Post und fehlende Feiertage
+
+### Behoben
+
+- **Testkatalog bewertete korrekte Fristen als falsch.** Seit 1.1.2025 gilt
+  ein per Post verschickter Bescheid erst am vierten Tag nach Aufgabe zur
+  Post als bekanntgegeben. Aufgabe 01 akzeptiert jetzt 18.12.2026 (und
+  vorsichtig 14.12.). Aufgabe 02 hat einen Ab-Vermerk (27.11.2026); das
+  Fristende 01.01.2027 fällt auf Neujahr, danach Wochenende – also
+  04.01.2027. Neue Fallstricke erkennen die alte Drei-Tage-Fiktion und das
+  Rechnen ohne Fiktion.
+- **Brandenburg ohne Reformationstag.** Ergänzt, dazu die einmaligen
+  Feiertage 31.10.2017 (bundesweit) und 8.5.2020/2025 (Berlin).
+- **Falsche Begründung bei mehrtägiger Verschiebung.** Der Fristenrechner
+  nannte den letzten übersprungenen Tag statt des ursprünglichen Endes.
+
+### Neu
+
+- **Fristenrechner: „Per Post verschickt“** (Standard an). Rechnet die
+  Bekanntgabe am vierten Tag nach Postaufgabe und zeigt zusätzlich die
+  vorsichtige Frist ab Bescheiddatum.
+
+## Unreleased – Sicherheit: PDF-Limits und Schutz des Server-Keys
+
+### Behoben
+
+- **Präparierte PDFs konnten den Server lahmlegen.** Eine 120-Byte-Datei mit
+  riesigem `/N` im Objekt-Stream hängte den Server endlos auf; unbalancierte
+  Klammern machten die Objektsuche quadratisch; Dekompressionsbomben
+  (Flate, LZW, RunLength) füllten den Speicher. Jetzt gelten Limits:
+  16 MiB je Stream, 64 MiB je Dokument, höchstens 4 Filter. Darüber
+  antwortet der Server mit 413 und einer klaren Meldung.
+- **Toleranter Flate-Fallback** liest kaputte Prüfsummen und abgeschnittene
+  Streams per Roh-Deflate, statt an jedem Byte neu anzusetzen.
+- **Deploy-Skript brach still nach dem Push ab**, wenn die Registry keinen
+  Digest lieferte. Der Tag-Fallback greift jetzt. Registry-Zugangsdaten
+  stehen nicht mehr in der Kommandozeile von curl.
+
+### Geändert
+
+- **Server-Key nur noch geschützt öffentlich.** `MITTWALD_API_KEY` gilt ohne
+  Weiteres nur bei Loopback-Bindung. Öffentliche Instanzen brauchen
+  `ACCESS_TOKEN` (im Browser als „API-Key“ eintragen) oder bewusst
+  `SHARE_SERVER_KEY=1`. Das Deploy-Skript verweigert den Key ohne eins von
+  beidem.
+
 ## Unreleased – Nach dem Stream: Weiterführende Links
 
 ### Neu
