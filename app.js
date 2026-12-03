@@ -2335,21 +2335,30 @@
       const host = $("#deadlineResult");
       if (!host) return;
       try {
-        const result = BB_DEADLINE.calculateDeadline({
+        const input = {
           date: $("#deadlineDate")?.value || "",
           count: Number($("#deadlineCount")?.value || 1),
           unit: $("#deadlineUnit")?.value || "months",
           state: $("#deadlineState")?.value || "NW",
-        });
+          postal: Boolean($("#deadlinePostal")?.checked),
+        };
+        const result = BB_DEADLINE.calculateDeadline(input);
+        // Ohne Postlaufzeit gerechnet: die frühere, vorsichtige Frist.
+        const cautious = input.postal ? BB_DEADLINE.calculateDeadline({ ...input, postal: false }) : null;
         const reasonText = result.holiday
           ? `ein Feiertag (${esc(result.holiday)})`
           : `ein ${esc(result.reason)}`;
         host.innerHTML = `
           <p class="tool-verdict">Fristende: <b>${formatDateLong(result.end)}</b></p>
-          <p>Bekanntgabe am ${formatDateLong(result.event)} – der Tag zählt nicht (§ 187 BGB); die Frist beginnt am ${formatDateLong(result.start)}.</p>
+          ${result.posted
+            ? `<p>Zur Post gegeben am ${formatDateLong(result.posted)}, bekanntgegeben am vierten Tag danach: ${formatDateLong(result.event)}. Der Tag zählt nicht (§ 187 BGB); die Frist beginnt am ${formatDateLong(result.start)}.</p>`
+            : `<p>Bekanntgabe am ${formatDateLong(result.event)} – der Tag zählt nicht (§ 187 BGB); die Frist beginnt am ${formatDateLong(result.start)}.</p>`}
           ${result.shifted
             ? `<p class="tool-shift">Der ${formatDateShort(result.rawEnd)} ist ${reasonText}. Die Frist endet daher am ${formatDateLong(result.end)} (§ 193 BGB).</p>`
             : `<p>Die Frist endet am ${formatDateLong(result.end)}.</p>`}
+          ${cautious && cautious.end !== result.end
+            ? `<p class="hint">Kam der Brief später an, gilt der tatsächliche Zugang. Wer ganz sicher gehen will, hält die Frist ab Bescheiddatum ein: ${formatDateLong(cautious.end)}.</p>`
+            : ""}
         `;
       } catch (error) {
         host.innerHTML = `<p class="tool-error">${esc(error.message)}</p>`;

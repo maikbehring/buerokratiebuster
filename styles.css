@@ -2197,6 +2197,8 @@ h2 {
 .tool-form .field select { background: #fff; border-color: var(--line); color: var(--ink); }
 .tool-form .field select option { background: #fff; color: var(--ink); }
 .deadline-row { display: flex; gap: 8px; }
+.tool-check { grid-column: 1 / -1; display: flex; gap: 10px; align-items: flex-start; font-size: 12px; line-height: 1.5; color: var(--ink-3); cursor: pointer; }
+.tool-check input { margin-top: 2px; accent-color: var(--ink); flex: none; }
 .deadline-row input { width: 84px; }
 .deadline-row select { flex: 1; }
 .tool-result {

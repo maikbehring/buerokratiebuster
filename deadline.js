@@ -88,6 +88,8 @@
     fixed(10, 3, "Tag der Deutschen Einheit");
     fixed(12, 25, "1. Weihnachtstag");
     fixed(12, 26, "2. Weihnachtstag");
+    // Einmalig bundesweit: 500 Jahre Reformation.
+    if (year === 2017) fixed(10, 31, "Reformationstag");
 
     switch (state) {
       case "BW":
@@ -102,10 +104,13 @@
         break;
       case "BE":
         if (year >= 2019) fixed(3, 8, "Internationaler Frauentag");
+        // Einmalig: 75. und 80. Jahrestag des Kriegsendes.
+        if (year === 2020 || year === 2025) fixed(5, 8, "Tag der Befreiung");
         break;
       case "BB":
         relative(0, "Ostersonntag");
         relative(49, "Pfingstsonntag");
+        fixed(10, 31, "Reformationstag");
         break;
       case "HB":
       case "HH":
@@ -162,15 +167,25 @@
     return date;
   }
 
+  /** Bekanntgabefiktion seit 1.1.2025: vierter Tag nach Aufgabe zur Post. */
+  const POSTAL_DAYS = 4;
+
   /**
    * Berechnet das Fristende.
+   * - Mit `postal` ist `date` der Tag der Aufgabe zur Post. Der Bescheid gilt
+   *   am vierten Tag danach als bekanntgegeben (§ 41 Abs. 2 VwVfG,
+   *   § 37 Abs. 2 SGB X, § 122 Abs. 2 AO, je in der Fassung seit 1.1.2025).
+   *   Dieser Tag wird nicht verschoben, auch nicht am Wochenende: Ob er sich
+   *   verschiebt, beurteilen die Gerichte je nach Rechtsgebiet verschieden.
+   *   Ohne Verschiebung ist das Ergebnis die vorsichtigere Frist.
    * - Der Bekanntgabetag zählt nicht (§ 187 Abs. 1 BGB).
    * - Monate/Jahre enden am entsprechenden Tag (§ 188 Abs. 2 BGB), notfalls am Monatsletzten.
    * - Samstag, Sonntag und Feiertage verschieben das Ende (§ 193 BGB).
    */
-  function calculateDeadline({ date, count = 1, unit = "months", state = "NW" } = {}) {
-    const event = parseDate(date);
-    if (!event) throw new Error("Bitte ein gültiges Datum angeben.");
+  function calculateDeadline({ date, count = 1, unit = "months", state = "NW", postal = false } = {}) {
+    const given = parseDate(date);
+    if (!given) throw new Error("Bitte ein gültiges Datum angeben.");
+    const event = postal ? addDays(given, POSTAL_DAYS) : given;
     const amount = Number(count);
     if (!Number.isInteger(amount) || amount < 1 || amount > 120) {
       throw new Error("Die Frist muss zwischen 1 und 120 liegen.");
@@ -188,19 +203,23 @@
       for (const [key, name] of holidayMap(year, state)) holidays.set(key, name);
     }
 
+    // Ein Tag verschiebt das Ende, wenn er Feiertag, Samstag oder Sonntag ist.
+    // Der Feiertag geht vor: Fällt Neujahr auf einen Samstag, wird es als
+    // Neujahr benannt. `reason` beschreibt nur das ursprüngliche Ende, nicht
+    // den letzten übersprungenen Tag.
+    const blocker = (day) => {
+      const key = iso(day);
+      if (holidays.has(key)) return holidays.get(key);
+      if (day.getDay() === 6) return "Samstag";
+      if (day.getDay() === 0) return "Sonntag";
+      return "";
+    };
+    const reason = blocker(rawEnd);
     let end = new Date(rawEnd);
-    let reason = "";
-    for (let step = 0; step < 14; step += 1) {
-      const weekday = end.getDay();
-      const key = iso(end);
-      if (weekday === 6) reason = "Samstag";
-      else if (weekday === 0) reason = "Sonntag";
-      else if (holidays.has(key)) reason = holidays.get(key);
-      else break;
-      end = addDays(end, 1);
-    }
+    for (let step = 0; step < 14 && blocker(end); step += 1) end = addDays(end, 1);
 
     return {
+      posted: postal ? iso(given) : null,
       event: iso(event),
       start: iso(addDays(event, 1)),
       rawEnd: iso(rawEnd),

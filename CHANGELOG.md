@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased – Fristen: Bekanntgabe per Post und fehlende Feiertage
+
+### Behoben
+
+- **Testkatalog bewertete korrekte Fristen als falsch.** Seit 1.1.2025 gilt
+  ein per Post verschickter Bescheid erst am vierten Tag nach Aufgabe zur
+  Post als bekanntgegeben. Aufgabe 01 akzeptiert jetzt 18.12.2026 (und
+  vorsichtig 14.12.). Aufgabe 02 hat einen Ab-Vermerk (27.11.2026); das
+  Fristende 01.01.2027 fällt auf Neujahr, danach Wochenende – also
+  04.01.2027. Neue Fallstricke erkennen die alte Drei-Tage-Fiktion und das
+  Rechnen ohne Fiktion.
+- **Brandenburg ohne Reformationstag.** Ergänzt, dazu die einmaligen
+  Feiertage 31.10.2017 (bundesweit) und 8.5.2020/2025 (Berlin).
+- **Falsche Begründung bei mehrtägiger Verschiebung.** Der Fristenrechner
+  nannte den letzten übersprungenen Tag statt des ursprünglichen Endes.
+
+### Neu
+
+- **Fristenrechner: „Per Post verschickt“** (Standard an). Rechnet die
+  Bekanntgabe am vierten Tag nach Postaufgabe und zeigt zusätzlich die
+  vorsichtige Frist ab Bescheiddatum.
+
 ## Unreleased – Sicherheit: PDF-Limits und Schutz des Server-Keys
 
 ### Behoben
