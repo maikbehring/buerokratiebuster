@@ -2634,3 +2634,26 @@ body.is-focus .bird-figure img { height: calc(100vh - 290px); min-height: 180px;
 body.is-focus .bird-buttons { margin-top: 8px; }
 body.is-focus .bird-btn { padding: 10px; }
 body.is-focus .bird-top { margin-bottom: 6px; }
+
+/* Amts-Schlange */
+
+.schlange { background: var(--paper); padding-top: 34px; }
+.snake-shell { max-width: 880px; margin: 0 auto; }
+.snake-stage { padding: 14px; border: 2px solid var(--ink); background: #fff; }
+.snake-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.snake-level { font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--red); }
+.snake-scores { margin-left: auto; font-size: 11px; color: var(--ink-3); }
+.snake-scores b { font-family: var(--mono); font-size: 13px; color: var(--ink); }
+.snake-canvas-wrap { display: flex; justify-content: center; }
+.snake-canvas-wrap canvas { display: block; border: 1px solid var(--line); touch-action: none; }
+.snake-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.snake-status { font-size: 11px; color: var(--muted); }
+
+body.is-snake .topbar,
+body.is-snake .test-note,
+body.is-snake .footer,
+body.is-snake .vogel-head,
+body.is-snake .schlange > .hint { display: none !important; }
+body.is-snake .section.schlange { padding: 0 !important; }
+body.is-snake .snake-shell { max-width: 100%; }
+body.is-snake .snake-stage { border: 0; padding: 8px; }

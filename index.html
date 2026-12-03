@@ -43,6 +43,7 @@
       <a href="#methodik">Methodik</a>
       <a href="#duell">Duell</a>
       <a href="#vogel">Vogel</a>
+      <a href="#schlange">Schlange</a>
     </nav>
     <div class="topbar-actions">
       <span class="status-pill" id="modePill"><i></i><span>Demo</span></span>
@@ -692,6 +693,35 @@
       <p class="hint">Fotos von Wikimedia Commons, freie Lizenzen. Das Spiel misst nichts – es ist nur zum Mitraten da.</p>
     </section>
 
+    <section class="section schlange" id="schlange">
+      <div class="vogel-head">
+        <p class="eyebrow"><span class="num">12</span> Die Amts-Schlange · Stream-Spiel</p>
+        <span class="vogel-intro">Die Schlange frisst Anträge. Mit jedem Formular wird sie länger und schneller – bis die Akten geschlossen werden.</span>
+      </div>
+
+      <div class="snake-shell">
+        <div class="snake-stage">
+          <div class="snake-top">
+            <span class="snake-level" id="snakeLevel">Stufe 1</span>
+            <button class="bird-focus" id="snakeFocus" type="button" aria-pressed="false" title="Menü ausblenden">
+              <svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>
+              <span>Vollbild</span>
+            </button>
+            <span class="snake-scores"><b id="snakeScore">0</b> Anträge · Rekord <b id="snakeBest">0</b></span>
+          </div>
+          <div class="snake-canvas-wrap">
+            <canvas id="snakeCanvas" aria-label="Amts-Schlange: Spielfeld"></canvas>
+          </div>
+          <div class="snake-bar">
+            <button class="btn btn-primary" id="snakeStart" type="button">Spiel starten</button>
+            <button class="btn btn-ghost" id="snakePause" type="button">Pause</button>
+            <span class="snake-status" id="snakeStatus">Bereit. Pfeiltasten oder Wischen.</span>
+          </div>
+        </div>
+      </div>
+      <p class="hint">Pfeiltasten oder WASD steuern, Leertaste pausiert, R startet neu. Am Handy: wischen. Reines Spiel ohne Messwert.</p>
+    </section>
+
     <section class="closing">
       <p class="eyebrow light"><span class="signal"></span> Die kurze Antwort</p>
       <h2>Für deutsche Texte führt an Kolibri kein Weg vorbei. Für die Prüfung dahinter ist DeepSeek die stärkere Wahl.</h2>
@@ -895,6 +925,8 @@
   <script src="duel-app.js"></script>
   <script src="birds.js"></script>
   <script src="birds-app.js"></script>
+  <script src="snake.js"></script>
+  <script src="snake-app.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
