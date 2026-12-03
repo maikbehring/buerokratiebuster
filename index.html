@@ -42,6 +42,7 @@
       <a href="#diagnose">Diagnostik</a>
       <a href="#methodik">Methodik</a>
       <a href="#duell">Duell</a>
+      <a href="#vogel">Vogel</a>
     </nav>
     <div class="topbar-actions">
       <span class="status-pill" id="modePill"><i></i><span>Demo</span></span>
@@ -644,6 +645,46 @@
       <p class="hint">Reines Spiel ohne Messwert. Die Sätze sind erfunden und keine Rechtsauskunft.</p>
     </section>
 
+    <section class="section vogel" id="vogel">
+      <div class="section-head">
+        <p class="eyebrow"><span class="num">11</span> Kolibri oder nicht? · Stream-Spiel</p>
+        <div class="section-title-row">
+          <h2>Ein Vogel.<br><span class="serif-em">Zwei Knöpfe.</span></h2>
+          <p class="section-intro">Ein Foto, zwei Antworten: Kolibri oder kein Kolibri? Die Zuschauer raten im Chat, es zählt der Zähler. Bewusst ein Menschenspiel – Kolibri 1.1 kann keine Bilder lesen.</p>
+        </div>
+      </div>
+
+      <div class="bird-shell">
+        <div class="bird-stage" id="birdStage">
+          <div class="bird-top">
+            <span class="bird-round" id="birdRound">Runde 1</span>
+            <span class="bird-score" id="birdScore">0 von 0 richtig</span>
+          </div>
+          <figure class="bird-figure">
+            <img id="birdImage" src="" alt="Vogelfoto">
+          </figure>
+          <div class="bird-buttons" id="birdButtons">
+            <button class="bird-btn is-ja" type="button" data-bird-answer="ja">
+              <span>Kolibri</span>
+              <small>ja</small>
+            </button>
+            <button class="bird-btn is-nein" type="button" data-bird-answer="nein">
+              <span>Kein Kolibri</span>
+              <small>nein</small>
+            </button>
+          </div>
+          <div class="bird-result" id="birdResult" hidden>
+            <p class="bird-result-title" id="birdResultTitle"></p>
+            <p class="bird-result-name" id="birdResultName"></p>
+            <p class="bird-result-note" id="birdResultNote"></p>
+            <button class="btn btn-primary" id="birdReveal" type="button">Nächster Vogel</button>
+          </div>
+          <p class="bird-hint" id="birdHint"></p>
+        </div>
+      </div>
+      <p class="hint">Fotos von Wikimedia Commons, freie Lizenzen. Das Spiel misst nichts – es ist nur zum Mitraten da.</p>
+    </section>
+
     <section class="closing">
       <p class="eyebrow light"><span class="signal"></span> Die kurze Antwort</p>
       <h2>Für deutsche Texte führt an Kolibri kein Weg vorbei. Für die Prüfung dahinter ist DeepSeek die stärkere Wahl.</h2>
@@ -845,6 +886,8 @@
   <script src="needle.js"></script>
   <script src="duel.js"></script>
   <script src="duel-app.js"></script>
+  <script src="birds.js"></script>
+  <script src="birds-app.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

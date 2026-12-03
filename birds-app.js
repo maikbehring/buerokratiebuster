@@ -1,0 +1,105 @@
+/* BürokratieBuster – Kolibri oder nicht?: Frontend
+   Ein Bild, zwei Knöpfe, sofort Ergebnis. Zähler läuft mit. */
+
+(function () {
+  "use strict";
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+
+  const state = {
+    pool: [],
+    current: null,
+    answered: false,
+    right: 0,
+    total: 0,
+  };
+
+  function shuffle(list) {
+    const copy = [...list];
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function restartPool() {
+    const birds = (window.BB_BIRD && window.BB_BIRD.BIRDS) || [];
+    // Pro Runde jede Art einmal – erst alle durch, dann neu mischen.
+    state.pool = shuffle(birds);
+  }
+
+  function nextRound() {
+    if (!state.pool.length) restartPool();
+    if (!state.pool.length) {
+      setHint("Keine Vogelbilder hinterlegt.");
+      return;
+    }
+    state.current = state.pool.pop();
+    state.answered = false;
+
+    const image = $("#birdImage");
+    image.src = state.current.src;
+    image.alt = "Vogelfoto – Handelt es sich um einen Kolibri?";
+    $("#birdResult").hidden = true;
+    $("#birdImage").classList.remove("is-revealed");
+    $("#birdReveal").hidden = true;
+    $("#birdButtons").hidden = false;
+    $("#birdRound").textContent = `Runde ${state.total + 1}`;
+    $("#birdFeedback").textContent = "";
+    setHint("Kolibri oder nicht? Tippen Sie auf einen der beiden Knöpfe.");
+  }
+
+  function answer(guessHummingbird) {
+    if (!state.current || state.answered) return;
+    const bird = state.current;
+    const truth = bird.isHummingbird;
+    state.answered = true;
+    state.total += 1;
+    if (guessHummingbird === truth) state.right += 1;
+
+    const correct = guessHummingbird === truth;
+    $("#birdButtons").hidden = true;
+    $("#birdResult").hidden = false;
+    $("#birdImage").classList.add("is-revealed");
+    $("#birdResult").className = `bird-result ${correct ? "is-ok" : "is-fail"}`;
+    $("#birdResultTitle").textContent = correct ? "Richtig!" : "Leider nein.";
+    $("#birdResultName").textContent = `${bird.name}${bird.latin ? ` · ${bird.latin}` : ""}`;
+    $("#birdResultNote").textContent = truth ? "Das ist ein Kolibri." : "Das ist kein Kolibri.";
+    $("#birdReveal").hidden = false;
+    $("#birdScore").textContent = `${state.right} von ${state.total} richtig`;
+    setHint(correct ? "Richtig geraten. Weiter geht's." : "Diesmal daneben – die nächste Runde wartet.");
+  }
+
+  function setHint(text) {
+    const el = $("#birdHint");
+    if (el) el.textContent = text;
+  }
+
+  function init() {
+    if (!$("#vogel")) return;
+
+    const birds = (window.BB_BIRD && window.BB_BIRD.BIRDS) || [];
+    if (!birds.length) {
+      $("#birdStage").innerHTML = `<p class="bird-empty">Die Vogelbilder fehlen noch. Bitte später erneut laden.</p>`;
+      return;
+    }
+
+    $("#birdButtons").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-bird-answer]");
+      if (!button) return;
+      answer(button.dataset.birdAnswer === "ja");
+    });
+    $("#birdReveal").addEventListener("click", nextRound);
+    nextRound();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
