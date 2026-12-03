@@ -259,14 +259,14 @@
         <p class="eyebrow"><span class="num">04</span> Needle-in-a-Haystack</p>
         <div class="section-title-row">
           <h2>Ein Code.<br><span class="serif-em">Eine Million Ticket-Token.</span></h2>
-          <p class="section-intro">Ein synthetisches Archiv aus fiktiven Hosting-Tickets, darin versteckt ein Wiederherstellungscode. Prozedural aus einem Seed erzeugt, serverseitig gebaut, nie vollständig an den Browser ausgeliefert. Gemessen wird, ob ein Modell die Nadel im Heuhaufen findet – und wie lange es dafür braucht.</p>
+          <p class="section-intro">Wir bauen ein großes Archiv aus erfundenen Support-Tickets und verstecken darin einen Code – wie eine Nadel im Heuhaufen. Die Frage an jedes Modell: Findest du den Code? Gemessen wird, ob die Antwort stimmt und wie lange das Modell braucht. Ein „Token“ ist ein Wortstück – 1.000 Token sind ungefähr 700 Wörter.</p>
         </div>
       </div>
 
       <div class="needle-shell">
         <div class="needle-toolbar">
           <label class="field">
-            <span class="field-label">Kontextlänge</span>
+            <span class="field-label">Wie viel Text? <small>Token ≈ Wortstücke</small></span>
             <select id="needleContext">
               <option value="8000">8.000 Token</option>
               <option value="32000" selected>32.000 Token</option>
@@ -284,16 +284,16 @@
             <input id="needleCustom" type="number" min="4000" max="1000000" step="1000" value="100000">
           </label>
           <label class="field">
-            <span class="field-label">Schwierigkeit</span>
+            <span class="field-label">Wie schwer? <small>Wie gut ist der Code versteckt?</small></span>
             <select id="needleDifficulty">
-              <option value="easy" selected>Easy – eindeutige Needle</option>
-              <option value="medium">Medium – Ablenkungscodes</option>
-              <option value="hard">Hard – zwei Informationen</option>
-              <option value="expert">Expert – logisch verknüpft</option>
+              <option value="easy" selected>Leicht – der Code steht offen im Text</option>
+              <option value="medium">Mittel – ähnliche, falsche Codes dabei</option>
+              <option value="hard">Schwer – Code und Speicherort gefragt</option>
+              <option value="expert">Experte – Code muss zusammengerechnet werden</option>
             </select>
           </label>
           <label class="field field-narrow">
-            <span class="field-label">Seed</span>
+            <span class="field-label">Textvariante <small>gleiche Zahl = gleicher Text</small></span>
             <input id="needleSeed" type="number" min="1" max="999999" value="4711">
           </label>
           <button class="btn btn-primary" id="needleRun" type="button">
@@ -305,30 +305,30 @@
 
         <div class="needle-position">
           <label class="needle-slider">
-            <span class="field-label">Needle-Position <b id="needlePosValue">50 %</b></span>
+            <span class="field-label">Wo steckt der Code? <b id="needlePosValue">50 %</b> <small>Anfang – Mitte – Ende des Textes</small></span>
             <input type="range" id="needlePosition" min="0" max="100" value="50" step="5">
           </label>
-          <p class="hint" id="needleStatus">Bereit. Die Frage lautet je nach Test: „Wie lautet der Wiederherstellungscode für das Projekt …?“</p>
+          <p class="hint" id="needleStatus">Bereit. Jedes Modell bekommt denselben Text und die Frage: „Wie lautet der Wiederherstellungscode für das Projekt …?“</p>
         </div>
 
         <div class="needle-models" id="needleModels"></div>
 
         <div class="needle-matrix-wrap">
           <div class="needle-matrix-head">
-            <span>Kontextfenster</span>
+            <span>Wo der Code im Text steckt</span>
             <span class="needle-timer" id="needleTimer">0,0 s</span>
           </div>
           <div class="needle-matrix" id="needleMatrix" role="img" aria-label="Position der Needle im Testtext"></div>
           <div class="needle-legend">
-            <span><i class="sw grey"></i>Testtext</span>
-            <span><i class="sw yellow"></i>Needle</span>
-            <span><i class="sw green"></i>gefunden</span>
-            <span><i class="sw red"></i>nicht gefunden</span>
+            <span><i class="sw grey"></i>normaler Text</span>
+            <span><i class="sw yellow"></i>hier steckt der Code</span>
+            <span><i class="sw green"></i>Code gefunden</span>
+            <span><i class="sw red"></i>Code nicht gefunden</span>
           </div>
         </div>
 
         <details class="needle-preview" id="needlePreviewBox" hidden>
-          <summary>Vorschau rund um die Needle</summary>
+          <summary>Den Text rund um den Code ansehen</summary>
           <pre class="needle-preview-text" id="needlePreview"></pre>
         </details>
 
@@ -336,24 +336,24 @@
 
         <div class="needle-next">
           <div>
-            <h3>Automatischer Benchmark</h3>
-            <p>Mehrere Kontextlängen und Positionen mit unterschiedlichen Seeds. Läuft nacheinander, um Rate-Limits zu schonen; zwischen den Modellen wird geduldig gewartet. Ergebnisse als Heatmap, Export als JSON und CSV.</p>
+            <h3>Alle Varianten automatisch testen</h3>
+            <p>Statt eines einzelnen Tests werden viele Varianten durchgespielt: verschiedene Textlängen, verschiedene Positionen des Codes und mehrere Durchläufe. Die Läufe gehen nacheinander, damit die API nicht überlastet wird. Am Ende siehst du für jedes Modell ein Raster: Grün heißt gefunden.</p>
           </div>
           <div class="batch-controls">
             <label class="field">
-              <span class="field-label">Kontextlängen</span>
+              <span class="field-label">Textlängen (Token)</span>
               <input id="batchContexts" type="text" value="8000,32000,128000" placeholder="8000,32000,128000">
             </label>
             <label class="field">
-              <span class="field-label">Positionen (%)</span>
+              <span class="field-label">Position des Codes (%)</span>
               <input id="batchPositions" type="text" value="10,50,90" placeholder="10,50,90">
             </label>
             <label class="field field-narrow">
-              <span class="field-label">Wiederholungen</span>
+              <span class="field-label">Durchläufe</span>
               <input id="batchRepeats" type="number" min="1" max="5" value="1">
             </label>
             <div class="batch-actions">
-              <button class="btn btn-primary" id="batchStart" type="button">Benchmark starten</button>
+              <button class="btn btn-primary" id="batchStart" type="button">Alle Varianten testen</button>
               <button class="btn btn-ghost" id="batchCancel" type="button" disabled>Abbrechen</button>
             </div>
           </div>
@@ -368,7 +368,7 @@
         </div>
 
 
-        <p class="hint">Alle Texte und Codes sind frei erfunden. Die Tokenzahlen sind Schätzungen, kein exakter Tokenizer-Count. Läufe über 1 Million Token sind nicht vorgesehen.</p>
+        <p class="hint">Alle Tickets und Codes sind frei erfunden. „Token“ sind Wortstücke, in die Sprachmodelle Text zerlegen – die hier angezeigten Zahlen sind Schätzungen. Die Textvariante funktioniert wie ein Rezeptnummernschild: gleiche Zahl, gleicher Text – jede Zahl erzeugt ein neues Archiv.</p>
       </div>
     </section>
 

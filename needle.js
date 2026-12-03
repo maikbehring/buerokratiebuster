@@ -15,10 +15,10 @@
   ];
 
   const DIFFICULTY_LABEL = {
-    easy: "Easy",
-    medium: "Medium",
-    hard: "Hard",
-    expert: "Expert",
+    easy: "Leicht",
+    medium: "Mittel",
+    hard: "Schwer",
+    expert: "Experte",
   };
 
   const state = {
@@ -118,7 +118,7 @@
 
   async function loadTest() {
     const params = currentParams();
-    setStatus("Erzeuge Testtext …");
+    setStatus("Textarchiv wird erzeugt …");
     try {
       const response = await fetch("/api/haystack/generate", {
         method: "POST",
@@ -135,8 +135,8 @@
       loadPreview(params.position);
       const tokens = data.tokens;
       setStatus(
-        `${DIFFICULTY_LABEL[data.difficulty]} · ${fmtNum(data.words)} Wörter · ${fmtNum(data.tickets)} Tickets · ` +
-        `geschätzt ${fmtNum(tokens.deepseek)} (DeepSeek) · ${fmtNum(tokens.qwen)} (Qwen) · ${fmtNum(tokens.kolibri)} Token (Kolibri)`,
+        `${DIFFICULTY_LABEL[data.difficulty]} · ${fmtNum(data.tickets)} erfundene Tickets · ${fmtNum(data.words)} Wörter · ` +
+        `geschätzt: ${fmtNum(tokens.deepseek)} Token für DeepSeek, ${fmtNum(tokens.qwen)} für Qwen, ${fmtNum(tokens.kolibri)} für Kolibri`,
       );
     } catch (error) {
       setStatus(error.message, "error");
@@ -205,10 +205,10 @@
                 : "—"
           }</div>
           <dl class="needle-metrics">
-            <div><dt>TTFT</dt><dd>${result?.ttft != null ? fmtMs(result.ttft) : "—"}</dd></div>
-            <div><dt>Gesamt</dt><dd>${result ? fmtMs(result.elapsed) : "—"}</dd></div>
-            <div><dt>Token</dt><dd>${result?.usage ? `${fmtNum(result.usage.prompt_tokens)} / ${fmtNum(result.usage.completion_tokens)}` : "—"}</dd></div>
-            <div><dt>Tok/s</dt><dd>${result?.tokensPerSecond != null ? fmtNum(result.tokensPerSecond, 1) : "—"}</dd></div>
+            <div><dt title="Time to First Token: Zeit bis zum ersten Antwortwort">Erstes Wort</dt><dd>${result?.ttft != null ? fmtMs(result.ttft) : "—"}</dd></div>
+            <div><dt title="Gesamtzeit der Anfrage">Gesamtzeit</dt><dd>${result ? fmtMs(result.elapsed) : "—"}</dd></div>
+            <div><dt title="Eingabe-Token / Ausgabe-Token">Token</dt><dd>${result?.usage ? `${fmtNum(result.usage.prompt_tokens)} / ${fmtNum(result.usage.completion_tokens)}` : "—"}</dd></div>
+            <div><dt title="Ausgabe-Token pro Sekunde">Tok/s</dt><dd>${result?.tokensPerSecond != null ? fmtNum(result.tokensPerSecond, 1) : "—"}</dd></div>
             <div><dt>Kosten</dt><dd>${result ? fmtCost(result.cost) : "—"}</dd></div>
           </dl>
         </article>
@@ -301,7 +301,7 @@
     renderModels();
     renderResults();
     startTimer();
-    setStatus("Läuft … gleicher Text, gleiche Frage, drei Modelle parallel.");
+    setStatus("Läuft: Alle drei Modelle bekommen jetzt denselben Text und dieselbe Frage.");
 
     const selected = state.test.supported
       .filter((entry) => entry.supported)
@@ -428,7 +428,7 @@
       <p class="needle-answer-note">${answerNote}</p>
       <table class="needle-table">
         <thead>
-          <tr><th>Modell</th><th>Exact Match</th><th>Antwort</th><th>TTFT</th><th>Gesamt</th><th>Input / Output</th><th>Tok/s</th><th>Kosten</th></tr>
+          <tr><th>Modell</th><th>Richtig?</th><th>Antwort des Modells</th><th>Erstes Wort</th><th>Gesamtzeit</th><th>Eingabe / Ausgabe-Token</th><th>Token je Sekunde</th><th>Kosten</th></tr>
         </thead>
         <tbody>
           ${entries.map(([modelId, result]) => {
@@ -438,7 +438,7 @@
             }
             return `<tr class="${result.exact ? "is-ok" : "is-fail"}">
               <td>${esc(model?.name || modelId)}</td>
-              <td>${result.exact ? "✓" : "✗"}</td>
+              <td>${result.exact ? "✓ ja" : "✗ nein"}</td>
               <td class="mono">${esc(result.normalized)}</td>
               <td>${result.ttft != null ? fmtMs(result.ttft) : "—"}</td>
               <td>${fmtMs(result.elapsed)}</td>
@@ -496,7 +496,7 @@
       if (!state.test) return;
     }
     if (!hasKey()) {
-      setStatus("Für den Benchmark wird ein API-Key benötigt.", "error");
+      setStatus("Für das automatische Testen wird ein API-Key benötigt.", "error");
       return;
     }
 
@@ -512,7 +512,7 @@
     $("#heatmap").hidden = false;
     renderHeatmap();
     updateRunButtons();
-    setStatus(`Benchmark läuft: ${plan.length} Kombinationen × 3 Modelle = ${plan.length * MODELS.length} Läufe.`);
+    setStatus(`Läuft: ${plan.length} Kombinationen × 3 Modelle = ${plan.length * MODELS.length} Läufe.`);
 
     for (const item of plan) {
       if (!state.batch.running) break;
@@ -532,7 +532,7 @@
     updateRunButtons();
     const succeeded = state.batch.rows.filter((row) => row.status === "found").length;
     $("#batchCount").textContent = `${state.batch.rows.length} Läufe · ${succeeded} gefunden`;
-    setStatus(`Benchmark beendet: ${succeeded} gefunden von ${state.batch.rows.length} Läufen.`);
+    setStatus(`Fertig: ${succeeded} von ${state.batch.rows.length} Läufen haben den Code gefunden.`);
   }
 
   async function runBatchCell(model, item, difficulty) {
@@ -793,14 +793,14 @@
     $("#needleCancel").addEventListener("click", () => {
       state.cancelRequested = true;
       state.controller?.abort();
-      setStatus("Abbruch angefordert …");
+      setStatus("Abbruch angefordert. Die laufenden Anfragen werden gestoppt.");
     });
 
     $("#batchStart").addEventListener("click", () => startBatch());
     $("#batchCancel").addEventListener("click", () => {
       state.batch.running = false;
       state.batch.controller?.abort();
-      setStatus("Benchmark wird abgebrochen …");
+      setStatus("Wird abgebrochen …");
     });
     $("#exportJson").addEventListener("click", exportJson);
     $("#exportCsv").addEventListener("click", exportCsv);
