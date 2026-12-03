@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased – Sprachdiagnostik
+
+### Neu
+
+- Sektion „07 Die Sprachdiagnostik“: prüft die gespeicherten Antworten der
+  gewählten Aufgabe auf Deutsch-Index (Anteil deutscher Funktionswörter,
+  englische Floskeln, Wortschatz), Denkökonomie (Satzlänge und verschachtelte
+  Verneinungen im Modellvergleich) und nennt Modelle beim Namen, die sich in
+  der Antwort verraten.
+- Bewusst ohne Noten: Die Diagnose misst Form, nicht Richtigkeit.
+- Sechs neue Tests in `test/quality.test.mjs`.
+
 ## Unreleased – FAQ für den Live-Talk
 
 ### Neu

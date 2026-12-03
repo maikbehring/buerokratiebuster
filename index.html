@@ -38,6 +38,7 @@
       <a href="#chat">Chat</a>
       <a href="#werkzeuge">Werkzeuge</a>
       <a href="#ergebnis">Ergebnis</a>
+      <a href="#diagnose">Diagnostik</a>
       <a href="#methodik">Methodik</a>
     </nav>
     <div class="topbar-actions">
@@ -401,7 +402,7 @@
 
     <section class="section method" id="methodik">
       <div class="section-head">
-        <p class="eyebrow"><span class="num">07</span> Die Methodik</p>
+        <p class="eyebrow"><span class="num">08</span> Die Methodik</p>
         <div class="section-title-row">
           <h2>Wie wir <span class="serif-em">messen</span>.</h2>
           <p class="section-intro">Sechs Dimensionen, feste Gewichte, einheitliche Parameter. Dazu automatische Messwerte, die zeigen, was ein Text tut – nicht, ob er stimmt.</p>
@@ -462,6 +463,32 @@
     "max_tokens": 2048,
     "chat_template_kwargs": {"reasoning_effort": "low"}
   }'</code></pre>
+      </div>
+    </section>
+
+    <section class="section" id="diagnose">
+      <div class="section-head">
+        <p class="eyebrow"><span class="num">07</span> Die Sprachdiagnostik</p>
+        <div class="section-title-row">
+          <h2>Klingt es deutsch?<br><span class="serif-em">Denkt es kurz?</span></h2>
+          <p class="section-intro">Zwei Kolibri-Versprechen lassen sich automatisch prüfen: Antworten, die wie Deutsch klingen statt wie eine Übersetzung – und kürzeres Denken. Die Diagnose liest nur die bereits gespeicherten Antworten der gewählten Aufgabe. Keine KI, keine Kosten.</p>
+        </div>
+      </div>
+
+      <div class="diag-shell">
+        <div class="diag-task">
+          <span class="diag-label">Geprüfte Aufgabe</span>
+          <b id="diagTask">—</b>
+          <span class="diag-meta" id="diagMeta"></span>
+        </div>
+        <div id="diagContent"></div>
+      </div>
+
+      <div class="diag-legend">
+        <p><b>Deutsch-Index:</b> Anteil der kleinen deutschen Funktionswörter (der, die, ist, wird …) im Verhältnis zu englischen Floskeln. Deutsch liegt typisch bei 18–25 %, Englisch unter 10 %.</p>
+        <p><b>Denkökonomie:</b> Vergleich der Sätze mit den anderen Modellen derselben Aufgabe. Lange, verschachtelte Sätze mit Verneinungen gelten als „länger gedacht".</p>
+        <p><b>Namenstest:</b> Schreibt ein Modell seinen eigenen Namen in die Antwort? Dann ist es nicht blind zu bewerten.</p>
+        <p class="diag-warning">Die Diagnose misst die Form, nicht die Richtigkeit. Ein sprachlich perfekter Text mit erfundener Frist bleibt ein Fehler.</p>
       </div>
     </section>
 
@@ -662,6 +689,7 @@
 
   <script src="deadline.js"></script>
   <script src="data.js"></script>
+  <script src="quality.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

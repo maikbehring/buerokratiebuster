@@ -2257,3 +2257,58 @@ h2 {
 @media (max-width: 860px) {
   .faq-grid { grid-template-columns: 1fr; }
 }
+
+/* Sprachdiagnostik */
+
+.diag-shell {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 22px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+.diag-task {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.diag-label { font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.diag-task b { font-family: var(--serif); font-size: 17px; font-weight: 600; }
+.diag-meta { margin-left: auto; font-size: 10px; color: var(--muted); }
+.diag-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.diag-card {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--model);
+  background: #fff;
+}
+.diag-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.diag-model { margin: 0; font-family: var(--serif); font-size: 17px; font-weight: 600; }
+.diag-maker { margin: 2px 0 0; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.diag-flag {
+  padding: 3px 6px;
+  border: 1px solid var(--red);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.diag-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; margin-bottom: 10px; }
+.diag-key { font-size: 9px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.diag-value { font-family: var(--mono); font-size: 10px; color: var(--ink-3); }
+.diag-value b { font-size: 12px; color: var(--ink); }
+.diag-bar { grid-column: 1 / -1; height: 5px; background: var(--paper-3); overflow: hidden; }
+.diag-bar i { display: block; height: 100%; width: var(--fill); background: var(--green, #3d6b4f); }
+.diag-bar.neg i { background: var(--red); }
+.diag-facts { margin: 12px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); list-style: none; }
+.diag-facts li { margin-bottom: 4px; font-size: 10px; line-height: 1.5; color: var(--muted); }
+.diag-note { margin-top: 14px; font-size: 10px; color: var(--muted); }
+.diag-legend { max-width: var(--page); margin: 22px auto 0; }
+.diag-legend p { margin: 0 0 8px; max-width: 92ch; font-size: 11px; line-height: 1.6; color: var(--ink-3); }
+.diag-warning { padding: 10px 12px; border-left: 3px solid var(--red); background: var(--paper-2); color: var(--ink) !important; }
+@media (max-width: 960px) {
+  .diag-grid { grid-template-columns: 1fr; }
+}

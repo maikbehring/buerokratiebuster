@@ -554,7 +554,97 @@
     renderChecklists();
     initDeadline();
     renderMeasure();
+    renderDiagnose();
     updateMode();
+  }
+
+  /* ----------------------------------------------------------------------
+     Sprachdiagnostik
+     ---------------------------------------------------------------------- */
+
+  function diagRuns() {
+    const key = currentKey();
+    return models
+      .map((model) => {
+        const run = state.runs[runKeyFor(key, model.id)];
+        const demoText = state.mode === "demo" && demo.taskId === getTask().id ? demo.answers[model.id] : "";
+
+        return run && run.text ? { model, text: run.text, source: "live" } : demoText ? { model, text: demoText, source: "demo" } : null;
+      })
+      .filter(Boolean);
+  }
+
+  function diagBar(value, tone = "pos") {
+    const clamped = Math.max(0, Math.min(100, Math.abs(value)));
+    const side = value < 0 ? "neg" : tone;
+    return `<span class="diag-bar ${side}" style="--fill:${clamped}%"><i></i></span>`;
+  }
+
+  function renderDiagnose() {
+    const host = $("#diagContent");
+    if (!host) return;
+    const task = getTask();
+    $("#diagTask").textContent = task.title;
+    const runs = diagRuns();
+    $("#diagMeta").textContent = runs.length
+      ? `${runs.length} von ${models.length} Antworten · ${runs.some((run) => run.source === "demo") ? "inklusive Beispieltexten" : "aus gespeicherten Läufen"}`
+      : `Noch keine Antwort zu dieser Aufgabe`;
+
+    if (!runs.length || !window.BB_QUALITY) {
+      host.innerHTML = `
+        <div class="measure-empty">
+          <span class="big">Nichts zu prüfen.</span>
+          <h3>Starten Sie erst einen Lauf.</h3>
+          <p>Die Sprachdiagnostik liest die Antworten der gewählten Aufgabe. In der Arena „Alle drei fragen" starten – oder Aufgabe 01 im Demo-Modus ansehen.</p>
+          <button class="btn btn-primary" data-go-arena type="button">Zur Arena <svg class="icon"><use href="#i-arrow"/></svg></button>
+        </div>`;
+      return;
+    }
+
+    const result = window.BB_QUALITY.diagnose(runs.map((run) => ({ modelId: run.model.id, text: run.text })));
+    if (result.error) {
+      host.innerHTML = `<div class="measure-empty"><span class="big">—</span><h3>${esc(result.error)}</h3></div>`;
+      return;
+    }
+
+    const blindById = Object.fromEntries(result.blind.map((entry) => [entry.modelId, entry]));
+    const sourceById = Object.fromEntries(runs.map((run) => [run.model.id, run.source]));
+
+    const cards = result.items.map((item) => {
+      const model = models.find((entry) => entry.id === item.modelId);
+      const blind = blindById[item.modelId];
+      const hasGerman = typeof item.german === "number";
+      const kurzClass = item.kurz > 20 ? "pos" : item.kurz < -20 ? "neg" : "";
+      return `
+        <article class="diag-card" style="--model:${model ? model.color : "var(--ink)"}">
+          <header class="diag-card-head">
+            <div>
+              <p class="diag-model">${esc(model ? model.name : item.modelId)}</p>
+              <p class="diag-maker">${esc(model ? model.maker : "")}${sourceById[item.modelId] === "demo" ? " · Beispieltext" : ""}</p>
+            </div>
+            ${blind && blind.identifiable ? `<span class="diag-flag" title="Die Antwort nennt fremde Modellnamen.">Namen im Text</span>` : ""}
+          </header>
+
+          <div class="diag-row">
+            <span class="diag-key">Deutsch-Index</span>
+            <span class="diag-value">${hasGerman ? `<b>${item.german}</b> · ${esc(item.germanLabel)}` : "—"}</span>
+            ${hasGerman ? diagBar(item.german) : ""}
+          </div>
+          <div class="diag-row">
+            <span class="diag-key">Denkökonomie</span>
+            <span class="diag-value">${typeof item.kurz === "number" ? `<b>${item.kurz > 0 ? "+" : ""}${item.kurz}</b> · ${esc(item.kurzLabel)}` : "—"}</span>
+            ${typeof item.kurz === "number" ? diagBar(item.kurz * 2, kurzClass) : ""}
+          </div>
+          <ul class="diag-facts">
+            <li>${fmt(item.words)} Wörter · ${fmt(item.sentences)} Sätze · Ø ${fmt(item.asl, 1)} Wörter je Satz</li>
+            <li>${item.anglicisms ? `${item.anglicisms} englische Floskel${item.anglicisms === 1 ? "" : "n"}` : "keine englischen Floskeln erkannt"}</li>
+            <li>${item.denseSentence ? `${item.denseSentence} verschachtelte Verneinungssätze` : "keine verschachtelten Verneinungssätze"}</li>
+          </ul>
+        </article>
+      `;
+    }).join("");
+
+    host.innerHTML = `<div class="diag-grid">${cards}</div><p class="diag-note">${esc(result.note || "")}</p>`;
   }
 
   /* ----------------------------------------------------------------------

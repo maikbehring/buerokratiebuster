@@ -92,7 +92,8 @@ Es baut mit `Dockerfile.deploy` über normales `docker build`, pusht in die Proj
 6. **Ergebnis** – gewichteter Gesamtwert, Stärkeprofil als Radar, Vergleich je Aufgabe. Ohne Bewertungen bleibt der Bereich leer; es gibt keine erfundenen Messwerte.
 7. **Export** – Lauf als Markdown, Testkatalog als JSON.
 8. **Stimmen aus der Praxis** – anonymisierte Zusammenfassung einer öffentlichen Diskussion (Dezember 2026): Anbieterangaben, Kritik und Einordnung, ohne Personen- oder Firmennamen.
-9. **FAQ** – zehn offene Fragen pro Modell (DeepSeek V4.1 Flash, Kolibri 1.1) für den Live-Talk, ohne Antworten.
+9. **Sprachdiagnostik** – prüft automatisch zwei Kolibri-Versprechen: Deutsch-Index (Funktionswörter, englische Floskeln, Wortschatz) und Denkökonomie im Vergleich der Modelle. Dazu ein Namenstest gegen den Bewertungs-Bias. Ohne Noten, ohne KI.
+10. **FAQ** – zehn offene Fragen pro Modell (DeepSeek V4.1 Flash, Kolibri 1.1) für den Live-Talk, ohne Antworten.
 
 ### Demo vs. Live
 
@@ -121,6 +122,7 @@ BürokratieBuster/
 ├── styles.css          komplettes Design, responsive
 ├── data.js             Modelle, 12 Aufgaben, Raster, Demo-Texte, Checklisten
 ├── deadline.js         Fristenrechner nach §§ 187/188/193 BGB
+├── quality.js          Sprachdiagnostik (Deutsch-Index, Denkökonomie)
 ├── app.js              Rendering, Streaming, Kennzahlen, Bewertung, Export
 ├── pdf.mjs             PDF-Text-Extraktion ohne Dependencies
 ├── server.mjs          Static-Server + API-Proxy (Node, ohne Dependencies)
