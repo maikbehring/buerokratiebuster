@@ -775,7 +775,11 @@
 
       if (stored) {
         response.innerHTML = renderMarkdown(stored.text);
-        card.querySelector("[data-metrics]").innerHTML = metricsHTML(stored.metrics || analyze(stored.text, task), {
+        // Metriken neu berechnen: Gespeicherte Läufe aus früheren Versionen
+        // kennen neue Felder (etwa die JSON-Prüfung) noch nicht.
+        const storedMetrics = analyze(stored.text, task);
+        if (stored.metrics?.tokens) storedMetrics.tokens = stored.metrics.tokens;
+        card.querySelector("[data-metrics]").innerHTML = metricsHTML(storedMetrics, {
           seconds: stored.seconds,
           tokens: stored.tokens,
           cost: stored.cost,
