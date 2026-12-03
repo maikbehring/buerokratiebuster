@@ -1,58 +1,128 @@
 # Bildquellen
 
-Alle Bilder von Wikimedia Commons.
+Alle Bilder von Wikimedia Commons, freie Lizenzen.
 
-- **Rubinkehlkolibri** (Archilochus colubris) – assets/voegel/kolibri-01.jpg
-  - Lizenz: CC BY 3.0
-  - Urheber: Joe Schneid, Louisville, Kentucky
-  - Quelle: https://commons.wikimedia.org/wiki/File:RubyThroatedHummingbird(Crop).jpg
-
-- **Kolibri** (Trochilidae) – assets/voegel/kolibri-02.jpg
-  - Lizenz: CC BY-SA 4.0
-  - Urheber: Togzhan Ibrayeva
-  - Quelle: https://commons.wikimedia.org/wiki/File:Hummingbird_in_search_for_nectar.jpg
-
-- **Annakolibri** (Calypte anna) – assets/voegel/kolibri-03.jpg
-  - Lizenz: CC BY 2.0
-  - Urheber: Kevin Cole from Pacific Coast, USA (en:User:Kevinlcole)
-  - Quelle: https://commons.wikimedia.org/wiki/File:Anna%27s_Hummingbird_-_male_flying.jpg
-
-- **Grüner Veilchenkolibri** (Colibri thalassinus) – assets/voegel/kolibri-04.jpg
-  - Lizenz: Public domain
-  - Urheber: jons2 at pdphoto.org
-  - Quelle: https://commons.wikimedia.org/wiki/File:Green_Violetear_(Colibri_thalassinus).jpg
-
-- **Breitschwanzkolibri** (Selasphorus platycercus) – assets/voegel/kolibri-05.jpg
+- **Rubinkehlkolibri** (Archilochus colubris) – Kolibri – assets/voegel/kolibri-01.jpg
   - Lizenz: CC BY-SA 3.0
   - Urheber: Michelle Lynn Reynolds
   - Quelle: https://commons.wikimedia.org/wiki/File:Male_Broad-tailed_Hummingbird_1.jpg
 
-- **Haussperling** (Passer domesticus) – assets/voegel/spatz-01.jpg
+- **Kolibri** (Trochilidae) – Kolibri – assets/voegel/kolibri-02.jpg
+  - Lizenz: Public domain
+  - Urheber: USFWS Mountain-Prairie
+  - Quelle: https://commons.wikimedia.org/wiki/File:Hovering_Hummingbird_(14900025010).jpg
+
+- **Annakolibri** (Calypte anna) – Kolibri – assets/voegel/kolibri-03.jpg
   - Lizenz: CC BY-SA 3.0
-  - Urheber: Diliff
-  - Quelle: https://commons.wikimedia.org/wiki/File:House_Sparrow,_England_-_May_09.jpg
+  - Urheber: siehe Quelle
+  - Quelle: https://commons.wikimedia.org/wiki/File:Anna%27s_Hummingbird_drinking_2005-12-09.JPG
 
-- **Kohlmeise** (Parus major) – assets/voegel/meise-01.jpg
-  - Lizenz: CC BY-SA 2.5
-  - Urheber: Darkone
-  - Quelle: https://commons.wikimedia.org/wiki/File:Great_Tit_(Parus_major)_1.jpg
+- **Grüner Veilchenkolibri** (Colibri thalassinus) – Kolibri – assets/voegel/kolibri-04.jpg
+  - Lizenz: Public domain
+  - Urheber: jons2 at pdphoto.org
+  - Quelle: https://commons.wikimedia.org/wiki/File:Green_Violetear_(Colibri_thalassinus).jpg
 
-- **Rotkehlchen** (Erithacus rubecula) – assets/voegel/rotkehlchen-01.jpg
+- **Breitschwanzkolibri** (Selasphorus platycercus) – Kolibri – assets/voegel/kolibri-05.jpg
+  - Lizenz: CC BY-SA 3.0
+  - Urheber: Michelle Lynn Reynolds
+  - Quelle: https://commons.wikimedia.org/wiki/File:Male_Broad-tailed_Hummingbird_1.jpg
+
+- **Rotrücken-Zimtelfe** (Selasphorus rufus) – Kolibri – assets/voegel/kolibri-06.jpg
+  - Lizenz: Public domain
+  - Urheber: siehe Quelle
+  - Quelle: https://commons.wikimedia.org/wiki/File:Selasphorus_rufus1.jpg
+
+- **Zwergsternkolibri** (Selasphorus calliope) – Kolibri – assets/voegel/kolibri-07.jpg
   - Lizenz: CC BY 2.0
-  - Urheber: Arjan Haverkamp
-  - Quelle: https://commons.wikimedia.org/wiki/File:Erithacus_rubecula_-Netherlands-8.jpg
+  - Urheber: Michael Woodruff from Spokane, Washington, USA
+  - Quelle: https://commons.wikimedia.org/wiki/File:Stellula_calliope.jpg
 
-- **Amsel** (Turdus merula) – assets/voegel/amsel-01.jpg
+- **Schwarzkinnkolibri** (Archilochus alexandri) – Kolibri – assets/voegel/kolibri-08.jpg
+  - Lizenz: CC BY-SA 3.0
+  - Urheber: siehe Quelle
+  - Quelle: https://commons.wikimedia.org/wiki/File:Archilochus-alexandri-002.jpg
+
+- **Costakolibri** (Calypte costae) – Kolibri – assets/voegel/kolibri-09.jpg
+  - Lizenz: Public domain
+  - Urheber: San Diego Zoo
+  - Quelle: https://commons.wikimedia.org/wiki/File:Hummingbird.jpg
+
+- **Blaukehl-Bergjuwel** (Lampornis clemenciae) – Kolibri – assets/voegel/kolibri-10.jpg
+  - Lizenz: CC BY-SA 3.0
+  - Urheber: Commonnighthawk
+  - Quelle: https://commons.wikimedia.org/wiki/File:Lampornis_clemenciae_(male).jpg
+
+- **Feuerkehlkolibri** (Panterpe insignis) – Kolibri – assets/voegel/kolibri-11.jpg
+  - Lizenz: CC BY-SA 3.0
+  - Urheber: Joseph C Boone
+  - Quelle: https://commons.wikimedia.org/wiki/File:Fiery_throated_Hummingbird_JCB.jpg
+
+- **Veilchensäbelflügel** (Campylopterus hemileucurus) – Kolibri – assets/voegel/kolibri-12.jpg
+  - Lizenz: Public domain
+  - Urheber: Yomangani
+  - Quelle: https://commons.wikimedia.org/wiki/File:Amazilia_cyanocephala_in_Belize.jpg
+
+- **Haussperling** (Passer domesticus) – Vogel – assets/voegel/vogel-13.jpg
+  - Lizenz: CC BY-SA 3.0
+  - Urheber: Charles J. Sharp
+  - Quelle: https://commons.wikimedia.org/wiki/File:House_sparrow_(Passer_domesticus).jpg
+
+- **Amsel** (Turdus merula) – Vogel – assets/voegel/vogel-16.jpg
   - Lizenz: CC BY-SA 2.5
   - Urheber: Andreas Trepte
   - Quelle: https://commons.wikimedia.org/wiki/File:Common_Blackbird.jpg
 
-- **Rauchschwalbe** (Hirundo rustica) – assets/voegel/schwalbe-01.jpg
+- **Rauchschwalbe** (Hirundo rustica) – Vogel – assets/voegel/vogel-17.jpg
+  - Lizenz: CC BY-SA 3.0
+  - Urheber: Júlio Reis
+  - Quelle: https://commons.wikimedia.org/wiki/File:Hirundo_rustica_perched_lake.jpg
+
+- **Blaumeise** (Cyanistes caeruleus) – Vogel – assets/voegel/vogel-21.jpg
+  - Lizenz: CC BY-SA 3.0
+  - Urheber: Daniel Schwen
+  - Quelle: https://commons.wikimedia.org/wiki/File:Parus_caeruleus_feeding.jpg
+
+- **Stieglitz** (Carduelis carduelis) – Vogel – assets/voegel/vogel-22.jpg
+  - Lizenz: CC BY-SA 3.0
+  - Urheber: Pierre Dalous
+  - Quelle: https://commons.wikimedia.org/wiki/File:Carduelis_carduelis_(2012).jpg
+
+- **Star** (Sturnus vulgaris) – Vogel – assets/voegel/vogel-25.jpg
+  - Lizenz: CC BY 2.0
+  - Urheber: Ingrid Taylar
+  - Quelle: https://commons.wikimedia.org/wiki/File:Sturnus_vulgaris_-California-8.jpg
+
+- **Buchfink** (Fringilla coelebs) – Vogel – assets/voegel/vogel-28.jpg
+  - Lizenz: CC BY-SA 2.0
+  - Urheber: Bernard DUPONT from FRANCE
+  - Quelle: https://commons.wikimedia.org/wiki/File:Common_Chaffinch_(Fringilla_coelebs)_male_(16591179053).jpg
+
+- **Kornweihe** (Circus cyaneus) – Vogel – assets/voegel/vogel-30.jpg
+  - Lizenz: CC BY 2.0
+  - Urheber: gailhampshire from Cradley, Malvern, U.K
+  - Quelle: https://commons.wikimedia.org/wiki/File:Hen_Harrier._Circus_cyaneus_-_Flickr_-_gailhampshire.jpg
+
+- **Eisvogel** (Alcedo atthis) – Vogel – assets/voegel/vogel-24.jpg
+  - Lizenz: CC BY-SA 2.5
+  - Urheber: Andreas Trepte
+  - Quelle: https://commons.wikimedia.org/wiki/File:Common_Kingfisher_Alcedo_atthis.jpg
+
+- **Rosaflamingo** (Phoenicopterus roseus) – Tier (Scherz) – assets/voegel/tier-31.jpg
+  - Lizenz: CC BY-SA 4.0
+  - Urheber: Shaunak Chitgopkar
+  - Quelle: https://commons.wikimedia.org/wiki/File:Flamingo_at_Sunset.jpg
+
+- **Hauskatze** (Felis catus) – Tier (Scherz) – assets/voegel/tier-33.jpg
+  - Lizenz: CC BY-SA 4.0
+  - Urheber: Basile Morin
+  - Quelle: https://commons.wikimedia.org/wiki/File:Cat_playing_with_a_lizard.jpg
+
+- **Rotfuchs** (Vulpes vulpes) – Tier (Scherz) – assets/voegel/tier-34.jpg
   - Lizenz: CC BY 2.5
   - Urheber: Malene Thyssen
-  - Quelle: https://commons.wikimedia.org/wiki/File:Landsvale.jpg
+  - Quelle: https://commons.wikimedia.org/wiki/File:R%C3%B8d_r%C3%A6v_(Vulpes_vulpes).jpg
 
-- **Buntspecht** (Dendrocopos major) – assets/voegel/specht-01.jpg
-  - Lizenz: Public domain
-  - Urheber: kallerna
-  - Quelle: https://commons.wikimedia.org/wiki/File:Dendrocopos_major_on_ripped_pig_kallerna.jpg
+- **Hausrind** (Bos taurus) – Tier (Scherz) – assets/voegel/tier-35.jpg
+  - Lizenz: CC BY-SA 4.0
+  - Urheber: This Photo was taken by Timothy A. Gonsalves.  Feel free to use my photos, but please ment
+  - Quelle: https://commons.wikimedia.org/wiki/File:Portrait_Brown_Cow_Zanzibar_Oct26_A7CR_15210.jpg

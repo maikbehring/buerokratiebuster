@@ -1,6 +1,6 @@
 /* BürokratieBuster – Kolibri oder nicht?
-   Vogelbilder von Wikimedia Commons, freie Lizenzen. Die Lizenz- und
-   Urheberangaben stehen in LICENSES.md im selben Ordner.
+   Vogelbilder und Scherz-Tiere von Wikimedia Commons, freie Lizenzen.
+   Lizenz- und Urheberangaben in assets/voegel/LICENSES.md.
 
    Klassisches Browser-Skript: stellt window.BB_BIRD bereit. */
 
@@ -14,9 +14,10 @@
       name: "Rubinkehlkolibri",
       latin: "Archilochus colubris",
       isHummingbird: true,
-      license: "CC BY 3.0",
-      artist: "Joe Schneid, Louisville, Kentucky",
-      page: "https://commons.wikimedia.org/wiki/File:RubyThroatedHummingbird(Crop).jpg"
+      kind: "hummingbird",
+      license: "CC BY-SA 3.0",
+      artist: "Michelle Lynn Reynolds",
+      page: "https://commons.wikimedia.org/wiki/File:Male_Broad-tailed_Hummingbird_1.jpg"
     },
     {
       id: "kolibri-02",
@@ -24,9 +25,10 @@
       name: "Kolibri",
       latin: "Trochilidae",
       isHummingbird: true,
-      license: "CC BY-SA 4.0",
-      artist: "Togzhan Ibrayeva",
-      page: "https://commons.wikimedia.org/wiki/File:Hummingbird_in_search_for_nectar.jpg"
+      kind: "hummingbird",
+      license: "Public domain",
+      artist: "USFWS Mountain-Prairie",
+      page: "https://commons.wikimedia.org/wiki/File:Hovering_Hummingbird_(14900025010).jpg"
     },
     {
       id: "kolibri-03",
@@ -34,9 +36,10 @@
       name: "Annakolibri",
       latin: "Calypte anna",
       isHummingbird: true,
-      license: "CC BY 2.0",
-      artist: "Kevin Cole from Pacific Coast, USA (en:User:Kevinlcole)",
-      page: "https://commons.wikimedia.org/wiki/File:Anna%27s_Hummingbird_-_male_flying.jpg"
+      kind: "hummingbird",
+      license: "CC BY-SA 3.0",
+      artist: "",
+      page: "https://commons.wikimedia.org/wiki/File:Anna%27s_Hummingbird_drinking_2005-12-09.JPG"
     },
     {
       id: "kolibri-04",
@@ -44,6 +47,7 @@
       name: "Grüner Veilchenkolibri",
       latin: "Colibri thalassinus",
       isHummingbird: true,
+      kind: "hummingbird",
       license: "Public domain",
       artist: "jons2 at pdphoto.org",
       page: "https://commons.wikimedia.org/wiki/File:Green_Violetear_(Colibri_thalassinus).jpg"
@@ -54,79 +58,212 @@
       name: "Breitschwanzkolibri",
       latin: "Selasphorus platycercus",
       isHummingbird: true,
+      kind: "hummingbird",
       license: "CC BY-SA 3.0",
       artist: "Michelle Lynn Reynolds",
       page: "https://commons.wikimedia.org/wiki/File:Male_Broad-tailed_Hummingbird_1.jpg"
     },
     {
-      id: "spatz-01",
-      src: "assets/voegel/spatz-01.jpg",
+      id: "kolibri-06",
+      src: "assets/voegel/kolibri-06.jpg",
+      name: "Rotrücken-Zimtelfe",
+      latin: "Selasphorus rufus",
+      isHummingbird: true,
+      kind: "hummingbird",
+      license: "Public domain",
+      artist: "",
+      page: "https://commons.wikimedia.org/wiki/File:Selasphorus_rufus1.jpg"
+    },
+    {
+      id: "kolibri-07",
+      src: "assets/voegel/kolibri-07.jpg",
+      name: "Zwergsternkolibri",
+      latin: "Selasphorus calliope",
+      isHummingbird: true,
+      kind: "hummingbird",
+      license: "CC BY 2.0",
+      artist: "Michael Woodruff from Spokane, Washington, USA",
+      page: "https://commons.wikimedia.org/wiki/File:Stellula_calliope.jpg"
+    },
+    {
+      id: "kolibri-08",
+      src: "assets/voegel/kolibri-08.jpg",
+      name: "Schwarzkinnkolibri",
+      latin: "Archilochus alexandri",
+      isHummingbird: true,
+      kind: "hummingbird",
+      license: "CC BY-SA 3.0",
+      artist: "",
+      page: "https://commons.wikimedia.org/wiki/File:Archilochus-alexandri-002.jpg"
+    },
+    {
+      id: "kolibri-09",
+      src: "assets/voegel/kolibri-09.jpg",
+      name: "Costakolibri",
+      latin: "Calypte costae",
+      isHummingbird: true,
+      kind: "hummingbird",
+      license: "Public domain",
+      artist: "San Diego Zoo",
+      page: "https://commons.wikimedia.org/wiki/File:Hummingbird.jpg"
+    },
+    {
+      id: "kolibri-10",
+      src: "assets/voegel/kolibri-10.jpg",
+      name: "Blaukehl-Bergjuwel",
+      latin: "Lampornis clemenciae",
+      isHummingbird: true,
+      kind: "hummingbird",
+      license: "CC BY-SA 3.0",
+      artist: "Commonnighthawk",
+      page: "https://commons.wikimedia.org/wiki/File:Lampornis_clemenciae_(male).jpg"
+    },
+    {
+      id: "kolibri-11",
+      src: "assets/voegel/kolibri-11.jpg",
+      name: "Feuerkehlkolibri",
+      latin: "Panterpe insignis",
+      isHummingbird: true,
+      kind: "hummingbird",
+      license: "CC BY-SA 3.0",
+      artist: "Joseph C Boone",
+      page: "https://commons.wikimedia.org/wiki/File:Fiery_throated_Hummingbird_JCB.jpg"
+    },
+    {
+      id: "vogel-13",
+      src: "assets/voegel/vogel-13.jpg",
       name: "Haussperling",
       latin: "Passer domesticus",
       isHummingbird: false,
+      kind: "bird",
       license: "CC BY-SA 3.0",
-      artist: "Diliff",
-      page: "https://commons.wikimedia.org/wiki/File:House_Sparrow,_England_-_May_09.jpg"
+      artist: "Charles J. Sharp",
+      page: "https://commons.wikimedia.org/wiki/File:House_sparrow_(Passer_domesticus).jpg"
     },
     {
-      id: "meise-01",
-      src: "assets/voegel/meise-01.jpg",
-      name: "Kohlmeise",
-      latin: "Parus major",
-      isHummingbird: false,
-      license: "CC BY-SA 2.5",
-      artist: "Darkone",
-      page: "https://commons.wikimedia.org/wiki/File:Great_Tit_(Parus_major)_1.jpg"
-    },
-    {
-      id: "rotkehlchen-01",
-      src: "assets/voegel/rotkehlchen-01.jpg",
-      name: "Rotkehlchen",
-      latin: "Erithacus rubecula",
-      isHummingbird: false,
-      license: "CC BY 2.0",
-      artist: "Arjan Haverkamp",
-      page: "https://commons.wikimedia.org/wiki/File:Erithacus_rubecula_-Netherlands-8.jpg"
-    },
-    {
-      id: "amsel-01",
-      src: "assets/voegel/amsel-01.jpg",
+      id: "vogel-16",
+      src: "assets/voegel/vogel-16.jpg",
       name: "Amsel",
       latin: "Turdus merula",
       isHummingbird: false,
+      kind: "bird",
       license: "CC BY-SA 2.5",
       artist: "Andreas Trepte",
       page: "https://commons.wikimedia.org/wiki/File:Common_Blackbird.jpg"
     },
     {
-      id: "schwalbe-01",
-      src: "assets/voegel/schwalbe-01.jpg",
+      id: "vogel-17",
+      src: "assets/voegel/vogel-17.jpg",
       name: "Rauchschwalbe",
       latin: "Hirundo rustica",
       isHummingbird: false,
+      kind: "bird",
+      license: "CC BY-SA 3.0",
+      artist: "Júlio Reis",
+      page: "https://commons.wikimedia.org/wiki/File:Hirundo_rustica_perched_lake.jpg"
+    },
+    {
+      id: "vogel-22",
+      src: "assets/voegel/vogel-22.jpg",
+      name: "Stieglitz",
+      latin: "Carduelis carduelis",
+      isHummingbird: false,
+      kind: "bird",
+      license: "CC BY-SA 3.0",
+      artist: "Pierre Dalous",
+      page: "https://commons.wikimedia.org/wiki/File:Carduelis_carduelis_(2012).jpg"
+    },
+    {
+      id: "vogel-25",
+      src: "assets/voegel/vogel-25.jpg",
+      name: "Star",
+      latin: "Sturnus vulgaris",
+      isHummingbird: false,
+      kind: "bird",
+      license: "CC BY 2.0",
+      artist: "Ingrid Taylar",
+      page: "https://commons.wikimedia.org/wiki/File:Sturnus_vulgaris_-California-8.jpg"
+    },
+    {
+      id: "vogel-28",
+      src: "assets/voegel/vogel-28.jpg",
+      name: "Buchfink",
+      latin: "Fringilla coelebs",
+      isHummingbird: false,
+      kind: "bird",
+      license: "CC BY-SA 2.0",
+      artist: "Bernard DUPONT from FRANCE",
+      page: "https://commons.wikimedia.org/wiki/File:Common_Chaffinch_(Fringilla_coelebs)_male_(16591179053).jpg"
+    },
+    {
+      id: "vogel-30",
+      src: "assets/voegel/vogel-30.jpg",
+      name: "Kornweihe",
+      latin: "Circus cyaneus",
+      isHummingbird: false,
+      kind: "bird",
+      license: "CC BY 2.0",
+      artist: "gailhampshire from Cradley, Malvern, U.K",
+      page: "https://commons.wikimedia.org/wiki/File:Hen_Harrier._Circus_cyaneus_-_Flickr_-_gailhampshire.jpg"
+    },
+    {
+      id: "vogel-24",
+      src: "assets/voegel/vogel-24.jpg",
+      name: "Eisvogel",
+      latin: "Alcedo atthis",
+      isHummingbird: false,
+      kind: "bird",
+      license: "CC BY-SA 2.5",
+      artist: "Andreas Trepte",
+      page: "https://commons.wikimedia.org/wiki/File:Common_Kingfisher_Alcedo_atthis.jpg"
+    },
+    {
+      id: "tier-31",
+      src: "assets/voegel/tier-31.jpg",
+      name: "Rosaflamingo",
+      latin: "Phoenicopterus roseus",
+      isHummingbird: false,
+      kind: "animal",
+      funny: "Rosa, langbeinig, ganz falsch.",
+      license: "CC BY-SA 4.0",
+      artist: "Shaunak Chitgopkar",
+      page: "https://commons.wikimedia.org/wiki/File:Flamingo_at_Sunset.jpg"
+    },
+    {
+      id: "tier-33",
+      src: "assets/voegel/tier-33.jpg",
+      name: "Hauskatze",
+      latin: "Felis catus",
+      isHummingbird: false,
+      kind: "animal",
+      funny: "Definitiv kein Vogel.",
+      license: "CC BY-SA 4.0",
+      artist: "Basile Morin",
+      page: "https://commons.wikimedia.org/wiki/File:Cat_playing_with_a_lizard.jpg"
+    },
+    {
+      id: "tier-34",
+      src: "assets/voegel/tier-34.jpg",
+      name: "Rotfuchs",
+      latin: "Vulpes vulpes",
+      isHummingbird: false,
+      kind: "animal",
+      funny: "Frisst Kolibris, ist aber keiner.",
       license: "CC BY 2.5",
       artist: "Malene Thyssen",
-      page: "https://commons.wikimedia.org/wiki/File:Landsvale.jpg"
+      page: "https://commons.wikimedia.org/wiki/File:R%C3%B8d_r%C3%A6v_(Vulpes_vulpes).jpg"
     },
     {
-      id: "specht-01",
-      src: "assets/voegel/specht-01.jpg",
-      name: "Buntspecht",
-      latin: "Dendrocopos major",
+      id: "tier-35",
+      src: "assets/voegel/tier-35.jpg",
+      name: "Hausrind",
+      latin: "Bos taurus",
       isHummingbird: false,
-      license: "Public domain",
-      artist: "kallerna",
-      page: "https://commons.wikimedia.org/wiki/File:Dendrocopos_major_on_ripped_pig_kallerna.jpg"
-    },
-    {
-      id: "eule-01",
-      src: "assets/voegel/eule-01.jpg",
-      name: "Uhu",
-      latin: "Bubo bubo",
-      isHummingbird: false,
-      license: "CC BY 3.0",
-      artist: "siehe Quelle",
-      page: "https://commons.wikimedia.org/wiki/File:Bubo_bubo.jpg"
+      kind: "animal",
+      funny: "Kein Kolibri. Nicht mal ein Vogel.",
+      license: "CC BY-SA 4.0",
+      artist: "This Photo was taken by Timothy A. Gonsalves.  Feel free to use my photos, but please ment",
+      page: "https://commons.wikimedia.org/wiki/File:Portrait_Brown_Cow_Zanzibar_Oct26_A7CR_15210.jpg"
     },
   ];
 

@@ -68,7 +68,13 @@
     $("#birdResult").className = `bird-result ${correct ? "is-ok" : "is-fail"}`;
     $("#birdResultTitle").textContent = correct ? "Richtig!" : "Leider nein.";
     $("#birdResultName").textContent = `${bird.name}${bird.latin ? ` · ${bird.latin}` : ""}`;
-    $("#birdResultNote").textContent = truth ? "Das ist ein Kolibri." : "Das ist kein Kolibri.";
+    if (truth) {
+      $("#birdResultNote").textContent = "Das ist ein Kolibri.";
+    } else if (bird.kind === "animal") {
+      $("#birdResultNote").textContent = bird.funny ? `Kein Kolibri. ${bird.funny}` : "Kein Kolibri – und kein Vogel.";
+    } else {
+      $("#birdResultNote").textContent = "Das ist kein Kolibri.";
+    }
     $("#birdReveal").hidden = false;
     $("#birdScore").textContent = `${state.right} von ${state.total} richtig`;
     setHint(correct ? "Richtig geraten. Weiter geht's." : "Diesmal daneben – die nächste Runde wartet.");
