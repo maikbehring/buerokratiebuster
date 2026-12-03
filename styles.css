@@ -2533,8 +2533,10 @@ h2 {
 .bird-figure img {
   display: block;
   width: 100%;
-  height: clamp(180px, 42vh, 420px);
-  object-fit: cover;
+  height: clamp(220px, 46vh, 520px);
+  /* Immer das ganze Bild zeigen – kein Beschnitt. */
+  object-fit: contain;
+  background: var(--paper-2);
   transition: filter .3s ease;
 }
 .bird-figure img.is-revealed { filter: none; }
@@ -2628,7 +2630,7 @@ body.is-focus .bird-shell { max-width: 100%; }
 body.is-focus .bird-stage { border: 0; padding: 8px; }
 body.is-focus main { padding-top: 0 !important; margin-top: 0 !important; }
 body.is-focus #vogel { margin-top: 0 !important; scroll-margin-top: 0 !important; }
-body.is-focus .bird-figure img { height: calc(100vh - 226px); min-height: 200px; }
+body.is-focus .bird-figure img { height: calc(100vh - 290px); min-height: 180px; object-fit: contain; }
 body.is-focus .bird-buttons { margin-top: 8px; }
 body.is-focus .bird-btn { padding: 10px; }
 body.is-focus .bird-top { margin-bottom: 6px; }
