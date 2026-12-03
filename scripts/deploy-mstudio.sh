@@ -71,8 +71,35 @@ docker build --platform linux/amd64 -f Dockerfile.deploy -t "$REGISTRY/$IMAGE_NA
 echo "→ Push nach $REGISTRY/$IMAGE_NAME:$TAG"
 docker push "$REGISTRY/$IMAGE_NAME:$TAG"
 
+# Wichtig: Das Tag `latest` allein reicht nicht – `mw container update`
+# übernimmt damit nicht zuverlässig den neuen Stand. Wir lesen den exakten
+# Registry-Digest und setzen ihn als Image-Referenz.
+echo "→ Ermittle Registry-Digest"
+REFERENCE=""
+if DIGEST="$(docker buildx imagetools inspect "$REGISTRY/$IMAGE_NAME:$TAG" 2>/dev/null | awk '/^Digest:/ {print $2; exit}')" && [ -n "$DIGEST" ]; then
+  REFERENCE="$REGISTRY/$IMAGE_NAME@$DIGEST"
+else
+  CREDS_JSON="$(printf '%s' "$LIST_JSON" | node -e '
+let s = "";
+process.stdin.on("data", (d) => (s += d)).on("end", () => {
+  const reg = JSON.parse(s).find((c) => c.serviceName === "project-registry");
+  if (!reg) process.exit(1);
+  process.stdout.write(reg.deployedState.envs.REGISTRY_USER + ":" + reg.deployedState.envs.REGISTRY_PASSWORD);
+});
+')"
+  DIGEST="$(curl -sS -u "$CREDS_JSON" -H "Accept: application/vnd.docker.distribution.manifest.v2+json" \
+    -D - -o /dev/null "https://$REGISTRY/v2/$IMAGE_NAME/manifests/$TAG" \
+    | grep -i '^docker-content-digest:' | awk '{print $2}' | tr -d '\r')"
+  [ -n "$DIGEST" ] && REFERENCE="$REGISTRY/$IMAGE_NAME@$DIGEST"
+fi
+if [ -z "$REFERENCE" ]; then
+  echo "  Warnung: Kein Digest ermittelt – nutze das Tag."
+  REFERENCE="$REGISTRY/$IMAGE_NAME:$TAG"
+fi
+echo "  Image: $REFERENCE"
+
 echo "→ Erstelle Container $CONTAINER_ID mit dem neuen Image neu"
-# Achtung: `mw container recreate` behält die Umgebung. Ein späteres
+# Achtung: `mw container update` behält die Umgebung nicht. Ein späteres
 # `mw container update -e ...` ersetzt sie vollständig – deshalb setzen wir
 # die nötigen Variablen bei jedem Deploy erneut, sonst bindet der Server nur
 # an Loopback und nginx liefert 502.
@@ -82,7 +109,7 @@ if [ -n "${MITTWALD_API_KEY:-}" ]; then
 else
   echo "  Hinweis: MITTWALD_API_KEY nicht gesetzt – Live-Modelle brauchen den Key im Browser."
 fi
-mw container update "$CONTAINER_ID" -p "$PROJECT_ID" "${ENV_ARGS[@]}" --recreate
+mw container update "$CONTAINER_ID" -p "$PROJECT_ID" --image "$REFERENCE" "${ENV_ARGS[@]}" --recreate
 
 echo "→ Prüfe https://$DOMAIN/"
 code=""
