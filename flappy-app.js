@@ -23,9 +23,12 @@
     running: false,
     over: false,
     started: false,
+    dying: false,
+    deathTimer: 0,
     frame: 0,
     raf: null,
     last: 0,
+    grace: 1400,
   };
 
   function settings() {
@@ -122,7 +125,37 @@
       saveBest(state.best);
     }
     updateHud();
+    playGoodbye();
     draw();
+  }
+
+  let audioCtx = null;
+  function playGoodbye() {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const ctx = audioCtx;
+      const t = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, t + i * 0.22);
+        gain.gain.linearRampToValueAtTime(0.13, t + i * 0.22 + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.22 + 0.7);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(t + i * 0.22);
+        osc.stop(t + i * 0.22 + 0.8);
+      });
+    } catch (err) {
+      /* Browsers blockieren Audio ohne Klick */
+    }
   }
 
   function step() {
@@ -162,17 +195,24 @@
       spawnPipe(state.cols + 2);
     }
 
-    // Kollision: Decke, Boden, Rohr.
+    // Kollision: Decke, Boden, Rohr. Statt sofort zu sterben,
+    // bekommt der Kolibri eine kurze Gnadenfrist.
     const birdRow = Math.round(state.birdY);
-    if (birdRow < 0 || birdRow > state.rows - s.ground - 1) {
-      return gameOver();
-    }
+    let hit = false;
+    if (birdRow < 0 || birdRow > state.rows - s.ground - 1) hit = true;
     for (const pipe of state.pipes) {
       const overlapsX = 1 < pipe.x + s.pipeWidth && 3 > pipe.x;
       if (!overlapsX) continue;
       const gapTop = pipe.top;
       const gapBottom = pipe.top + s.gap;
-      if (birdRow < gapTop || birdRow > gapBottom) return gameOver();
+      if (birdRow < gapTop || birdRow > gapBottom) hit = true;
+    }
+    if (hit) {
+      if (!state.dying) {
+        state.dying = true;
+        state.deathTimer = performance.now() + state.grace;
+      }
+      state.velocity = 0;
     }
   }
 
@@ -239,7 +279,7 @@
     });
 
     // Überlagerung
-    if (state.over || !state.started) {
+    if (state.over || state.dying || !state.started) {
       if (state.over) {
         ctx.fillStyle = "rgba(23,32,27,.55)";
         ctx.fillRect(0, 0, cols * cell, rows * cell);
@@ -248,6 +288,16 @@
         ctx.fillText("Bodenkontakt", (cols * cell) / 2, (rows * cell) / 2 - cell);
         ctx.font = `${Math.floor(cell * 0.6)}px system-ui, sans-serif`;
         ctx.fillText(`${state.score} Rohre – Leertaste für neu`, (cols * cell) / 2, (rows * cell) / 2 + cell);
+      } else if (state.dying) {
+        // Gnadenfrist: weiche Silhouette und Countdown.
+        ctx.fillStyle = "rgba(23,32,27,.28)";
+        ctx.fillRect(0, 0, cols * cell, rows * cell);
+        ctx.fillStyle = "#f3eee3";
+        ctx.font = `600 ${Math.floor(cell * 1.1)}px Georgia, serif`;
+        ctx.fillText("fast gelandet", (cols * cell) / 2, (rows * cell) / 2 - cell);
+        ctx.font = `${Math.floor(cell * 0.62)}px system-ui, sans-serif`;
+        const left = Math.max(0, Math.ceil((state.deathTimer - performance.now()) / 1000));
+        ctx.fillText(left, (cols * cell) / 2, (rows * cell) / 2 + cell);
       } else {
         ctx.fillStyle = "rgba(247,243,232,.82)";
         ctx.fillRect(0, (rows * cell) / 2 - cell * 1.6, cols * cell, cell * 3.2);
@@ -262,6 +312,10 @@
     state.raf = requestAnimationFrame(loop);
     if (!state.running) {
       state.last = now;
+      return;
+    }
+    if (state.dying && now > state.deathTimer) {
+      gameOver();
       return;
     }
     const delta = Math.min(50, now - state.last);
