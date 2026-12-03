@@ -271,6 +271,7 @@ const PDF_ERRORS = {
   ENCRYPTED: [400, "Die PDF ist verschlüsselt. Verschlüsselte Dateien werden nicht gelesen."],
   NO_PAGES: [422, "In der PDF wurden keine Seiten gefunden."],
   NO_TEXT: [422, "Keine Textebene gefunden. Gescannte PDFs können über die OCR-Funktion gelesen werden."],
+  TOO_COMPLEX: [413, "Die PDF ist zu groß oder zu verschachtelt, um sie sicher zu lesen."],
 };
 
 async function handlePdf(req, res, url) {

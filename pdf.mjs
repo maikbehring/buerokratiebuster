@@ -12,10 +12,21 @@
  * ohne ToUnicode-CMap. Genau das wird offen gemeldet, nicht geraten.
  */
 
-import { inflateSync } from "node:zlib";
+import { inflateSync, inflateRawSync, constants as zlibConstants } from "node:zlib";
 
 export const MAX_PAGES = 200;
 export const MAX_CHARS = 400_000;
+
+/**
+ * Obergrenzen gegen präparierte Dateien (Dekompressionsbomben, riesige
+ * Objektzahlen). Echte Bescheide liegen um Größenordnungen darunter:
+ * dekodiert werden nur Content-Streams, ToUnicode-CMaps und Objekt-Streams,
+ * keine Bilder.
+ */
+export const MAX_STREAM_BYTES = 16 * 1024 * 1024;
+export const MAX_DECODED_BYTES = 64 * 1024 * 1024;
+const MAX_FILTERS = 4;
+const MAX_OBJSTM_ENTRIES = 100_000;
 
 const WHITESPACE = new Set([" ", "\t", "\n", "\r", "\f", "\u0000"]);
 const DELIMITERS = new Set(["(", ")", "<", ">", "[", "]", "{", "}", "/", "%"]);
@@ -336,19 +347,28 @@ class PdfDocument {
     const objectPattern = /(\d+)\s+(\d+)\s+obj\b/g;
     const pending = [];
     let match;
+    // Position des nächsten "endobj" (Infinity, wenn keins mehr kommt).
+    // Wird nur neu gesucht, wenn der Scan daran vorbei ist: so bleibt die
+    // Suche linear, auch bei tausenden Objekten ohne "endobj".
+    let endobjAt = -1;
 
     while ((match = objectPattern.exec(source)) !== null) {
       const num = Number(match[1]);
-      const obj = this.parseIndirectObject(match.index + match[0].length);
+      const start = match.index + match[0].length;
+      if (endobjAt !== Infinity && endobjAt < start) {
+        const found = source.indexOf("endobj", start);
+        endobjAt = found === -1 ? Infinity : found;
+      }
+      const obj = this.parseIndirectObject(start, endobjAt === Infinity ? source.length : endobjAt);
       if (!obj) continue;
       pending.push([num, obj]);
-      if (obj.stream) {
-        // Nach einem Stream hinter "endstream" weitersuchen. obj.end ist
-        // immer gesetzt; stream.end existiert nicht (früher NaN → exec
-        // begann wieder bei 0 → Endlosschleife).
-        const skip = Number.isFinite(obj.end) ? obj.end : objectPattern.lastIndex;
-        if (skip > objectPattern.lastIndex) objectPattern.lastIndex = skip;
-      }
+      // Hinter dem geparsten Objekt weitersuchen, nie innerhalb davon.
+      // Sonst findet das Muster "n n obj" in Strings des Objekts erneut
+      // Treffer, und jeder Treffer parst bis zum Dateiende (quadratisch).
+      // obj.end ist immer gesetzt; stream.end existiert nicht (früher NaN →
+      // exec begann wieder bei 0 → Endlosschleife).
+      const skip = Number.isFinite(obj.end) ? obj.end : objectPattern.lastIndex;
+      if (skip > objectPattern.lastIndex) objectPattern.lastIndex = skip;
     }
 
     for (const [num, obj] of pending) {
@@ -378,7 +398,8 @@ class PdfDocument {
       if (type !== "ObjStm") continue;
       try {
         await this.expandObjectStream(obj.stream);
-      } catch {
+      } catch (error) {
+        if (isLimitError(error)) throw error;
         /* Ein kaputter Objekt-Stream darf die Extraktion nicht stoppen. */
       }
     }
@@ -386,9 +407,14 @@ class PdfDocument {
     return this;
   }
 
-  parseIndirectObject(start) {
+  /**
+   * `limit` ist die Position des nächsten "endobj". Der Wert wird nur bis
+   * dorthin gelesen, damit ein unbalanciertes "(" nicht bis zum Dateiende
+   * läuft. slice() legt in V8 keine Kopie an.
+   */
+  parseIndirectObject(start, limit = this.source.length) {
     const source = this.source;
-    const parsed = parseValue(source, start);
+    const parsed = parseValue(limit < source.length ? source.slice(0, limit) : source, start);
     if (!parsed) return null;
     const value = parsed.value;
     if (value instanceof Op) return null;
@@ -434,7 +460,9 @@ class PdfDocument {
     const first = Number(this.resolveOne(dict.First)) || 0;
     const text = latin1(await this.decodeStream(stream));
     const header = text.slice(0, first).trim().split(/\s+/).map(Number);
-    for (let index = 0; index < count; index += 1) {
+    // /N stammt aus der Datei: nie mehr Einträge lesen, als der Kopf hat.
+    const entries = Math.min(count, Math.floor(header.length / 2), MAX_OBJSTM_ENTRIES);
+    for (let index = 0; index < entries; index += 1) {
       const num = header[index * 2];
       const offset = header[index * 2 + 1];
       if (!Number.isInteger(num) || !Number.isInteger(offset)) continue;
@@ -462,6 +490,7 @@ class PdfDocument {
     const parmsValue = this.resolveOne(dict.DecodeParms ?? dict.DP ?? null);
     const filters = Array.isArray(filterValue) ? filterValue.map((entry) => this.resolveOne(entry)) : (filterValue ? [filterValue] : []);
     const parms = Array.isArray(parmsValue) ? parmsValue : [parmsValue];
+    if (filters.length > MAX_FILTERS) throw new PdfError("TOO_COMPLEX");
 
     let data = stream.data;
     for (let index = 0; index < filters.length; index += 1) {
@@ -469,6 +498,8 @@ class PdfDocument {
       const name = filter instanceof Name ? filter.value : String(filter ?? "");
       const param = parms[index] ? this.resolveOne(parms[index]) : null;
       data = applyFilter(name, data, param);
+      this.decodedBytes = (this.decodedBytes || 0) + data.length;
+      if (this.decodedBytes > MAX_DECODED_BYTES) throw new PdfError("TOO_COMPLEX");
     }
     stream.decoded = data;
     return data;
@@ -499,26 +530,57 @@ function applyFilter(name, data, parms) {
   }
 }
 
+function isLimitError(error) {
+  return error instanceof PdfError && error.code === "TOO_COMPLEX";
+}
+
+function tooLarge(error) {
+  return error?.code === "ERR_BUFFER_TOO_LARGE" || error instanceof RangeError;
+}
+
 function inflate(data) {
   try {
-    return inflateSync(data);
-  } catch {
+    return inflateSync(data, { maxOutputLength: MAX_STREAM_BYTES });
+  } catch (error) {
+    if (tooLarge(error)) throw new PdfError("TOO_COMPLEX");
     return inflateTolerant(data);
   }
 }
 
-/** Manche Erzeuger schreiben einen kaputten Adler-Trailer. */
+/**
+ * Manche Erzeuger schreiben einen kaputten Adler-Trailer oder schneiden den
+ * Stream ab. Roh-Deflate ohne den 2-Byte-zlib-Kopf prüft keine Prüfsumme,
+ * und Z_SYNC_FLUSH liefert, was bis zum Fehler lesbar war.
+ */
 function inflateTolerant(data) {
-  const outputs = [];
-  for (let offset = 0; offset < data.length; offset += 1) {
-    try {
-      outputs.push(inflateSync(data.subarray(offset)));
-      break;
-    } catch {
-      /* nächster Startwert */
-    }
+  if (data.length < 3) return Buffer.alloc(0);
+  try {
+    return inflateRawSync(data.subarray(2), {
+      finishFlush: zlibConstants.Z_SYNC_FLUSH,
+      maxOutputLength: MAX_STREAM_BYTES,
+    });
+  } catch (error) {
+    if (tooLarge(error)) throw new PdfError("TOO_COMPLEX");
+    return Buffer.alloc(0);
   }
-  return outputs.length ? Buffer.concat(outputs) : Buffer.alloc(0);
+}
+
+/** Sammelt Ausgabe-Teile und bricht ab, sobald MAX_STREAM_BYTES erreicht ist. */
+class ByteSink {
+  constructor() {
+    this.parts = [];
+    this.length = 0;
+  }
+
+  push(chunk) {
+    this.length += chunk.length;
+    if (this.length > MAX_STREAM_BYTES) throw new PdfError("TOO_COMPLEX");
+    this.parts.push(chunk);
+  }
+
+  done() {
+    return Buffer.concat(this.parts, this.length);
+  }
 }
 
 function ascii85(data) {
@@ -529,11 +591,13 @@ function ascii85(data) {
     const ch = text[i];
     if (ch === "~") break;
     if (ch === "z" && group.length === 0) {
+      if (out.length > MAX_STREAM_BYTES) throw new PdfError("TOO_COMPLEX");
       out.push(0, 0, 0, 0);
       continue;
     }
     const code = ch.charCodeAt(0) - 33;
     if (code < 0 || code > 84) continue;
+    if (out.length > MAX_STREAM_BYTES) throw new PdfError("TOO_COMPLEX");
     group.push(code);
     if (group.length === 5) {
       let value = 0;
@@ -554,11 +618,11 @@ function ascii85(data) {
 }
 
 function lzwDecode(data, earlyChange) {
-  const out = [];
+  const out = new ByteSink();
   let dict = [];
   const reset = () => {
     dict = [];
-    for (let i = 0; i < 256; i += 1) dict.push([i]);
+    for (let i = 0; i < 256; i += 1) dict.push(Buffer.from([i]));
     dict.length = 258;
   };
   reset();
@@ -567,7 +631,7 @@ function lzwDecode(data, earlyChange) {
   let bits = 0;
   let previous = null;
   for (let i = 0; i < data.length; i += 1) {
-    buffer = (buffer << 8) | data[i];
+    buffer = ((buffer << 8) | data[i]) & 0xffffff;
     bits += 8;
     while (bits >= codeLength) {
       const code = (buffer >> (bits - codeLength)) & ((1 << codeLength) - 1);
@@ -578,40 +642,42 @@ function lzwDecode(data, earlyChange) {
         previous = null;
         continue;
       }
-      if (code === 257) return Buffer.from(out);
+      if (code === 257) return out.done();
       let entry;
       if (dict[code]) entry = dict[code];
-      else if (previous) entry = [...previous, previous[0]];
-      else return Buffer.from(out);
-      out.push(...entry);
-      if (previous) {
-        dict.push([...previous, entry[0]]);
+      else if (previous) entry = Buffer.concat([previous, previous.subarray(0, 1)]);
+      else return out.done();
+      out.push(entry);
+      // Das Wörterbuch endet bei 4096 Einträgen (12 Bit). Danach wird nichts
+      // mehr ergänzt, bis ein Clear-Code (256) kommt.
+      if (previous && dict.length < 4096) {
+        dict.push(Buffer.concat([previous, entry.subarray(0, 1)]));
         const limit = (1 << codeLength) - (earlyChange ? 1 : 0);
         if (dict.length >= limit && codeLength < 12) codeLength += 1;
       }
       previous = entry;
     }
   }
-  return Buffer.from(out);
+  return out.done();
 }
 
 function runLength(data) {
-  const out = [];
+  const out = new ByteSink();
   let i = 0;
   while (i < data.length) {
     const length = data[i];
     i += 1;
     if (length === 128) break;
     if (length < 128) {
-      for (let n = 0; n <= length && i < data.length; n += 1) out.push(data[i + n]);
+      out.push(data.subarray(i, Math.min(i + length + 1, data.length)));
       i += length + 1;
     } else {
-      const value = data[i];
-      for (let n = 0; n < 257 - length; n += 1) out.push(value);
+      if (i >= data.length) break;
+      out.push(Buffer.alloc(257 - length, data[i]));
       i += 1;
     }
   }
-  return Buffer.from(out);
+  return out.done();
 }
 
 /* ------------------------------------------------------------------------
@@ -826,7 +892,8 @@ async function loadResources(doc, resourcesValue) {
     try {
       const font = await loadFont(doc, ref);
       if (font) fonts.set(key, font);
-    } catch {
+    } catch (error) {
+      if (isLimitError(error)) throw error;
       /* Schrift kaputt: Standardkodierung bleibt. */
     }
   }
@@ -1175,7 +1242,8 @@ export async function extractPdfText(buffer, options = {}) {
         lines.push(...interpretContent(latin1(data), fonts));
       }
       text = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
-    } catch {
+    } catch (error) {
+      if (isLimitError(error)) throw error;
       notes.push(`Seite ${index + 1} konnte nicht gelesen werden.`);
     }
 
