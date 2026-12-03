@@ -408,6 +408,18 @@
       artist: "Thermos",
       page: "https://commons.wikimedia.org/wiki/File:EmberizaSchoeniclusNaturalHabitat.jpg"
     },
+    {
+      id: "fine",
+      src: "assets/fine.jpg",
+      name: "Fine",
+      latin: "Homo sapiens mitis",
+      isHummingbird: false,
+      kind: "animal",
+      funny: "Kein Kolibri. Ein Mensch. Und der Grund, warum das hier funktioniert.",
+      license: "Privatfoto, mit Erlaubnis",
+      artist: "Fine",
+      page: ""
+    },
   ];
 
   if (typeof window !== "undefined") window.BB_BIRD = { BIRDS: BIRDS };

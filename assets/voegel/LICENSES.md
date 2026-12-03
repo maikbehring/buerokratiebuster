@@ -191,3 +191,7 @@ Alle Bilder von Wikimedia Commons, freie Lizenzen.
   - Lizenz: CC BY-SA 2.5
   - Urheber: Thermos
   - Quelle: https://commons.wikimedia.org/wiki/File:EmberizaSchoeniclusNaturalHabitat.jpg
+
+- **Fine** (Homo sapiens mitis) – Mensch (Scherz-Eintrag) – assets/fine.jpg
+  - Lizenz: Privatfoto, mit Erlaubnis der abgebildeten Person
+  - Urheber: Fine
