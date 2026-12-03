@@ -7,6 +7,7 @@
  */
 
 import {
+  TOKENS_PER_WORD,
   buildHaystack,
   buildMessages,
   checkAnswer,
@@ -60,13 +61,19 @@ export function modelProfile(modelId) {
 export function supportedModels(contextTokens, models = Object.keys(HAYSTACK_MODELS)) {
   return models.map((modelId) => {
     const profile = HAYSTACK_MODELS[modelId];
-    const fits = Boolean(profile) && contextTokens + MAX_OUTPUT_TOKENS + RESERVED_TOKENS <= profile.contextLimit;
+    // Der Schätzwert je Modell ist der ehrlichere Maßstab als die gewählte
+    // Größe: Bei 1 Mio. liegt der Text selbst für Kolibri knapp über dem Limit.
+    const estimated = Math.round(contextTokens * (TOKENS_PER_WORD[modelId] || 2.6) / 2.2);
+    const needed = estimated + MAX_OUTPUT_TOKENS + RESERVED_TOKENS;
+    const fits = Boolean(profile) && needed <= profile.contextLimit;
     return {
       modelId,
       name: profile?.name || modelId,
       supported: fits,
       contextLimit: profile?.contextLimit || 0,
-      reason: fits ? null : `Kontextlimit ${profile?.contextLimit ? profile.contextLimit.toLocaleString("de-DE") : "unbekannt"} Token`,
+      reason: fits
+        ? null
+        : `Kontextlimit ${profile?.contextLimit ? profile.contextLimit.toLocaleString("de-DE") : "unbekannt"} Token – der Text braucht geschätzt rund ${needed.toLocaleString("de-DE")}.`,
     };
   });
 }
@@ -82,11 +89,11 @@ export function generateTest({ seed, contextTokens, difficulty, position, positi
   const key = [seed, contextTokens, difficulty, (positions || [position ?? 0.5]).join(",")].join("|");
   if (textCache.has(key)) return textCache.get(key);
 
-  // Wörter aus Token: konservativer Faktor 1,35 (Qwen liegt am niedrigsten).
-  // Der Faktor 1,25 gleicht aus, dass die Schätzung nur eine Obergrenze ist –
-  // wir liefern also mindestens die gewünschte Tokenzahl in jeder Schätzung.
+  // Wörter aus Token: Wir nehmen den kleinsten gemessenen Faktor (Kolibri,
+  // ~2,2 Token je Wort), damit der Text die gewählte Länge bei JEDEM Modell
+  // mindestens erreicht. Die tatsächliche Länge wird gegen die Limits geprüft.
   const safeTokens = Math.max(contextTokens, 4000);
-  const targetWords = Math.ceil(safeTokens / 1.35) * 1.05;
+  const targetWords = Math.ceil(safeTokens / 2.2) * 1.04;
 
   const positionsArr = positions && positions.length ? positions : [position ?? 0.5];
   const result = buildHaystack({

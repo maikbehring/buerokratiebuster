@@ -475,14 +475,17 @@ export function buildTicket(random, index, { withEnglishNotes = false } = {}) {
    Token-Schätzung
    ---------------------------------------------------------------------- */
 
-// Bewusst grobe Schätzung: deutsche Texte liegen je nach Tokenizer bei rund
-// 1,35–1,6 Token pro Wort. Wir liefern keine exakten Tokenizer-Counts.
-export const TOKENS_PER_WORD = { kolibri: 1.45, deepseek: 1.55, qwen: 1.35 };
+// An echten API-Antworten gemessen (Dezember 2026, DeepSeek-V4.1-Flash,
+// Kolibri-1.1): Der Tickettext ergibt rund 2,15–2,6 Token pro Wort. Die
+// Schätzungen liegen bewusst am oberen Rand, damit die erzeugte Textlänge die
+// gewählte Grenze nie unterschreitet. Qwen wird nicht separat gemessen; wir
+// nehmen den sicheren Mittelwert.
+export const TOKENS_PER_WORD = { kolibri: 2.2, deepseek: 2.6, qwen: 2.6 };
 
 export function estimateTokens(words, models) {
   const out = {};
   for (const modelId of models) {
-    const factor = TOKENS_PER_WORD[modelId] || 1.45;
+    const factor = TOKENS_PER_WORD[modelId] || 2.6;
     out[modelId] = Math.round(words * factor);
   }
   return out;

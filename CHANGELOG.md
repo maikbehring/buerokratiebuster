@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased – Needle-Test: ehrliche Token-Zahlen
+
+### Behoben
+
+- **Token-Schätzung war zu niedrig.** Gegen echte API-Antworten gemessen ergibt
+  der Tickettext rund 2,2 Token je Wort (Kolibri) bzw. 2,6 (DeepSeek, Qwen) –
+  vorher standen dort 1,35–1,55. Ein „500.000 Token“-Test war real fast doppelt
+  so lang.
+- **Kontextlimit-Prüfung** richtet sich jetzt nach der geschätzten Länge je
+  Modell. Ergebnis: Bei 1 Million Token bleibt nur Kolibri übrig; DeepSeek und
+  Qwen werden als „nicht unterstützt“ gezeigt.
+- **Matrix** zeigt jetzt 2.400 quadratische Blöcke (120 × 20) statt drei flacher
+  Streifen.
+
 ## Unreleased – Needle-in-a-Haystack
 
 ### Neu

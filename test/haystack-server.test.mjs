@@ -12,11 +12,15 @@ import {
   MAX_OUTPUT_TOKENS,
 } from "../haystack-server.mjs";
 
-test("Qwen akzeptiert 256k, aber keine 500k Token", () => {
-  assert.equal(supportedModels(250_000, ["qwen"])[0].supported, true);
-  assert.equal(supportedModels(256_000, ["qwen"])[0].supported, false, "mit Ausgabe- und Systemreserve passt 256k nicht mehr");
+test("Qwen akzeptiert 128k, aber keine 500k Token – 1 Mio. nur mit Kolibri", () => {
+  assert.equal(supportedModels(128_000, ["qwen"])[0].supported, true);
   assert.equal(supportedModels(500_000, ["qwen"])[0].supported, false);
-  assert.equal(supportedModels(1_000_000, ["kolibri", "deepseek"])[0].supported, true);
+  assert.equal(supportedModels(256_000, ["qwen"])[0].supported, false, "der Text braucht mehr als das 256k-Limit");
+  const million = supportedModels(1_000_000);
+  const kolibri = million.find((entry) => entry.modelId === "kolibri");
+  const deepseek = million.find((entry) => entry.modelId === "deepseek");
+  assert.equal(kolibri.supported, true);
+  assert.equal(deepseek.supported, false, "DeepSeek braucht bei 1 Mio. geschätzt mehr als sein Limit");
 });
 
 test("Kontext über dem Limit wird nicht als Anfrage gebaut", () => {
@@ -27,7 +31,7 @@ test("Kontext über dem Limit wird nicht als Anfrage gebaut", () => {
 test("Generator liefert Metadaten ohne den vollen Text", () => {
   const result = generateTest({ seed: 3, contextTokens: 8_000, difficulty: "easy", position: 0.5 });
   assert.equal(result.tokensEstimated, true);
-  assert.ok(result.words > 5_000);
+  assert.ok(result.words > 3_000, `nur ${result.words} Wörter`);
   assert.ok(result.needle.question.startsWith("Wie lautet"));
   const json = JSON.stringify(result);
   assert.ok(json.length < 5_000, "Der vollständige Text darf nicht serialisiert werden");

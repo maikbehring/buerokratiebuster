@@ -78,8 +78,10 @@ test("checkAnswer erkennt exakte und falsche Antworten", () => {
   assert.equal(checkAnswer("ABC-1234-D, Bucket mtw-backup-77", "ABC-1234-D|mtw-backup").exact, true);
 });
 
-test("Token-Schätzung liefert pro Modell einen Wert und ist als Schätzung gekennzeichnet", () => {
+test("Token-Schätzung liegt nahe am gemessenen Verhältnis (2,2–2,6 Token je Wort)", () => {
   const estimate = estimateTokens(1000, ["kolibri", "deepseek", "qwen"]);
-  assert.ok(estimate.kolibri > 1000);
-  assert.ok(estimate.deepseek > estimate.qwen);
+  // Gemessen an echten API-Antworten: rund 2,15 bis 2,6 Token je Wort.
+  assert.ok(estimate.kolibri >= 2200 && estimate.kolibri <= 2600, `Kolibri: ${estimate.kolibri}`);
+  assert.ok(estimate.deepseek >= estimate.kolibri);
+  assert.ok(estimate.qwen >= estimate.kolibri);
 });

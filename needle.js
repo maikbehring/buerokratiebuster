@@ -232,7 +232,9 @@
      Matrix
      ---------------------------------------------------------------------- */
 
-  const CELLS = 120;
+  // 2400 kleine Blöcke in 120 Spalten = 20 Zeilen. Jeder Block steht für gut
+  // 0,04 % des Textes – so ist auch eine Million Token ein echter Heuhaufen.
+  const CELLS = 2400;
 
   function renderMatrix() {
     const host = $("#needleMatrix");
@@ -240,7 +242,7 @@
     const positions = state.test?.needle?.positions || [];
     const blocks = Array.from({ length: CELLS }, (_, index) => {
       const share = index / CELLS;
-      const near = positions.some((position) => position != null && Math.abs(position - share) < 0.5 / CELLS + 0.008);
+      const near = positions.some((position) => position != null && Math.abs(position - share) < 0.5 / CELLS + 0.004);
       return `<span class="needle-cell${near ? " is-needle" : ""}" data-share="${share.toFixed(4)}"></span>`;
     });
     host.innerHTML = blocks.join("");
