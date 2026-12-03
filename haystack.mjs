@@ -553,21 +553,24 @@ export function buildNeedle(random, difficulty, usedProjects) {
     };
   }
 
-  // expert: drei Fakten, die logisch kombiniert den Code ergeben.
-  // Teil B ist das benannte Segment, das allein nicht reicht.
-  const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  // expert: Der Code wird aus zwei Stellen im Text zusammengesetzt.
+  // Teil A steht an einer Stelle, Teil B und C an einer anderen. Nur wer beides
+  // verbindet, bekommt den vollständigen Code. Der Anfangsbuchstabe des
+  // Projektnamens ist schlicht der erste Buchstabe des im Text genannten
+  // Kürzels – so ist der Test eindeutig lösbar.
+  // Projektkürzel = erste zwei Buchstaben des Projektnamens („Igelbau“ → „IG“).
+  const prefix = project.slice(0, 2).toUpperCase();
   const block2 = Array.from({ length: 4 }, () => CODE_LETTERS[random.int(0, CODE_LETTERS.length - 1)]).join("");
-  const finalLetter = CODE_LETTERS[random.int(0, CODE_LETTERS.length - 1)];
   const days = random.int(3, 9);
-  const code = `${project[0].toUpperCase()}${finalLetter}-${block2}-${days}`;
+  const code = `${prefix}-${block2}-${days}`;
   return {
     difficulty,
     project,
     codes,
     expected: code,
     facts: [
-      `Projekt ${project}: Der Wiederherstellungscode besteht aus drei Teilen. Teil A ist der Anfangsbuchstabe des Projektnamens. Teil B ist der Bezeichner ${block2}. Teil C ist die Anzahl der Aufbewahrungstage aus dem Retention-Satz, der für das Projekt gilt.`,
-      `Der Retention-Satz für ${project} beträgt ${days} Jahre.`,
+      `Projekt ${project}: Der Wiederherstellungscode besteht aus drei Teilen. Teil A ist das zweistellige Projektkürzel: die ersten beiden Buchstaben des Projektnamens.`,
+      `Für das Projekt ${project} wurden ${days} Jahre Aufbewahrung festgelegt. Der mittlere Teil des Wiederherstellungscodes (Teil B) lautet ${block2}. Teil C ist die Anzahl dieser Aufbewahrungsjahre.`,
     ],
     question: `Wie lautet der Wiederherstellungscode für das Projekt ${project}? Gib ausschließlich den Code zurück.`,
   };

@@ -41,6 +41,7 @@
       <a href="#ergebnis">Ergebnis</a>
       <a href="#diagnose">Diagnostik</a>
       <a href="#methodik">Methodik</a>
+      <a href="#duell">Duell</a>
     </nav>
     <div class="topbar-actions">
       <span class="status-pill" id="modePill"><i></i><span>Demo</span></span>
@@ -611,6 +612,47 @@
       </div>
     </section>
 
+    <section class="section duel" id="duell">
+      <div class="section-head">
+        <p class="eyebrow"><span class="num">10</span> Amtsdeutsch-Duell · Stream-Spiel</p>
+        <div class="section-title-row">
+          <h2>Ein Satz.<br><span class="serif-em">Vierzig Wörter zu viel.</span></h2>
+          <p class="section-intro">Reines Spiel, ohne Messwert: Der Chat ruft eine Alltagssituation, ein Modell macht daraus einen möglichst aufgeblasenen Behördentext. Die Zuschauer raten, was eigentlich gemeint war. Jede Karte zeigt die Lösung – aber erst, wenn man sie braucht.</p>
+        </div>
+      </div>
+
+      <div class="duel-shell">
+        <div class="duel-controls">
+          <label class="field">
+            <span class="field-label">Wer darf aufblähen?</span>
+            <select id="duelModel"></select>
+          </label>
+          <label class="field duel-input">
+            <span class="field-label">Situation aus dem Chat</span>
+            <input id="duelPrompt" type="text" maxlength="200" placeholder="z. B. Ich komme morgen zu spät.">
+          </label>
+          <button class="btn btn-primary" id="duelRun" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>
+            Aufblähen
+          </button>
+        </div>
+
+        <div class="duel-grid" id="duelCards"></div>
+
+        <div class="duel-stage" id="duelStage" hidden>
+          <div class="duel-stage-head">
+            <span class="duel-stage-label">Der Amtsbrief</span>
+            <span class="duel-stage-model" id="duelStageModel"></span>
+            <button class="btn btn-ghost btn-sm" id="duelCopy" type="button">Kopieren</button>
+            <button class="btn btn-ghost btn-sm" id="duelReveal" type="button">Lösung zeigen</button>
+          </div>
+          <blockquote class="duel-text" id="duelText"></blockquote>
+          <p class="duel-solution" id="duelSolution" hidden></p>
+        </div>
+      </div>
+      <p class="hint">Das Spiel nutzt dieselben drei Modelle, ist aber bewusst keine Leistungsmessung. Alle Situationen sind frei erfunden.</p>
+    </section>
+
     <section class="closing">
       <p class="eyebrow light"><span class="signal"></span> Die kurze Antwort</p>
       <h2>Für deutsche Texte führt an Kolibri kein Weg vorbei. Für die Prüfung dahinter ist DeepSeek die stärkere Wahl.</h2>
@@ -810,6 +852,8 @@
   <script src="data.js"></script>
   <script src="quality.js"></script>
   <script src="needle.js"></script>
+  <script src="duel.js"></script>
+  <script src="duel-app.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

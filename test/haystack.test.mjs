@@ -85,3 +85,27 @@ test("Token-Schätzung liegt nahe am gemessenen Verhältnis (2,2–2,6 Token je 
   assert.ok(estimate.deepseek >= estimate.kolibri);
   assert.ok(estimate.qwen >= estimate.kolibri);
 });
+
+test("Expert-Needle ist aus den Fakten eindeutig konstruierbar", () => {
+  for (const seed of [1, 7, 4711, 99, 2026]) {
+    const result = buildHaystack({ seed, targetWords: 4000, difficulty: "expert", positions: [0.2, 0.8] });
+    const { project, expected, facts } = result.needle;
+    const text = facts.join(" ");
+    const [partA, partB, partC] = expected.split("-");
+
+    // Teil A: die ersten beiden Buchstaben des Projektnamens.
+    assert.equal(partA, project.slice(0, 2).toUpperCase(), `Teil A passt nicht bei ${project}`);
+    assert.match(text, /ersten beiden Buchstaben des Projektnamens/);
+
+    // Teil B: vier Zeichen, im Hinweistext genannt.
+    assert.match(text, new RegExp(`Teil B\\) lautet ${partB}`));
+
+    // Teil C: die Zahl der Aufbewahrungsjahre.
+    assert.match(text, new RegExp(`${Number(partC)} Jahre Aufbewahrung`));
+  }
+});
+
+test("Expert-Code ist im Text nicht bereits fertig zu finden", () => {
+  const result = buildHaystack({ seed: 4711, targetWords: 4000, difficulty: "expert", positions: [0.2, 0.8] });
+  assert.equal(result.body.includes(result.needle.expected), false, "Code darf nicht ausgeschrieben im Text stehen");
+});

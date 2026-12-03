@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased – Amtsdeutsch-Duell und fairer Experten-Test
+
+### Neu
+
+- **Amtsdeutsch-Duell** (Sektion „10", Stream-Spiel): Der Chat ruft eine
+  Alltagssituation, ein Modell macht daraus einen aufgeblasenen Behördentext.
+  Zehn Startkarten, Modellauswahl, Streaming, Lösung erst auf Knopfdruck.
+  Bewusst keine Leistungsmessung.
+
+### Behoben
+
+- **Experten-Test war unlösbar.** Der Code hatte zwei Buchstaben, die
+  Beschreibung nannte nur einen. Jetzt gilt eindeutig: Teil A sind die ersten
+  beiden Buchstaben des Projektnamens, Teil B steht im zweiten Hinweis, Teil C
+  ist die Anzahl der Aufbewahrungsjahre. Zwei Tests sichern die Lösbarkeit.
+
 ## Unreleased – Needle-Test: ehrliche Token-Zahlen
 
 ### Behoben
