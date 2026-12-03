@@ -2263,6 +2263,15 @@ h2 {
   .nav a { font-size: 10px; letter-spacing: .08em; }
   .topbar { gap: 12px 18px; }
 }
+@media (max-width: 1500px) {
+  .topbar { gap: 10px 14px; padding: 9px var(--pad); }
+  .brand-text { font-size: 17px; }
+  .brand-text small { font-size: 8px; }
+  .nav { gap: 4px 11px; }
+  .nav a { font-size: 9.5px; letter-spacing: .06em; }
+  .topbar-actions .btn span { display: none; }
+  .topbar-actions .btn { padding: 0 9px; }
+}
 @media (max-width: 860px) {
   .faq-grid { grid-template-columns: 1fr; }
 }
@@ -2507,29 +2516,38 @@ h2 {
 
 /* Kolibri oder nicht? */
 
-.vogel { background: var(--paper); }
+.vogel { background: var(--paper); padding-top: 34px; }
+.vogel-head { max-width: 880px; margin: 0 auto 14px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; }
+.vogel-head .eyebrow { margin: 0; }
+.vogel-intro { flex: 1 1 320px; margin: 0; font-size: 11px; line-height: 1.5; color: var(--ink-3); }
 .bird-shell { max-width: 880px; margin: 0 auto; }
-.bird-stage { padding: 18px; border: 2px solid var(--ink); background: #fff; }
-.bird-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+.bird-stage { padding: 14px; border: 2px solid var(--ink); background: #fff; }
+.bird-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
 .bird-round { font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--red); }
 .bird-score { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
-.bird-figure { margin: 0; background: var(--paper-2); display: flex; align-items: center; justify-content: center; min-height: 300px; overflow: hidden; }
-.bird-figure img { display: block; width: 100%; max-height: 460px; object-fit: cover; transition: filter .3s ease; }
+.bird-figure { margin: 0; background: var(--paper-2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.bird-figure img {
+  display: block;
+  width: 100%;
+  height: clamp(180px, 42vh, 420px);
+  object-fit: cover;
+  transition: filter .3s ease;
+}
 .bird-figure img.is-revealed { filter: none; }
-.bird-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.bird-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 .bird-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 20px;
+  padding: 14px;
   border: 2px solid var(--line-dark);
   background: #fff;
   cursor: pointer;
   transition: transform .12s ease, border-color .12s ease, background .12s ease;
 }
-.bird-btn span { font-family: var(--serif); font-size: 22px; color: var(--ink); }
+.bird-btn span { font-family: var(--serif); font-size: clamp(17px, 1.6vw, 22px); color: var(--ink); }
 .bird-btn small { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .bird-btn:hover { transform: translateY(-2px); }
 .bird-btn.is-ja:hover { border-color: #3d6b4f; background: #eef5f0; }
