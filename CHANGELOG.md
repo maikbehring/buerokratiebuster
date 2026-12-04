@@ -1,5 +1,38 @@
 # Changelog
 
+## Unreleased – Flappy Kolibri: Behördengang mit Stufen
+
+### Neu
+
+- **Sechs Stufen vom Antrag bis zum Bescheid:** Antrag, Eingangsstempel,
+  Sachbearbeitung, Rückfrage, Widerspruch, Bescheid. Mit jeder Stufe wird
+  es schneller und enger, ab „Sachbearbeitung“ wandern die Lücken auf und
+  ab. Ein Banner kündigt jede Stufe an.
+- **§-Stempel** zwischen den Aktenstapeln geben einen Extrapunkt.
+- **Auswertung „Akte geschlossen“** mit Punktzahl, Rang (vom
+  Antragsteller bis zur Behördenleitung), Stufe, Stempeln und Hinweis auf
+  einen neuen Rekord.
+- **Mehr Leben im Bild:** Häuserzeile mit Parallaxe, scrollender Boden,
+  Federn beim Flattern und Absturz, Funken bei Stempeln, „+1“ über dem
+  Kolibri, kurzes Wackeln beim Aufprall, großer Punktestand im Hintergrund.
+- **Leise Töne** für Punkte, Stempel und Stufenwechsel.
+
+### Behoben
+
+- **Kolibri flog durch Rohre:** Treffer prüften nur eine Zeile und zwei
+  Spalten. Jetzt gilt die sichtbare Figur, auf demselben Raster, auf dem
+  gezeichnet wird.
+- **Auf 120/144-Hz-Bildschirmen lief das Spiel doppelt so schnell.** Feste
+  Schrittweite von 60 Schritten pro Sekunde.
+- **Tasten in Textfeldern wurden geschluckt.** Leertaste, Enter und Pfeil
+  hoch wirken nicht mehr in Eingabefeldern, Dialogen, auf Buttons und mit
+  Strg/Cmd/Alt.
+- **Gehaltene Taste übersprang die Auswertung.** Die Auswertung steht
+  mindestens 0,65 Sekunden, Tastenwiederholung wird ignoriert.
+- **Leertaste nach „Flug starten“ startete neu,** weil der Button den Fokus
+  behielt.
+- **„Gleich wieder flugbereit“** versprach eine Rettung, die es nicht gab.
+- Außer Sicht pausiert das Spiel.
 ## Unreleased – Anlass der Seite
 
 ### Neu
