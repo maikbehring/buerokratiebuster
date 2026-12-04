@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased – Anlass der Seite
+
+### Neu
+
+- **„Warum es diese Seite gibt“** ganz oben: Die Seite entstand als
+  Testseite für den Twitch-Stream am 3. Dezember 2026, in dem Kolibri 1.1
+  und DeepSeek-V4.1-Flash-1017 live vorgestellt und mit Qwen verglichen
+  wurden. Mit Link zu twitch.tv/mittwaldhosting.
+
 ## Unreleased – Fristen: Bekanntgabe per Post und fehlende Feiertage
 
 ### Behoben
